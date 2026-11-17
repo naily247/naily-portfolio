@@ -122,7 +122,7 @@ export function WorkThemeTransition() {
   );
 
   return (
-    <div className="relative bg-soft-lavender">
+    <div className="relative bg-nocturne-ivory">
       {/* Scroll-controlled darkening layer */}
 
       <motion.div

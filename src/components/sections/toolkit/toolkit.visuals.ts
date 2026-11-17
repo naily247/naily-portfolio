@@ -3,9 +3,9 @@ import type {
   ElementType,
 } from 'react';
 
+
 import {
   Braces,
-  Cloud,
   Code2,
   Database,
   FileCode2,
@@ -14,10 +14,7 @@ import {
   Network,
   Package,
   ServerCog,
-  ShieldCheck,
-  Smartphone,
   TerminalSquare,
-  Wrench,
 } from 'lucide-react';
 
 import {
@@ -34,6 +31,7 @@ import {
   SiFigma,
   SiGit,
   SiGithub,
+  SiGradle,
   SiHtml5,
   SiJavascript,
   SiJest,
@@ -41,6 +39,7 @@ import {
   SiKotlin,
   SiKubernetes,
   SiMongodb,
+  SiMongoose,
   SiMysql,
   SiNestjs,
   SiNextdotjs,
@@ -51,13 +50,18 @@ import {
   SiPrisma,
   SiRabbitmq,
   SiReact,
+  SiReacthookform,
+  SiReactquery,
+  SiReactrouter,
   SiStripe,
   SiTailwindcss,
+  SiTypeorm,
   SiTypescript,
   SiVercel,
   SiVite,
   SiZod,
 } from 'react-icons/si';
+import { toolkitCategoryInventory } from './toolkit.data';
 
 export type BrandIcon =
   ElementType<{
@@ -104,12 +108,19 @@ export const technologyVisuals: Record<
       'rgba(49, 120, 198, 0.13)',
   },
 
+
+  'Tailwind CSS': {
+    icon: SiTailwindcss,
+    color: '#06B6D4',
+    softColor: 'rgba(6, 182, 212, 0.12)',
+  },
+
   Tailwind: {
     icon: SiTailwindcss,
     color: '#06B6D4',
-    softColor:
-      'rgba(6, 182, 212, 0.12)',
+    softColor: 'rgba(6, 182, 212, 0.12)',
   },
+
 
   'React Native': {
     icon: SiReact,
@@ -126,17 +137,15 @@ export const technologyVisuals: Record<
   },
 
   'React Hook Form': {
-    icon: SiReact,
+    icon: SiReacthookform,
     color: '#EC5990',
-    softColor:
-      'rgba(236, 89, 144, 0.11)',
+    softColor: 'rgba(236, 89, 144, 0.11)',
   },
 
   RHF: {
-    icon: SiReact,
+    icon: SiReacthookform,
     color: '#EC5990',
-    softColor:
-      'rgba(236, 89, 144, 0.11)',
+    softColor: 'rgba(236, 89, 144, 0.11)',
   },
 
   'REST APIs': {
@@ -210,10 +219,9 @@ export const technologyVisuals: Record<
   },
 
   Mongoose: {
-    icon: SiMongodb,
-    color: '#880000',
-    softColor:
-      'rgba(136, 0, 0, 0.10)',
+    icon: SiMongoose,
+    color: '#A94442',
+    softColor: 'rgba(169, 68, 66, 0.12)',
   },
 
   SQL: {
@@ -343,10 +351,9 @@ export const technologyVisuals: Record<
   },
 
   TypeORM: {
-    icon: Database,
+    icon: SiTypeorm,
     color: '#F37626',
-    softColor:
-      'rgba(243, 118, 38, 0.11)',
+    softColor: 'rgba(243, 118, 38, 0.11)',
   },
 
   Bootstrap: {
@@ -364,17 +371,15 @@ export const technologyVisuals: Record<
   },
 
   'React Router': {
-    icon: SiReact,
+    icon: SiReactrouter,
     color: '#CA4245',
-    softColor:
-      'rgba(202, 66, 69, 0.10)',
+    softColor: 'rgba(202, 66, 69, 0.10)',
   },
 
   'TanStack Query': {
-    icon: Network,
-    color: '#EF4444',
-    softColor:
-      'rgba(239, 68, 68, 0.10)',
+    icon: SiReactquery,
+    color: '#FF4154',
+    softColor: 'rgba(255, 65, 84, 0.11)',
   },
 
   JSP: {
@@ -414,16 +419,15 @@ export const technologyVisuals: Record<
 
   'Material Design': {
     icon: Layers3,
-    color: '#757575',
-    softColor:
-      'rgba(117, 117, 117, 0.10)',
+    color: '#C9C2E3',
+    softColor: 'rgba(201, 194, 227, 0.12)',
   },
 
+
   Gradle: {
-    icon: Wrench,
-    color: '#02303A',
-    softColor:
-      'rgba(2, 48, 58, 0.09)',
+    icon: SiGradle,
+    color: '#72A8AE',
+    softColor: 'rgba(114, 168, 174, 0.12)',
   },
 
   RabbitMQ: {
@@ -447,12 +451,13 @@ export const technologyVisuals: Record<
       'rgba(68, 121, 161, 0.10)',
   },
 
-  'Oracle Database': {
-    icon: Database,
-    color: '#F80000',
-    softColor:
-      'rgba(248, 0, 0, 0.085)',
-  },
+
+'Oracle Database': {
+  icon: Database,
+  color: '#F80000',
+  softColor: 'rgba(248, 0, 0, 0.085)',
+},
+
 
   Jest: {
     icon: SiJest,
@@ -483,4 +488,23 @@ export function getTechnologyVisual(
     technologyVisuals[technology] ??
     fallbackTechnologyVisual
   );
+}
+
+
+/*
+ * Check whether every item in the complete Toolkit
+ * inventory has an explicit technology icon mapping.
+ *
+ * Intended for development-time verification.
+ */
+export function getMissingTechnologyVisuals(): string[] {
+  return Object.values(toolkitCategoryInventory)
+    .flat()
+    .filter(
+      (technology) =>
+        !Object.prototype.hasOwnProperty.call(
+          technologyVisuals,
+          technology,
+        ),
+    );
 }

@@ -10,16 +10,21 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 
+
 import {
   AnimatePresence,
   motion,
   useInView,
   useReducedMotion,
+  useScroll,
+  useTransform,
 } from 'motion/react';
+
 
 import { LivingEditorial } from '@/components/sections/hero/living-editorial';
 import { ProfessionTypography } from '@/components/sections/hero/profession-typography';
 import { HumanReveal } from '@/components/sections/hero/human-reveal';
+import { HeroScrollTheatre } from '@/components/sections/hero/hero-scroll-theatre';
 import { Container } from '@/components/ui/container';
 import { siteConfig } from '@/data/site';
 
@@ -35,10 +40,107 @@ type HeroAction =
   | 'github'
   | null;
 
+
 export function Hero() {
   const reduceMotion = useReducedMotion();
 
   const heroRef = useRef<HTMLElement>(null);
+
+  // Desktop-only scroll choreography.
+  // Mobile retains the original natural-scrolling Hero.
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+
+    const update = () => setIsDesktop(query.matches);
+
+    update();
+    query.addEventListener('change', update);
+
+    return () => {
+      query.removeEventListener('change', update);
+    };
+  }, []);
+
+
+const cinematicMotion = false;
+
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end end'],
+  });
+
+  // The handwritten identity recedes gracefully.
+  const signatureX = useTransform(
+    scrollYProgress,
+    [0, 0.18, 0.52, 0.72],
+    [0, 0, -85, -140]
+  );
+
+  const signatureY = useTransform(
+    scrollYProgress,
+    [0, 0.18, 0.52, 0.72],
+    [0, 0, -42, -75]
+  );
+
+  const signatureScale = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.65],
+    [1, 1, 0.78]
+  );
+
+  const signatureOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.3, 0.62, 0.75],
+    [1, 1, 0.55, 0]
+  );
+
+  // The profession grows into editorial typography.
+  const professionScale = useTransform(
+    scrollYProgress,
+    [0, 0.18, 0.43, 0.68],
+    [1, 1, 1.18, 1.34]
+  );
+
+  const professionY = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.5, 0.7],
+    [0, 0, -32, -80]
+  );
+
+  const professionOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.35, 0.55, 0.72],
+    [1, 1, 0.8, 0]
+  );
+
+  // The portrait moves forward before the editorial reveal.
+  const portraitScale = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.48, 0.7],
+    [1, 1, 1.16, 1.24]
+  );
+
+  const portraitX = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.48, 0.7],
+    [0, 0, -65, -105]
+  );
+
+  const portraitOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.43, 0.62, 0.75],
+    [1, 1, 0.7, 0]
+  );
+
+  const introOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.48],
+    [1, 1, 0]
+  );
+
   const heroVisible = useInView(heroRef, {
     amount: 0.3,
     once: false,
@@ -105,80 +207,230 @@ const professionDriftY =
     : ((signalPointer.y - 50) / 50) * 2;
 
 return (
-    <section
-      ref={heroRef}
-      className="relative min-h-screen overflow-hidden bg-soft-lavender py-20 sm:py-24 lg:py-20"
-      onPointerMove={(event) => {
-        if (reduceMotion) return;
+  <section
+    ref={heroRef}
+    data-portfolio-hero
+className={
+  cinematicMotion
+    ? 'relative min-h-screen overflow-clip bg-nocturne-ivory text-nocturne-midnight lg:h-[230svh]'
+    : 'relative min-h-screen overflow-clip bg-nocturne-ivory text-nocturne-midnight'
+}
+    onPointerMove={(event) => {
+      if (reduceMotion) return;
 
-        const bounds =
-          event.currentTarget.getBoundingClientRect();
+      const bounds =
+        event.currentTarget.getBoundingClientRect();
 
-        setSignalPointer({
-          x:
-            ((event.clientX - bounds.left) /
-              bounds.width) *
-            100,
-          y:
-            ((event.clientY - bounds.top) /
-              bounds.height) *
-            100,
-          active: true,
-        });
-      }}
-      onPointerLeave={() => {
-        setSignalPointer((current) => ({
-          ...current,
-          active: false,
-        }));
-      }}
-    >
+      setSignalPointer({
+        x:
+          ((event.clientX - bounds.left) /
+            bounds.width) *
+          100,
+        y:
+          ((event.clientY - bounds.top) /
+            bounds.height) *
+          100,
+        active: true,
+      });
+    }}
+    onPointerLeave={() => {
+      setSignalPointer((current) => ({
+        ...current,
+        active: false,
+      }));
+    }}
+  >
 
-{/* ================================================================ */}
-{/* BACKGROUND / SPATIAL SYSTEM                                      */}
-{/* ================================================================ */}
+  {/* Sticky desktop stage; natural layout on mobile */}
 
 <div
-  aria-hidden="true"
-  className="pointer-events-none absolute inset-0"
+  className={
+    cinematicMotion
+      ? `
+          relative
+          min-h-screen
+          overflow-hidden
+          py-20
+          sm:py-24
+          lg:sticky
+          lg:top-0
+          lg:h-svh
+          lg:min-h-0
+          lg:py-20
+        `
+      : `
+          relative
+          min-h-screen
+          overflow-hidden
+          py-20
+          sm:py-24
+          lg:py-20
+        `
+  }
 >
-  {/* -------------------------------------------------------------- */}
-  {/* CASE-STUDY ATMOSPHERE                                          */}
-  {/* -------------------------------------------------------------- */}
 
-  <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_32%,rgba(124,108,242,0.085),transparent_26%),radial-gradient(circle_at_60%_78%,rgba(109,158,232,0.045),transparent_30%)]" />
 
-  <div className="absolute -right-[8%] top-[2%] h-[38rem] w-[38rem] rounded-full bg-soft-violet/[0.055] blur-[150px]" />
 
-  <div className="absolute bottom-[-22%] left-[28%] h-[32rem] w-[32rem] rounded-full bg-soft-blue/[0.055] blur-[160px]" />
 
-  {/* -------------------------------------------------------------- */}
-  {/* POINTER ENERGY                                                  */}
-  {/* -------------------------------------------------------------- */}
+    {/* ================================================================ */}
+    {/* BACKGROUND / SPATIAL SYSTEM                                      */}
+    {/* ================================================================ */}
 
-  <motion.div
-    animate={{
-      opacity:
-        signalPointer.active &&
-        !reduceMotion
-          ? 1
-          : 0,
-    }}
-    transition={{
-      opacity: {
-        duration: 0.45,
-        ease: 'easeOut',
-      },
-    }}
-    className="absolute h-[25rem] w-[25rem] -translate-x-1/2 -translate-y-1/2 rounded-full"
-    style={{
-      left: `${signalPointer.x}%`,
-      top: `${signalPointer.y}%`,
-      background:
-        'radial-gradient(circle, rgba(124,108,242,0.085) 0%, rgba(111,93,244,0.038) 38%, transparent 70%)',
-      filter: 'blur(26px)',
-    }}
-  />
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0"
+    >
+
+{/* -------------------------------------------------------------- */}
+{/* LIVING NOCTURNE — CINEMATIC EDITORIAL ATMOSPHERE                */}
+{/* -------------------------------------------------------------- */}
+
+{/* Rich blush, lavender, and restrained plum depth */}
+<div
+  className="absolute inset-0"
+  style={{
+    background: `
+      radial-gradient(
+        ellipse 72% 66% at 86% 27%,
+        rgba(164, 139, 200, 0.34) 0%,
+        rgba(164, 139, 200, 0.10) 48%,
+        transparent 78%
+      ),
+      radial-gradient(
+        ellipse 57% 65% at 12% 78%,
+        rgba(166, 76, 97, 0.11) 0%,
+        transparent 77%
+      ),
+      linear-gradient(
+        116deg,
+        #F2DEE3 0%,
+        #EBDCEB 43%,
+        #DED1E8 74%,
+        #D9CAE5 100%
+      )
+    `,
+  }}
+/>
+
+{/* Slow-moving orchid atmosphere */}
+<motion.div
+  className="
+    absolute
+    -right-[18%]
+    -top-[23%]
+    h-[90%]
+    w-[82%]
+    rounded-full
+    will-change-transform
+  "
+  style={{
+    background:
+      'radial-gradient(ellipse, rgba(139,105,188,0.24) 0%, rgba(172,148,207,0.12) 35%, transparent 72%)',
+    filter: 'blur(76px)',
+  }}
+  animate={
+    reduceMotion
+      ? undefined
+      : {
+          x: [0, -38, 12, 0],
+          y: [0, 22, -17, 0],
+          scale: [1, 1.09, 0.97, 1],
+        }
+  }
+  transition={{
+    duration: 24,
+    repeat: Infinity,
+    ease: 'easeInOut',
+  }}
+/>
+
+{/* Soft rose diffusion */}
+<motion.div
+  className="
+    absolute
+    -bottom-[34%]
+    -left-[20%]
+    h-[90%]
+    w-[85%]
+    rounded-full
+    will-change-transform
+  "
+  style={{
+    background:
+      'radial-gradient(ellipse, rgba(169,91,118,0.16) 0%, rgba(196,133,153,0.08) 42%, transparent 74%)',
+    filter: 'blur(86px)',
+  }}
+  animate={
+    reduceMotion
+      ? undefined
+      : {
+          x: [0, 32, -16, 0],
+          y: [0, -18, 12, 0],
+          scale: [1, 1.06, 0.98, 1],
+        }
+  }
+  transition={{
+    duration: 29,
+    repeat: Infinity,
+    ease: 'easeInOut',
+  }}
+/>
+
+{/* Gentle pearl illumination */}
+<div
+  className="absolute inset-0"
+  style={{
+    background:
+      'radial-gradient(ellipse 48% 48% at 41% 9%, rgba(255,250,252,0.40), transparent 78%)',
+  }}
+/>
+
+{/* Very subtle editorial vignette */}
+<div
+  className="absolute inset-0"
+  style={{
+    background:
+      'radial-gradient(ellipse 85% 90% at 51% 45%, transparent 50%, rgba(80,49,105,0.075) 100%)',
+  }}
+/>
+
+
+      {/* -------------------------------------------------------------- */}
+      {/* POINTER ENERGY                                                 */}
+      {/* -------------------------------------------------------------- */}
+
+      <motion.div
+        animate={{
+          opacity:
+            signalPointer.active && !reduceMotion
+              ? 1
+              : 0,
+        }}
+        transition={{
+          opacity: {
+            duration: reduceMotion ? 0 : 0.45,
+            ease: "easeOut",
+          },
+        }}
+        className="
+          absolute
+          h-[25rem] w-[25rem]
+          -translate-x-1/2
+          -translate-y-1/2
+          rounded-full
+        "
+
+style={{
+  left: `${signalPointer.x}%`,
+  top: `${signalPointer.y}%`,
+  background:
+    'radial-gradient(circle, rgba(155,111,211,0.18) 0%, rgba(139,98,190,0.095) 30%, rgba(166,76,97,0.035) 53%, transparent 74%)',
+  filter: 'blur(38px)',
+}}
+
+      />
+
+
 
   {/* -------------------------------------------------------------- */}
   {/* GLOBAL SIGNAL ROUTE                                             */}
@@ -190,39 +442,41 @@ return (
     className="absolute inset-0 hidden h-full w-full lg:block"
   >
     <defs>
-      <linearGradient
-        id="hero-global-route"
-        x1="0%"
-        y1="0%"
-        x2="100%"
-        y2="100%"
-      >
-        <stop
-          offset="0%"
-          stopColor="#7c6cf2"
-          stopOpacity="0"
-        />
 
-        <stop
-          offset="34%"
-          stopColor="#7c6cf2"
-          stopOpacity="0.08"
-        />
 
-        <stop
-          offset="68%"
-          stopColor="#7c6cf2"
-          stopOpacity="0.19"
-        />
+<linearGradient
+  id="hero-global-route"
+  x1="0%"
+  y1="0%"
+  x2="100%"
+  y2="100%"
+>
+  <stop
+    offset="0%"
+    stopColor="#5A3B8C"
+    stopOpacity="0"
+  />
 
-        <stop
-          offset="100%"
-          stopColor="#6d9ee8"
-          stopOpacity="0"
-        />
-      </linearGradient>
+  <stop
+    offset="34%"
+    stopColor="#5A3B8C"
+    stopOpacity="0.12"
+  />
 
-      <linearGradient
+  <stop
+    offset="68%"
+    stopColor="#854F6C"
+    stopOpacity="0.22"
+  />
+
+  <stop
+    offset="100%"
+    stopColor="#5A3B8C"
+    stopOpacity="0"
+  />
+</linearGradient>
+
+<linearGradient
   id="hero-global-pulse"
   x1="0%"
   y1="0%"
@@ -231,34 +485,36 @@ return (
 >
   <stop
     offset="0%"
-    stopColor="#6957e8"
+    stopColor="#5A3B8C"
     stopOpacity="0"
   />
 
   <stop
     offset="42%"
-    stopColor="#6957e8"
-    stopOpacity="0.72"
+    stopColor="#5A3B8C"
+    stopOpacity="0.42"
   />
 
   <stop
     offset="56%"
-    stopColor="#8b7cff"
-    stopOpacity="1"
+    stopColor="#9D71E8"
+    stopOpacity="0.85"
   />
 
   <stop
     offset="70%"
-    stopColor="#6957e8"
-    stopOpacity="0.72"
+    stopColor="#5A3B8C"
+    stopOpacity="0.42"
   />
 
   <stop
     offset="100%"
-    stopColor="#6957e8"
+    stopColor="#5A3B8C"
     stopOpacity="0"
   />
 </linearGradient>
+
+
 
       <filter
         id="hero-global-glow"
@@ -548,8 +804,17 @@ animate={{
           '1170px 420px',
       }}
     />
+
   </svg>
-</div>
+  </div>
+
+{/* ================================================================ */}
+{/* SCROLL-DRIVEN EDITORIAL THEATRE                                  */}
+{/* ================================================================ */}
+
+{cinematicMotion && (
+  <HeroScrollTheatre progress={scrollYProgress} />
+)}
 
 {/* ================================================================ */}
 {/* CONTENT                                                          */}
@@ -561,7 +826,10 @@ animate={{
 {/* PROFESSION — IDENTITY RECONSTRUCTION                          */}
 {/* ============================================================ */}
 
+
+
 <ProfessionTypography
+
   visible={heroVisible}
   reduceMotion={Boolean(reduceMotion)}
   driftX={professionDriftX}
@@ -571,8 +839,11 @@ animate={{
   onHumanToggle={() => {
     setHumanLocked((current) => !current);
   }}
+
   humanLocked={humanLocked}
 />
+
+
 
   <div className="relative z-[2] grid items-center gap-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(360px,0.88fr)] lg:gap-10 xl:gap-16">
     {/* ============================================================ */}
@@ -585,6 +856,18 @@ animate={{
       {/* ======================================================== */}
       {/* SIGNATURE / PEEK EASTER EGG                              */}
       {/* ======================================================== */}
+
+
+<motion.div
+  style={{
+    x: cinematicMotion ? signatureX : 0,
+    y: cinematicMotion ? signatureY : 0,
+    scale: cinematicMotion ? signatureScale : 1,
+    opacity: cinematicMotion ? signatureOpacity : 1,
+    transformOrigin: '25% 35%',
+  }}
+>
+
 <motion.div
   initial={
     reduceMotion
@@ -627,7 +910,7 @@ animate={{
     }}
   >
     <Image
-      src="/images/naily-signature-ink.png"
+      src="/images/naily-signature-ink-v2.png"
       alt=""
       fill
       priority
@@ -668,622 +951,101 @@ animate={{
       ease: [0.22, 1, 0.36, 1],
     }}
   >
-    <Image
-      src="/images/naily-signature-glasses.png"
-      alt=""
-      fill
-      priority
-      sizes="(max-width: 768px) 90vw, 1000px"
-      className="object-contain object-left"
-    />
-  </motion.div>
+
+{/* Glasses positioning — aligned toward the tail of "y" */}
+<div
+  className="absolute inset-0"
+  style={{
+    transform: 'translate(8%, 23%)',
+  }}
+>
+  <Image
+    src="/images/naily-signature-glasses-v2.png"
+    alt=""
+    fill
+    priority
+    sizes="(max-width: 768px) 90vw, 1000px"
+    className="object-contain object-left"
+  />
+</div>
+
+ </motion.div>
 </motion.div>
       </motion.div>
-
-
-{/* ---------------------------------------------------------- */}
-{/* INTERACTIVE POSITIONING STATEMENT                          */}
-{/* ---------------------------------------------------------- */}
-<div className="relative lg:translate-y-35">
-<motion.div
-  initial={
-    reduceMotion
-      ? false
-      : {
-          opacity: 0,
-          y: 16,
-        }
-  }
-  animate={{
-    opacity: 1,
-    y: 0,
-  }}
-  transition={{
-    delay: 0.27,
-    duration: 0.65,
-    ease: [0.22, 1, 0.36, 1],
-  }}
-  className="relative mt-3 max-w-[39rem]"
->
-  <p className="text-balance text-[1.25rem] leading-[1.55] tracking-[-0.02em] text-foreground/70 sm:text-[1.38rem]">
-    I build across the{' '}
-
-    {/* ====================================================== */}
-    {/* INTERFACE                                               */}
-    {/* ====================================================== */}
-
-    <button
-      type="button"
-      onMouseEnter={() =>
-        setActiveLayer('interface')
-      }
-      onMouseLeave={() =>
-        setActiveLayer(null)
-      }
-      onFocus={() =>
-        setActiveLayer('interface')
-      }
-      onBlur={() =>
-        setActiveLayer(null)
-      }
-      onClick={() =>
-        setActiveLayer((current) =>
-          current === 'interface'
-            ? null
-            : 'interface',
-        )
-      }
-      aria-pressed={
-        activeLayer === 'interface'
-      }
-      className={[
-        'group relative inline-flex cursor-pointer items-center font-medium outline-none transition-colors duration-300',
-        activeLayer === 'interface'
-          ? 'text-soft-violet'
-          : 'text-foreground hover:text-soft-violet',
-      ].join(' ')}
-    >
-      interface
-
-      <motion.span
-        aria-hidden="true"
-        animate={{
-          scaleX:
-            activeLayer === 'interface'
-              ? 1
-              : 0,
-          opacity:
-            activeLayer === 'interface'
-              ? 1
-              : 0,
-        }}
-        transition={{
-          duration: 0.3,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="absolute inset-x-0 -bottom-0.5 h-px origin-left bg-soft-violet"
-      />
-
-      <motion.span
-        aria-hidden="true"
-        animate={{
-          scale:
-            activeLayer === 'interface'
-              ? 1
-              : 0,
-          opacity:
-            activeLayer === 'interface'
-              ? 1
-              : 0,
-        }}
-        className="absolute -right-2 top-0 h-1 w-1 rounded-full bg-soft-violet"
-      />
-    </button>
-
-    ,{' '}
-
-    {/* ====================================================== */}
-    {/* BACKEND / APPLICATION                                   */}
-    {/* ====================================================== */}
-
-    <button
-      type="button"
-      onMouseEnter={() =>
-        setActiveLayer('backend')
-      }
-      onMouseLeave={() =>
-        setActiveLayer(null)
-      }
-      onFocus={() =>
-        setActiveLayer('backend')
-      }
-      onBlur={() =>
-        setActiveLayer(null)
-      }
-      onClick={() =>
-        setActiveLayer((current) =>
-          current === 'backend'
-            ? null
-            : 'backend',
-        )
-      }
-      aria-pressed={
-        activeLayer === 'backend'
-      }
-      className={[
-        'group relative inline-flex cursor-pointer items-center font-medium outline-none transition-colors duration-300',
-        activeLayer === 'backend'
-          ? 'text-soft-violet'
-          : 'text-foreground hover:text-soft-violet',
-      ].join(' ')}
-    >
-      backend
-
-      <motion.span
-        aria-hidden="true"
-        animate={{
-          scaleX:
-            activeLayer === 'backend'
-              ? 1
-              : 0,
-          opacity:
-            activeLayer === 'backend'
-              ? 1
-              : 0,
-        }}
-        transition={{
-          duration: 0.3,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="absolute inset-x-0 -bottom-0.5 h-px origin-left bg-soft-violet"
-      />
-
-      <motion.span
-        aria-hidden="true"
-        animate={{
-          scale:
-            activeLayer === 'backend'
-              ? 1
-              : 0,
-          opacity:
-            activeLayer === 'backend'
-              ? 1
-              : 0,
-        }}
-        className="absolute -right-2 top-0 h-1 w-1 rounded-full bg-soft-violet"
-      />
-    </button>
-
-    , and the{' '}
-
-    {/* ====================================================== */}
-    {/* CONNECTED SYSTEM                                        */}
-    {/* ====================================================== */}
-
-    <button
-      type="button"
-      onMouseEnter={() =>
-        setActiveLayer('systems')
-      }
-      onMouseLeave={() =>
-        setActiveLayer(null)
-      }
-      onFocus={() =>
-        setActiveLayer('systems')
-      }
-      onBlur={() =>
-        setActiveLayer(null)
-      }
-      onClick={() =>
-        setActiveLayer((current) =>
-          current === 'systems'
-            ? null
-            : 'systems',
-        )
-      }
-      aria-pressed={
-        activeLayer === 'systems'
-      }
-      className={[
-        'group relative inline-flex cursor-pointer items-center font-medium outline-none transition-colors duration-300',
-        activeLayer === 'systems'
-          ? 'text-soft-violet'
-          : 'text-foreground hover:text-soft-violet',
-      ].join(' ')}
-    >
-      systems in between
-
-      <motion.span
-        aria-hidden="true"
-        animate={{
-          scaleX:
-            activeLayer === 'systems'
-              ? 1
-              : 0,
-          opacity:
-            activeLayer === 'systems'
-              ? 1
-              : 0,
-        }}
-        transition={{
-          duration: 0.35,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gradient-to-r from-soft-violet via-soft-violet to-cool-blue"
-      />
-
-      <motion.span
-        aria-hidden="true"
-        animate={{
-          scale:
-            activeLayer === 'systems'
-              ? 1
-              : 0,
-          opacity:
-            activeLayer === 'systems'
-              ? 1
-              : 0,
-        }}
-        className="absolute -right-2 top-0 h-1 w-1 rounded-full bg-soft-violet"
-      />
-    </button>
-
-    .
-  </p>
-
-{/* ---------------------------------------------------------- */}
-{/* INTERACTION HINT                                           */}
-{/* ---------------------------------------------------------- */}
-
-<div className="mt-4 flex min-h-[18px] items-center gap-2">
-  <motion.span
-    animate={{
-      backgroundColor:
-        activeLayer !== null
-          ? '#7c6cf2'
-          : 'rgba(124,108,242,0.28)',
-      scale:
-        activeLayer !== null
-          ? 1.15
-          : 1,
-    }}
-    transition={{
-      duration: 0.3,
-      ease: [0.22, 1, 0.36, 1],
-    }}
-    className="h-1.5 w-1.5 rounded-full"
-  />
-
-  <AnimatePresence mode="wait">
-    <motion.span
-      key={activeLayer ?? 'idle'}
-      initial={
-        reduceMotion
-          ? false
-          : {
-              opacity: 0,
-              y: 3,
-            }
-      }
-      animate={{
-        opacity: 1,
-        y: 0,
-      }}
-      exit={
-        reduceMotion
-          ? undefined
-          : {
-              opacity: 0,
-              y: -3,
-            }
-      }
-      transition={{
-        duration: reduceMotion
-          ? 0
-          : 0.22,
-      }}
-      className="text-[8px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/45"
-    >
-      {activeLayer === 'interface'
-        ? 'Interface layer active'
-        : activeLayer === 'backend'
-          ? 'Application layer active'
-          : activeLayer === 'systems'
-            ? 'Connected system active'
-            : 'Explore the highlighted words'}
-    </motion.span>
-  </AnimatePresence>
-
-  <span className="h-px w-8 bg-gradient-to-r from-soft-violet/25 to-transparent" />
-</div>
 </motion.div>
-</div>
-      {/* actions */}
 
-      <motion.div
-        initial={
-          reduceMotion
-            ? false
-            : {
-                opacity: 0,
-                y: 12,
-              }
-        }
-        animate={{
-          opacity: 1,
-          y: 0,
-        }}
-        transition={{
-          delay: 0.38,
-          duration: 0.6,
-        }}
-        className="mt-40 flex flex-wrap gap-3"
-      >
-{/* ======================================================== */}
-{/* WORK CTA — MAGNETIC DEPTH                                */}
-{/* ======================================================== */}
+
+{/* ============================================================ */}
+{/* PLAYFUL INTRODUCTION — A NUDGE TO EXPLORE                    */}
+{/* ============================================================ */}
+
 
 <motion.div
-  onPointerEnter={() => {
-    setActiveAction('work');
+  className="relative lg:translate-y-35"
+  style={{
+    opacity: cinematicMotion ? introOpacity : 1,
   }}
-  onPointerLeave={(event) => {
-    setActiveAction(null);
-
-    event.currentTarget.style.setProperty(
-      '--work-x',
-      '0px',
-    );
-
-    event.currentTarget.style.setProperty(
-      '--work-y',
-      '0px',
-    );
-
-    event.currentTarget.style.setProperty(
-      '--work-light-x',
-      '50%',
-    );
-
-    event.currentTarget.style.setProperty(
-      '--work-light-y',
-      '50%',
-    );
-  }}
-  onFocusCapture={() => {
-    setActiveAction('work');
-  }}
-  onBlurCapture={() => {
-    setActiveAction(null);
-  }}
-  onPointerMove={(event) => {
-    if (reduceMotion) return;
-
-    const bounds =
-      event.currentTarget.getBoundingClientRect();
-
-    const x =
-      (event.clientX - bounds.left) /
-      bounds.width;
-
-    const y =
-      (event.clientY - bounds.top) /
-      bounds.height;
-
-    event.currentTarget.style.setProperty(
-      '--work-x',
-      `${(x - 0.5) * 5}px`,
-    );
-
-    event.currentTarget.style.setProperty(
-      '--work-y',
-      `${(y - 0.5) * 3}px`,
-    );
-
-    event.currentTarget.style.setProperty(
-      '--work-light-x',
-      `${x * 100}%`,
-    );
-
-    event.currentTarget.style.setProperty(
-      '--work-light-y',
-      `${y * 100}%`,
-    );
-  }}
-  animate={{
-    x:
-      activeAction === 'work' && !reduceMotion
-        ? 'var(--work-x, 0px)'
-        : '0px',
-
-    y:
-      activeAction === 'work' && !reduceMotion
-        ? 'var(--work-y, 0px)'
-        : '0px',
-  }}
-  transition={{
-    type: 'spring',
-    stiffness: 320,
-    damping: 24,
-    mass: 0.55,
-  }}
-  className="
-    relative
-    z-10
-    [perspective:700px]
-  "
 >
   <motion.div
-    initial={false}
-    animate={{
-      rotateX:
-        activeAction === 'work' && !reduceMotion
-          ? -2
-          : 0,
 
-      rotateY:
-        activeAction === 'work' && !reduceMotion
-          ? 2
-          : 0,
-
-      scale:
-        activeAction === 'work' && !reduceMotion
-          ? 1.025
-          : 1,
-    }}
-    whileTap={
+    initial={
       reduceMotion
-        ? undefined
-        : {
-            scale: 0.985,
-          }
+        ? false
+        : { opacity: 0, y: 16 }
     }
+    animate={{
+      opacity: 1,
+      y: 0,
+    }}
     transition={{
-      type: 'spring',
-      stiffness: 360,
-      damping: 26,
-      mass: 0.55,
+      delay: 0.27,
+      duration: reduceMotion ? 0 : 0.65,
+      ease: [0.22, 1, 0.36, 1],
     }}
-    style={{
-      transformStyle: 'preserve-3d',
-    }}
+    className="relative mt-3 max-w-[42rem]"
   >
-    <Link
-      href="#work"
+    <p
       className="
-        group
-        relative
-        inline-flex
-        items-center
-        gap-2
-        overflow-hidden
-        rounded-full
-        bg-foreground
-        px-5
-        py-3
-        text-sm
-        font-semibold
-        text-background
-        shadow-[0_8px_26px_rgba(20,18,32,0.08)]
-        transition-shadow
-        duration-300
-        hover:shadow-[0_13px_34px_rgba(74,58,160,0.16)]
+        font-pogonia
+        text-[clamp(1.45rem,2vw,1.9rem)]
+        leading-[1.3]
+        tracking-[-0.035em]
+        text-nocturne-midnight
       "
     >
-      {/* cursor-following internal light */}
-
-      <motion.span
-        aria-hidden="true"
-        initial={false}
-        animate={{
-          opacity:
-            activeAction === 'work'
-              ? 1
-              : 0,
-        }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.25,
-        }}
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-        "
-        style={{
-          background:
-            'radial-gradient(circle at var(--work-light-x, 50%) var(--work-light-y, 50%), rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.08) 20%, transparent 52%)',
-        }}
-      />
-
-      {/* subtle edge response */}
-
-      <motion.span
-        aria-hidden="true"
-        initial={false}
-        animate={{
-          opacity:
-            activeAction === 'work'
-              ? 1
-              : 0,
-        }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.3,
-        }}
-        className="
-          pointer-events-none
-          absolute
-          inset-[1px]
-          rounded-full
-          border
-          border-white/[0.10]
-        "
-      />
-
-      <span
-        className="
-          relative
-          z-10
-          [transform:translateZ(8px)]
-        "
-      >
-        View my work
+      Still here?{' '}
+      <span className="font-belyga text-nocturne-orchid">
+        The good stuff is below.
       </span>
+    </p>
 
-      <motion.span
-        className="
-          relative
-          z-10
-          inline-flex
-          [transform:translateZ(10px)]
-        "
-        animate={{
-          y:
-            activeAction === 'work'
-              ? 3
-              : 0,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 360,
-          damping: 19,
-        }}
-      >
-        <ArrowDown size={16} />
-      </motion.span>
-    </Link>
+    <p
+      className="
+        mt-2
+        max-w-[580px]
+        font-pogonia
+        text-[clamp(14px,1.1vw,17px)]
+        leading-[1.55]
+        text-nocturne-midnight/70
+      "
+    >
+      Go on, scroll a little. I didn&apos;t build
+      all this for you to stop at hello.
+
+    </p>
   </motion.div>
 </motion.div>
 
-        <Link
-  href="/Naily_Ashvitha_CV.pdf"
-  target="_blank"
-  rel="noreferrer"
-  aria-label="Open Naily Ashvitha's resume"
-  className="group inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-background/50 px-5 py-3 text-sm font-semibold text-foreground backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-soft-violet/50 hover:bg-soft-violet/[0.05]"
->
-  Resume
+{/* Preserve the Hero's original vertical composition.
 
-  <ArrowUpRight
-    size={16}
-    className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-  />
-</Link>
+    This space can later become a scroll transition cue. */}
+<div
+  aria-hidden="true"
+  className="mt-40 h-[48px]"
+/>
 
-        <Link
-          href={siteConfig.links.github}
-          target="_blank"
-          rel="noreferrer"
-          className="group inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-background/50 px-5 py-3 text-sm font-semibold text-foreground backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-cool-blue/50 hover:bg-cool-blue/[0.05]"
-        >
-          GitHub
-
-          <ArrowUpRight
-            size={16}
-            className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          />
-        </Link>
-      </motion.div>
-    </div>
+{/* CLOSE LEFT IDENTITY COLUMN */}
+</div>
 
 
 {/* ============================================================ */}
@@ -1316,11 +1078,99 @@ animate={{
   lg:min-h-0
   lg:-mr-10
   lg:ml-auto
+  lg:translate-y-28
   xl:-mr-16
   "
 >
-<div className="relative h-full min-h-[480px] sm:min-h-[540px] lg:min-h-0">
+
+
+<motion.div
+  className="relative h-full min-h-[480px] sm:min-h-[540px] lg:min-h-0"
+  style={{
+    scale: cinematicMotion ? portraitScale : 1,
+    x: cinematicMotion ? portraitX : 0,
+    opacity: cinematicMotion ? portraitOpacity : 1,
+    transformOrigin: '60% 70%',
+  }}
+>
+
+
+  {/* ============================================================ */}
+  {/* CINEMATIC PORTRAIT ATMOSPHERE — BEHIND EXISTING ARTWORK       */}
+  {/* ============================================================ */}
+
+  {humanVisible && (
+    <motion.div
+      aria-hidden="true"
+      className="
+        pointer-events-none
+        absolute
+        inset-0
+        z-0
+        overflow-visible
+      "
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{
+        duration: reduceMotion ? 0 : 1.1,
+        ease: 'easeOut',
+      }}
+    >
+      {/* Lavender depth behind the portrait */}
+      <div
+        className="
+          absolute
+          left-[8%]
+          top-[11%]
+          h-[78%]
+          w-[86%]
+          rounded-full
+        "
+        style={{
+          background:
+            'radial-gradient(ellipse, rgba(153,111,194,0.25) 0%, rgba(184,143,198,0.13) 38%, transparent 75%)',
+          filter: 'blur(43px)',
+        }}
+      />
+
+      {/* Soft pearl illumination */}
+      <div
+        className="
+          absolute
+          left-[23%]
+          top-[2%]
+          h-[48%]
+          w-[58%]
+          rounded-full
+        "
+        style={{
+          background:
+            'radial-gradient(ellipse, rgba(255,244,248,0.32) 0%, transparent 72%)',
+          filter: 'blur(30px)',
+        }}
+      />
+
+      {/* Restrained rose depth below */}
+      <div
+        className="
+          absolute
+          bottom-[2%]
+          left-[19%]
+          h-[42%]
+          w-[68%]
+          rounded-full
+        "
+        style={{
+          background:
+            'radial-gradient(ellipse, rgba(171,91,127,0.11), transparent 72%)',
+          filter: 'blur(36px)',
+        }}
+      />
+    </motion.div>
+  )}
+
   <AnimatePresence mode="sync" initial={false}>
+
   {humanVisible ? (
     <motion.div
       key="human"
@@ -1359,11 +1209,15 @@ className="absolute inset-0 w-full"
       />
     </motion.div>
   )}
+
 </AnimatePresence>
-</div>
+</motion.div>
 </motion.div>
   </div>
+
 </Container>
-    </section>
+
+  </div>
+</section>
   );
 }

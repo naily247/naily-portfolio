@@ -751,6 +751,7 @@ style={{
   );
 }
 
+
 function SystemNode({
   label,
   value,
@@ -764,19 +765,59 @@ function SystemNode({
   }>;
 }) {
   return (
-    <div className="group/node min-w-[116px] rounded-[0.9rem] border border-current/10 bg-current/[0.025] px-3.5 py-3 backdrop-blur-sm transition duration-300 group-hover/node:border-soft-violet/30 group-hover/node:bg-soft-violet/[0.045]">
-      <div className="flex items-center justify-between gap-4">
-        <span className="text-[7px] uppercase tracking-[0.18em] opacity-30">
+    <div
+      className="
+        group/node
+        min-w-[145px]
+        rounded-[16px]
+        border
+        border-[#C9C2E3]/30
+        bg-[#0E0B1D]/85
+        px-4
+        py-3.5
+        text-[#F1DDE0]
+        shadow-[0_12px_35px_rgba(14,11,29,0.14)]
+        backdrop-blur-lg
+        transition-[border-color,background-color,box-shadow,transform]
+        duration-300
+        group-hover/node:-translate-y-0.5
+        group-hover/node:border-[#9D71E8]/65
+        group-hover/node:bg-[#241A3C]/95
+        group-hover/node:shadow-[0_16px_40px_rgba(90,59,140,0.18)]
+      "
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className="
+            font-pogonia
+            text-[11px]
+            uppercase
+            leading-[1.3]
+            tracking-[0.07em]
+            text-[#C9C2E3]
+          "
+        >
           {label}
         </span>
 
         <Icon
-          size={12}
-          className="opacity-30"
+          size={16}
+          className="
+            shrink-0
+            text-[#D8C7A1]
+          "
         />
       </div>
 
-      <p className="mt-2 text-[11px] font-medium opacity-65">
+      <p
+        className="
+          mt-2.5
+          font-pogonia
+          text-[16px]
+          leading-[1.3]
+          text-[#F1DDE0]
+        "
+      >
         {value}
       </p>
     </div>
@@ -790,201 +831,419 @@ function ProjectInformation({
   project: Project;
   index: number;
 }) {
+  const reduceMotion = useReducedMotion();
+
   const projectNumber = String(
     index + 1,
   ).padStart(2, '0');
 
+  const accents = [
+    {
+      main: '#9D71E8',
+      soft: '#C9C2E3',
+    },
+    {
+      main: '#A64C61',
+      soft: '#E2B8C4',
+    },
+    {
+      main: '#B49AE3',
+      soft: '#D8CCEF',
+    },
+  ] as const;
+
+  const accent = accents[index % accents.length];
+
   return (
-    <div className="group/info relative lg:px-3 xl:px-8">
-      {/* ======================================================== */}
-      {/* VERY SOFT POINTER / HOVER ATMOSPHERE                     */}
-      {/* ======================================================== */}
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 overflow-hidden"
-      >
-        <div className="absolute left-[18%] top-[22%] h-40 w-40 rounded-full bg-soft-violet/[0.00] blur-[70px] transition-all duration-700 ease-out group-hover/info:bg-soft-violet/[0.055]" />
-
-        <div className="absolute bottom-[12%] right-[12%] h-32 w-32 rounded-full bg-cool-blue/[0.00] blur-[65px] transition-all duration-700 ease-out group-hover/info:bg-cool-blue/[0.035]" />
-      </div>
-
-      {/* ======================================================== */}
-      {/* PROJECT IDENTITY                                         */}
-      {/* ======================================================== */}
+    <div
+      className="
+        group/info
+        relative
+        py-6
+        lg:px-3
+        lg:py-0
+        xl:px-7
+      "
+    >
+      {/* ====================================================== */}
+      {/* PROJECT IDENTITY                                       */}
+      {/* ====================================================== */}
 
       <div className="flex items-center gap-3">
-        <span className="relative text-[10px] font-semibold text-soft-violet transition-[filter,transform] duration-500 ease-out group-hover/info:translate-x-0.5 group-hover/info:drop-shadow-[0_0_7px_rgba(124,108,242,0.45)]">
+        <span
+          className="
+            font-qadone
+            text-[22px]
+            leading-none
+          "
+          style={{
+            color: accent.main,
+          }}
+        >
           {projectNumber}
         </span>
 
-        <span className="relative h-px w-8 overflow-hidden bg-current/15 transition-[width,background-color] duration-500 ease-out group-hover/info:w-11 group-hover/info:bg-soft-violet/25">
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-soft-violet to-transparent opacity-0 transition-[transform,opacity] duration-700 ease-out group-hover/info:translate-x-[200%] group-hover/info:opacity-100"
-          />
-        </span>
+        <span
+          aria-hidden="true"
+          className="
+            h-px
+            w-11
+            origin-left
+            bg-current/25
+            transition-transform
+            duration-500
+            group-hover/info:scale-x-125
+          "
+        />
 
-        <span className="text-[9px] uppercase tracking-[0.18em] opacity-40 transition-[color,opacity,letter-spacing] duration-500 ease-out group-hover/info:text-[#a99cff] group-hover/info:opacity-70 group-hover/info:tracking-[0.2em]">
+        <span
+          className="
+            font-pogonia
+            text-[12px]
+            uppercase
+            tracking-[0.08em]
+            text-current/75
+            sm:text-[13px]
+          "
+        >
           {project.eyebrow}
         </span>
       </div>
 
-      {/* ======================================================== */}
-      {/* PROJECT TITLE                                            */}
-      {/* ======================================================== */}
+      {/* ====================================================== */}
+      {/* PROJECT NAME                                           */}
+      {/* ====================================================== */}
 
-<div className="relative mt-5 w-fit">
-  {/* permanent title atmosphere */}
-  <span
-    aria-hidden="true"
-    className="pointer-events-none absolute -inset-x-5 -inset-y-4 -z-10 rounded-full bg-soft-violet/[0.07] blur-[28px] transition-[opacity,transform] duration-700 ease-out group-hover/info:scale-110 group-hover/info:opacity-100"
-  />
+      <div className="relative mt-6 w-fit max-w-full">
+        {/* Subtle permanent glow */}
 
-  {/* subtle violet light behind the lower half of the title */}
-  <span
-    aria-hidden="true"
-    className="pointer-events-none absolute bottom-[-4px] left-[5%] h-5 w-[72%] rounded-full bg-gradient-to-r from-soft-violet/[0.14] via-[#a99cff]/[0.10] to-cool-blue/[0.05] blur-xl transition-all duration-700 group-hover/info:w-[92%] group-hover/info:from-soft-violet/[0.22] group-hover/info:via-[#a99cff]/[0.16]"
-  />
+        <span
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            -inset-x-4
+            -inset-y-3
+            -z-10
+            rounded-full
+            bg-[#9D71E8]/10
+            blur-[34px]
+            transition-transform
+            duration-700
+            group-hover/info:scale-110
+          "
+        />
 
-  <h3 className="relative font-serif text-[clamp(2.5rem,4vw,4.2rem)] leading-[0.95] tracking-[-0.04em] text-[#f8f6ff] drop-shadow-[0_0_18px_rgba(124,108,242,0.10)] transition-[transform,color,filter] duration-500 ease-out group-hover/info:-translate-y-[2px] group-hover/info:text-white group-hover/info:drop-shadow-[0_0_22px_rgba(124,108,242,0.20)]">
-    {project.title}
-  </h3>
+        <h3
+          className="
+            relative
+            font-qadone
+            text-[clamp(3rem,4.4vw,5.1rem)]
+            font-normal
+            leading-[1.07]
+            tracking-[-0.035em]
+            transition-transform
+            duration-500
+            ease-out
+            group-hover/info:-translate-y-0.5
+          "
+        >
+          {project.title}
+        </h3>
 
-  {/* persistent identity trace */}
-  <span
-    aria-hidden="true"
-    className="absolute -bottom-2 left-0 h-px w-[42%] bg-gradient-to-r from-soft-violet/75 via-[#a99cff]/40 to-transparent transition-[width,opacity] duration-700 ease-out group-hover/info:w-[82%] group-hover/info:opacity-100"
-  />
+        {/* Fine colored underline */}
 
-  {/* travelling highlight on hover */}
-  <span
-    aria-hidden="true"
-    className="absolute -bottom-2 left-0 h-px w-12 -translate-x-full bg-gradient-to-r from-transparent via-[#d2ccff] to-transparent opacity-0 transition-[transform,opacity] duration-1000 ease-out group-hover/info:translate-x-[500%] group-hover/info:opacity-90"
-  />
-</div>
+        <span
+          aria-hidden="true"
+          className="
+            absolute
+            -bottom-3
+            left-0
+            h-[2px]
+            w-[37%]
+            origin-left
+            rounded-full
+            transition-[width,opacity]
+            duration-700
+            group-hover/info:w-[78%]
+          "
+          style={{
+            background:
+              `linear-gradient(90deg, ${accent.main}, transparent)`,
+          }}
+        />
+      </div>
 
-      {/* ======================================================== */}
-      {/* SUMMARY                                                  */}
-      {/* ======================================================== */}
+      {/* ====================================================== */}
+      {/* DESCRIPTION                                            */}
+      {/* ====================================================== */}
 
-      <p className="mt-5 max-w-xl text-sm leading-7 opacity-55 transition-[opacity,transform] duration-500 ease-out group-hover/info:translate-x-[2px] group-hover/info:opacity-70">
+      <p
+        className="
+          mt-9
+          max-w-[540px]
+          font-pogonia
+          text-[clamp(16px,1.32vw,19px)]
+          leading-[1.7]
+          tracking-[-0.01em]
+          text-current/85
+        "
+      >
         {project.summary}
       </p>
 
-      {/* ======================================================== */}
-      {/* ROLE / STATUS                                            */}
-      {/* ======================================================== */}
+      {/* ====================================================== */}
+      {/* ROLE AND STATUS                                        */}
+      {/* ====================================================== */}
 
-      <div className="relative mt-7 grid gap-5 border-y border-current/10 py-5 transition-[border-color] duration-500 group-hover/info:border-soft-violet/15 sm:grid-cols-2">
-        {/* travelling system signal */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-px left-0 h-px w-14 -translate-x-full bg-gradient-to-r from-transparent via-soft-violet to-cool-blue opacity-0 shadow-[0_0_8px_rgba(124,108,242,0.25)] transition-[transform,opacity] duration-1000 ease-out group-hover/info:translate-x-[520%] group-hover/info:opacity-80"
-        />
+      <div
+        className="
+          mt-8
+          grid
+          gap-7
+          border-y
+          border-current/20
+          py-6
+          sm:grid-cols-2
+        "
+      >
+        {/* YOUR CONTRIBUTION */}
 
-        <div className="group/meta">
-          <div className="flex items-center gap-2">
-            <span className="h-1 w-1 rounded-full bg-soft-violet/55 shadow-[0_0_5px_rgba(124,108,242,0.22)] transition-[background-color,box-shadow,transform] duration-500 group-hover/info:scale-125 group-hover/info:bg-soft-violet group-hover/info:shadow-[0_0_9px_rgba(124,108,242,0.65)]" />
-                <p className="text-[8px] uppercase tracking-[0.18em] text-[#a99cff] opacity-50 transition-[color,opacity] duration-500 group-hover/info:text-[#c0b6ff] group-hover/info:opacity-80">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="
+                h-[6px]
+                w-[6px]
+                shrink-0
+                rounded-full
+              "
+              style={{
+                backgroundColor: accent.main,
+              }}
+            />
+
+            <span
+              className="
+                font-pogonia
+                text-[12px]
+                uppercase
+                tracking-[0.09em]
+                text-current/70
+              "
+            >
               My role
-            </p>
+            </span>
           </div>
 
-          <p className="mt-2 text-sm leading-6 opacity-75 transition-[opacity,transform] duration-500 ease-out group-hover/info:translate-x-1 group-hover/info:opacity-90">
+          <p
+            className="
+              mt-3
+              font-pogonia
+              text-[clamp(15px,1.2vw,18px)]
+              leading-[1.5]
+              text-current/95
+            "
+          >
             {project.role}
           </p>
         </div>
 
-        <div className="group/meta">
-          <div className="flex items-center gap-2">
-            <span className="h-1 w-1 rounded-full bg-cool-blue/55 shadow-[0_0_5px_rgba(109,158,232,0.20)] transition-[background-color,box-shadow,transform] duration-500 group-hover/info:scale-125 group-hover/info:bg-cool-blue group-hover/info:shadow-[0_0_9px_rgba(109,158,232,0.60)]" />
+        {/* PROJECT STATUS */}
 
-            <p className="text-[8px] uppercase tracking-[0.18em] text-[#a8c7f0] opacity-50 transition-[color,opacity] duration-500 group-hover/info:text-[#c2d9f6] group-hover/info:opacity-80">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="
+                h-[6px]
+                w-[6px]
+                shrink-0
+                rounded-full
+                bg-[#A64C61]
+              "
+            />
+
+            <span
+              className="
+                font-pogonia
+                text-[12px]
+                uppercase
+                tracking-[0.09em]
+                text-current/70
+              "
+            >
               Status
-            </p>
+            </span>
           </div>
 
-          <p className="mt-2 text-sm opacity-75 transition-[opacity,transform] duration-500 ease-out group-hover/info:translate-x-1 group-hover/info:opacity-90">
+          <p
+            className="
+              mt-3
+              font-pogonia
+              text-[clamp(15px,1.2vw,18px)]
+              leading-[1.5]
+              text-current/95
+            "
+          >
             {project.status}
           </p>
         </div>
       </div>
 
-      {/* ======================================================== */}
-      {/* TECHNOLOGY SIGNALS                                       */}
-      {/* ======================================================== */}
+      {/* ====================================================== */}
+      {/* TECHNOLOGIES                                           */}
+      {/* ====================================================== */}
 
       {project.technologies.length > 0 && (
-        <div className="mt-6 flex flex-wrap gap-2">
-          {project.technologies
-            .slice(0, 5)
-            .map((technology, technologyIndex) => (
-<span
-  key={technology}
-  className="group/tech relative overflow-hidden rounded-full border border-soft-violet/[0.12] bg-soft-violet/[0.025] px-2.5 py-1 text-xs text-[#d8d5e6] opacity-60 transition-[opacity,color,border-color,background-color,transform,box-shadow] duration-500 ease-out hover:!-translate-y-0.5 hover:!border-soft-violet/40 hover:!bg-soft-violet/[0.10] hover:!text-[#e1dcff] hover:!opacity-100 hover:!shadow-[0_0_18px_rgba(124,108,242,0.13)] group-hover/info:border-soft-violet/[0.18] group-hover/info:bg-soft-violet/[0.04] group-hover/info:opacity-80"
-  style={{
-    transitionDelay: `${technologyIndex * 35}ms`,
-  }}
->
+        <div className="mt-7">
+          <p
+            className="
+              font-pogonia
+              text-[12px]
+              uppercase
+              tracking-[0.09em]
+              text-current/65
+            "
+          >
+            Built with
+          </p>
+
+          <div
+            className="
+              mt-3
+              flex
+              flex-wrap
+              gap-2.5
+            "
+          >
+            {project.technologies
+              .slice(0, 5)
+              .map((technology) => (
                 <span
-                  aria-hidden="true"
-                  className="mr-1.5 inline-block h-1 w-1 rounded-full bg-soft-violet/45 align-middle shadow-[0_0_4px_rgba(124,108,242,0.20)] transition-[background-color,box-shadow,transform] duration-500 group-hover/info:bg-soft-violet/75 group-hover/tech:!scale-125 group-hover/tech:!bg-cool-blue group-hover/tech:!shadow-[0_0_7px_rgba(109,158,232,0.50)]"
+                  key={technology}
+                  className="
+                    relative
+                    inline-flex
+                    items-center
+                    gap-2
+                    rounded-full
+                    border
+                    border-[#9D71E8]/35
+                    bg-[#9D71E8]/10
+                    px-3.5
+                    py-2
+                    font-pogonia
+                    text-[13px]
+                    leading-none
+                    text-current/90
+                    transition-[border-color,background-color,transform]
+                    duration-300
+                    hover:-translate-y-0.5
+                    hover:border-[#9D71E8]/70
+                    hover:bg-[#9D71E8]/20
+                  "
+                >
+                  <span
+                    aria-hidden="true"
+                    className="
+                      h-1.5
+                      w-1.5
+                      rounded-full
+                    "
+                    style={{
+                      backgroundColor: accent.main,
+                    }}
                   />
 
-                {technology}
-              </span>
-            ))}
+                  {technology}
+                </span>
+              ))}
+          </div>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* PROJECT ACTION                                           */}
-      {/* ======================================================== */}
+      {/* ====================================================== */}
+      {/* OPEN THE CASE STUDY                                    */}
+      {/* ====================================================== */}
 
       <Link
         href={`/projects/${project.slug}`}
-        className="group/link relative mt-7 inline-flex items-center gap-3 py-2 text-sm font-semibold"
+        className="
+          group/link
+          relative
+          mt-9
+          inline-flex
+          min-h-[52px]
+          items-center
+          gap-5
+          border-b
+          border-current/30
+          pb-2
+          font-pogonia
+          text-[clamp(16px,1.3vw,19px)]
+          text-current
+          transition-[border-color]
+          duration-300
+          hover:border-[#9D71E8]
+          focus-visible:rounded-sm
+          focus-visible:outline-2
+          focus-visible:outline-offset-4
+        "
       >
+        <span>Take a closer look</span>
+
         <span
-          aria-hidden="true"
-          className="absolute -inset-x-4 -inset-y-2 -z-10 rounded-full bg-soft-violet/[0.08] opacity-0 blur-xl transition-opacity duration-500 group-hover/link:opacity-100"
-        />
-
-        <span className="relative flex h-1.5 w-1.5">
-          <motion.span
+          className="
+            flex
+            h-10
+            w-10
+            shrink-0
+            items-center
+            justify-center
+            rounded-full
+            border
+            border-[#9D71E8]/45
+            bg-[#9D71E8]/10
+            transition-[transform,border-color,background-color]
+            duration-300
+            group-hover/link:-translate-y-1
+            group-hover/link:translate-x-1
+            group-hover/link:border-[#9D71E8]
+            group-hover/link:bg-[#9D71E8]/20
+          "
+        >
+          <ArrowUpRight
             aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-soft-violet"
-            initial={false}
-            animate={{
-              scale: [1, 2.4, 1],
-              opacity: [0.65, 0, 0.65],
-            }}
-            transition={{
-              duration: 2.2,
-              repeat: Infinity,
-              ease: 'easeOut',
-            }}
+            size={20}
           />
-
-          <span className="relative h-1.5 w-1.5 rounded-full bg-soft-violet shadow-[0_0_10px_rgba(124,108,242,0.6)]" />
         </span>
 
-        <span className="relative transition-[transform,color] duration-500 ease-out group-hover/info:text-[#f8f6ff] group-hover/link:translate-x-1 group-hover/link:text-[#d2ccff]">
-          View project
+        {/* Tiny champagne highlight */}
 
+        {!reduceMotion && (
           <span
             aria-hidden="true"
-            className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-gradient-to-r from-soft-violet via-[#a99cff] to-cool-blue opacity-90 transition-transform duration-500 ease-out group-hover/link:scale-x-100"
+            className="
+              pointer-events-none
+              absolute
+              -bottom-px
+              left-0
+              h-px
+              w-12
+              bg-gradient-to-r
+              from-transparent
+              via-[#D8C7A1]/80
+              to-transparent
+              opacity-0
+              transition-[opacity,transform]
+              duration-700
+              group-hover/link:translate-x-20
+              group-hover/link:opacity-100
+            "
           />
-        </span>
-
-        <span className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-current/10 transition-[border-color,background-color,box-shadow,transform] duration-500 group-hover/info:border-soft-violet/20 group-hover/link:translate-x-1 group-hover/link:-translate-y-0.5 group-hover/link:border-soft-violet/40 group-hover/link:bg-soft-violet/[0.08] group-hover/link:shadow-[0_0_22px_rgba(124,108,242,0.16)]">
-          <ArrowUpRight
-            size={13}
-            className="transition-transform duration-500 ease-out group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-          />
-        </span>
+        )}
       </Link>
     </div>
   );
@@ -1066,7 +1325,18 @@ function DesktopHorizontalProjects({
       ref={stageRef}
       className="relative hidden h-[175vh] lg:block"
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-start overflow-hidden pt-[7vh]">
+      <div
+  className="
+    sticky
+    top-0
+    flex
+    h-screen
+    flex-col
+    justify-start
+    overflow-hidden
+    pt-[clamp(130px,15vh,170px)]
+  "
+>
         <motion.div
           style={
             reduceMotion
@@ -1216,33 +1486,142 @@ export function FeaturedWork() {
 <div className="absolute left-[46%] top-[34%] h-72 w-72 rounded-full bg-cool-blue/[0.035] blur-[135px]" />
       </div>
 
-      {/* SECTION INTRO */}
 
-      <Container className="relative z-10">
-        <div className="grid gap-8 border-b border-current/10 pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-soft-violet">
-              Selected Work / 02
-            </p>
+{/* ============================================================ */}
+{/* FEATURED WORK — EDITORIAL INTRODUCTION                      */}
+{/* ============================================================ */}
 
-            <h2 className="mt-5 max-w-3xl font-serif text-[clamp(2.8rem,5vw,5rem)] leading-[0.95] tracking-[-0.045em]">
-              Projects that show
+<Container className="relative z-10">
+  <div
+    className="
+      grid
+      gap-8
+      border-b
+      border-current/15
+      pb-12
+      sm:pb-14
+      lg:grid-cols-[1.15fr_0.85fr]
+      lg:items-end
+      lg:gap-16
+    "
+  >
+    {/* LEFT — SECTION IDENTITY */}
 
-              <span className="block opacity-40">
-                how I actually build.
-              </span>
-            </h2>
-          </div>
+    <div>
+      <div className="flex items-center gap-4">
+        <span
+          className="
+            font-pogonia
+            text-[13px]
+            uppercase
+            tracking-[0.1em]
+            text-[#9D71E8]
+          "
+        >
+          02 / Selected work
+        </span>
 
-          <p className="max-w-lg text-sm leading-7 opacity-50 lg:justify-self-end">
-            A selection of projects that
-            best represent how I approach
-            implementation, product
-            thinking, user experience, and
-            technical decisions.
-          </p>
-        </div>
-      </Container>
+        <span
+          aria-hidden="true"
+          className="
+            h-px
+            w-16
+            bg-gradient-to-r
+            from-[#A64C61]/70
+            to-transparent
+          "
+        />
+      </div>
+
+      <h2
+        className="
+          mt-7
+          max-w-[850px]
+          font-belyga
+          text-[clamp(3.4rem,5.7vw,6.3rem)]
+          font-normal
+          leading-[1.07]
+          tracking-[-0.04em]
+        "
+      >
+        Things I&apos;ve
+        <br />
+
+        <span className="text-[#9D71E8]">
+          actually built.
+        </span>
+      </h2>
+    </div>
+
+    {/* RIGHT — A SHORT, PERSONAL INTRODUCTION */}
+
+    <div className="max-w-[460px] lg:justify-self-end">
+      <p
+        className="
+          font-pogonia
+          text-[clamp(17px,1.4vw,20px)]
+          leading-[1.7]
+          text-current/85
+        "
+      >
+        Some ideas stayed in my head.
+        These made it out.
+      </p>
+
+      <p
+        className="
+          mt-3
+          font-pogonia
+          text-[clamp(15px,1.15vw,17px)]
+          leading-[1.7]
+          text-current/70
+        "
+      >
+        Three projects, different problems,
+        and quite a few lessons learned
+        along the way.
+      </p>
+
+      {/* Three-project visual marker */}
+
+      <div
+        aria-hidden="true"
+        className="mt-7 flex items-center gap-2"
+      >
+        {[0, 1, 2].map((index) => (
+          <span
+            key={index}
+            className="
+              h-[3px]
+              w-9
+              rounded-full
+            "
+            style={{
+              backgroundColor:
+                index === 0
+                  ? '#9D71E8'
+                  : index === 1
+                    ? '#A64C61'
+                    : '#C9C2E3',
+            }}
+          />
+        ))}
+
+        <span
+          className="
+            ml-3
+            font-pogonia
+            text-[12px]
+            tracking-[0.06em]
+            text-current/65
+          "
+        >
+          01 — 03
+        </span>
+      </div>
+    </div>
+  </div>
+</Container>
 
       <DesktopHorizontalProjects
         featuredProjects={

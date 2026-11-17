@@ -2,267 +2,146 @@
 'use client';
 
 import Image from 'next/image';
-import dynamic from 'next/dynamic';
+import { useRef } from 'react';
+import type { PointerEvent } from 'react';
+
 import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-} from 'react';
-import {
-  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
 } from 'motion/react';
+
 import {
   ArrowDownRight,
-  ArrowUpRight,
   Asterisk,
 } from 'lucide-react';
 
 import { Container } from '@/components/ui/container';
 
-const AboutScene = dynamic(
-  () => import('@/components/sections/about/about-scene'),
-  { ssr: false },
-);
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const STORY_INTERVAL = 5800;
+
 
 const stories = [
   {
     number: '01',
-    label: 'THE FIRST IMPRESSION',
-    title: 'A little reserved.',
+    eyebrow: 'FIRST IMPRESSIONS',
+    title: 'Quiet at first.',
+    emphasis: 'Give it a minute.',
     description:
-      'Usually quiet until I get comfortable. After that, well, the silence rarely lasts.',
-    reveal: 'The quiet part is only the beginning.',
-    note: 'FIRST IMPRESSIONS CAN BE DECEIVING',
+      "I can be a little reserved when we first meet. Give me some time, though, and you'll probably wonder where that quiet person disappeared to. I love conversations that go completely off-topic and people I can laugh with over absolutely nothing.",
+    footnote: 'THE QUIET PART DOES NOT LAST FOREVER',
   },
   {
     number: '02',
-    label: 'THE WAY I THINK',
-    title: 'A mind that wanders.',
+    eyebrow: 'THE CURIOUS SIDE',
+    title: 'Wait, but',
+    emphasis: 'why?',
     description:
-      'One question becomes another. I like following ideas until something interesting happens.',
-    reveal: 'I have a habit of asking one more question.',
-    note: 'CURIOSITY HAS NO OFF SWITCH',
+      "I have a habit of wanting to know how things work. One question usually leads to another, and before I know it, I'm looking into something I wasn't even supposed to be doing. Sometimes that's how good ideas happen. Sometimes I've just distracted myself.",
+    footnote: 'ONE QUESTION IS NEVER JUST ONE QUESTION',
   },
   {
     number: '03',
-    label: 'THE LITTLE THINGS',
-    title: 'I notice things.',
+    eyebrow: 'THE LITTLE THINGS',
+    title: 'Some things',
+    emphasis: 'just stick.',
     description:
-      'Small details, unexpected connections, and the things that make an experience feel right.',
-    reveal: 'Sometimes the smallest detail changes everything.',
-    note: 'THE LITTLE THINGS ADD UP',
+      "A line from a song, a ridiculous inside joke, a small thing someone remembered — those are the things I tend to hold on to. Not everything memorable has to be something big.",
+    footnote: 'THE SMALL THINGS COUNT TOO',
   },
 ] as const;
 
-type StoryIndex = 0 | 1 | 2;
 
-function StoryFragment({
-  index,
-  active,
-  onActivate,
-  onDeactivate,
-  reduceMotion,
-}: {
-  index: StoryIndex;
-  active: StoryIndex;
-  onActivate: (index: StoryIndex) => void;
-  onDeactivate: () => void;
-  reduceMotion: boolean;
-}) {
-  const story = stories[index];
-  const selected = active === index;
+/* ================================================================
+   ABOUT V5 — THE REVEAL / THE STORY
 
-  return (
-    <motion.div
-      initial={
-        reduceMotion
-          ? false
-          : { opacity: 0, y: 30 }
-      }
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{
-        duration: reduceMotion ? 0 : 0.85,
-        delay: reduceMotion ? 0 : 0.25 + index * 0.16,
-        ease: EASE,
-      }}
-      className="relative min-w-0"
-    >
-      <button
-        type="button"
-        aria-label={`Explore ${story.title}`}
-        aria-pressed={selected}
-        onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse') {
-            onActivate(index);
-          }
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType === 'mouse') {
-            onDeactivate();
-          }
-        }}
-        onFocus={() => onActivate(index)}
-        onBlur={onDeactivate}
-        onClick={() => onActivate(index)}
-        className="group block w-full cursor-pointer text-left outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-soft-violet"
-      >
-        <div className="flex items-center gap-3">
-          <span className="shrink-0 font-mono text-[9px] tracking-[0.14em] text-accent">
-            {story.number} / {story.label}
-          </span>
+   ACT 01: Massive ABOUT ME lettering
+   ACT 02: Portrait emerges and moves right
+   ACT 03: Portrait holds while stories unfold on the left
 
-          <span className="h-px min-w-0 flex-1 bg-soft-violet/25" />
+   All three acts use the same warm ivory background as Hero.
+   ================================================================ */
 
-          <motion.span
-            animate={{
-              rotate: selected ? 45 : 0,
-              opacity: selected ? 1 : 0.5,
-            }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.35,
-            }}
-            className="shrink-0 text-soft-violet"
-          >
-            <ArrowUpRight className="h-4 w-4" />
-          </motion.span>
-        </div>
+export function About() {
+  const reduceMotion = Boolean(useReducedMotion());
+  const sectionRef = useRef<HTMLElement>(null);
 
-        <motion.h3
-          animate={{
-            x: selected ? 7 : 0,
-          }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.65,
-            ease: EASE,
-          }}
-          className={`mt-4 font-serif text-[clamp(1.55rem,2.05vw,2.5rem)] italic leading-[1.1] tracking-[-0.035em] transition-colors duration-500 ${
-            selected
-              ? 'text-soft-violet'
-              : 'text-foreground'
-          }`}
-        >
-          {story.title}
-        </motion.h3>
+  /* ============================================================ */
+  /* SCROLL TIMELINE                                              */
+  /* ============================================================ */
 
-        <p className="mt-3 max-w-[320px] text-[13px] leading-[1.7] text-muted-foreground">
-          {story.description}
-        </p>
-      </button>
-
-      {/* Reserved height prevents layout jumping. */}
-      <div className="relative mt-4 h-[40px] overflow-hidden">
-        <AnimatePresence mode="wait" initial={false}>
-          {selected && (
-            <motion.div
-              key={story.number}
-              initial={
-                reduceMotion
-                  ? false
-                  : { opacity: 0, y: 12 }
-              }
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              exit={
-                reduceMotion
-                  ? undefined
-                  : { opacity: 0, y: -8 }
-              }
-              transition={{
-                duration: reduceMotion ? 0 : 0.4,
-                ease: EASE,
-              }}
-              className="absolute inset-x-0 top-0"
-            >
-              <p className="font-serif text-[15px] italic leading-[1.3] text-soft-violet">
-                {story.reveal}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      <div className="relative h-px w-full overflow-hidden bg-soft-violet/15">
-        <motion.div
-          initial={false}
-          animate={{
-            scaleX: selected ? 1 : 0,
-          }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.7,
-            ease: EASE,
-          }}
-          style={{ transformOrigin: 'left' }}
-          className="absolute inset-0 bg-soft-violet/70"
-        />
-      </div>
-
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <span className="font-mono text-[8px] tracking-[0.12em] text-muted-foreground/50">
-          {story.note}
-        </span>
-
-        <span className="shrink-0 font-mono text-[8px] text-soft-violet/55">
-          N.A. — {story.number}
-        </span>
-      </div>
-    </motion.div>
-  );
-}
-
-function PortraitComposition({
-  active,
-  reduceMotion,
-}: {
-  active: StoryIndex;
-  reduceMotion: boolean;
-}) {
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springX = useSpring(mouseX, {
-    stiffness: 65,
-    damping: 28,
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end'],
   });
 
-  const springY = useSpring(mouseY, {
-    stiffness: 65,
-    damping: 28,
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 32,
+    mass: 0.55,
   });
 
-  const portraitX = useTransform(
-    springX,
+  /*
+ * HERO → ABOUT ENTRANCE
+ *
+ * Tracks About entering the viewport, independently
+ * of the longer About storytelling timeline.
+ */
+
+const { scrollYProgress: entryScrollProgress } = useScroll({
+  target: sectionRef,
+  offset: ['start end', 'start start'],
+});
+
+const entryProgress = useSpring(entryScrollProgress, {
+  stiffness: 100,
+  damping: 30,
+  mass: 0.6,
+});
+
+const titleEntryY = useTransform(
+  entryProgress,
+  [0, 0.75, 1],
+  ['16vh', '0vh', '0vh'],
+);
+
+const titleEntryOpacity = useTransform(
+  entryProgress,
+  [0, 0.2, 0.65],
+  [0, 0.35, 1],
+);
+
+  /* ============================================================ */
+  /* POINTER RESPONSIVENESS                                       */
+  /* ============================================================ */
+
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+
+  const smoothPointerX = useSpring(pointerX, {
+    stiffness: 55,
+    damping: 24,
+  });
+
+  const smoothPointerY = useSpring(pointerY, {
+    stiffness: 55,
+    damping: 24,
+  });
+
+  const portraitPointerX = useTransform(
+    smoothPointerX,
     [-1, 1],
-    [-10, 10],
+    [-7, 7],
   );
 
-  const portraitY = useTransform(
-    springY,
+  const portraitPointerY = useTransform(
+    smoothPointerY,
     [-1, 1],
-    [-6, 6],
-  );
-
-  const frameX = useTransform(
-    springX,
-    [-1, 1],
-    [14, -14],
-  );
-
-  const frameY = useTransform(
-    springY,
-    [-1, 1],
-    [8, -8],
+    [-5, 5],
   );
 
   function handlePointerMove(
@@ -278,14 +157,14 @@ function PortraitComposition({
     const bounds =
       event.currentTarget.getBoundingClientRect();
 
-    mouseX.set(
+    pointerX.set(
       ((event.clientX - bounds.left) /
         bounds.width -
         0.5) *
         2,
     );
 
-    mouseY.set(
+    pointerY.set(
       ((event.clientY - bounds.top) /
         bounds.height -
         0.5) *
@@ -293,375 +172,1083 @@ function PortraitComposition({
     );
   }
 
+  function resetPointer() {
+    pointerX.set(0);
+    pointerY.set(0);
+  }
+
+  /* ============================================================ */
+  /* ACT 01 — LARGE TYPOGRAPHY                                    */
+  /* ============================================================ */
+
+  const aboutX = useTransform(
+    progress,
+    [0, 0.18, 0.43, 0.56],
+    ['0vw', '0vw', '-15vw', '-38vw'],
+  );
+
+  const meX = useTransform(
+    progress,
+    [0, 0.18, 0.43, 0.56],
+    ['0vw', '0vw', '15vw', '38vw'],
+  );
+
+const titleOpacity = useTransform(
+  progress,
+  [0, 0.23, 0.36, 0.43],
+  [1, 1, 0.65, 0],
+);
+
+  const titleScale = useTransform(
+    progress,
+    [0, 0.25, 0.52],
+    [1, 1, 1.07],
+  );
+
+  /* ============================================================ */
+  /* ACT 02 — PORTRAIT REVEAL                                    */
+  /* ============================================================ */
+
+  const portraitOpacity = useTransform(
+    progress,
+    [0.06, 0.19, 0.96, 1],
+    [0, 1, 1, 1],
+  );
+
+  const portraitMask = useTransform(
+    progress,
+    [0.08, 0.30],
+    [
+      'inset(100% 0% 0% 0%)',
+      'inset(0% 0% 0% 0%)',
+    ],
+  );
+
+  const portraitY = useTransform(
+    progress,
+    [0.08, 0.30, 0.45],
+    [115, 0, 0],
+  );
+
+  const portraitScale = useTransform(
+    progress,
+    [0.08, 0.30, 0.53],
+    [0.88, 1, 0.95],
+  );
+
+  /*
+   * The outer portrait wrapper is centered initially.
+   * On desktop, move it right, then keep it stationary.
+   */
+
+  const portraitShiftDesktop = useTransform(
+    progress,
+    [0.31, 0.52, 1],
+    ['0vw', '24vw', '24vw'],
+  );
+
+  const portraitShiftMobile = useTransform(
+    progress,
+    [0.31, 0.52, 1],
+    ['0vw', '17vw', '17vw'],
+  );
+
+  /* ============================================================ */
+  /* LIGHTING                                                    */
+  /* ============================================================ */
+
+  const spotlightOpacity = useTransform(
+    progress,
+    [0, 0.16, 0.33, 0.58],
+    [0.1, 0.6, 0.5, 0.12],
+  );
+
+  const spotlightScale = useTransform(
+    progress,
+    [0, 0.34, 0.57],
+    [0.8, 1, 1.12],
+  );
+
+
+/* ============================================================ */
+/* ACT 03 — EDITORIAL STORYTELLING TIMELINE                     */
+/* ============================================================ */
+
+/*
+ * Each scene gets its own scroll window.
+ *
+ * The introduction finishes fading out before the
+ * first personality chapter becomes fully visible.
+ * This prevents paragraphs from overlapping.
+ */
+
+const introductionOpacity = useTransform(
+  progress,
+  [0.35, 0.45, 0.54, 0.59],
+  [0, 1, 1, 0],
+);
+
+const introductionY = useTransform(
+  progress,
+  [0.35, 0.47, 0.59],
+  [42, 0, -18],
+);
+
+const firstOpacity = useTransform(
+  progress,
+  [0.59, 0.65, 0.70, 0.75],
+  [0, 1, 1, 0],
+);
+
+const firstY = useTransform(
+  progress,
+  [0.59, 0.65, 0.75],
+  [42, 0, -18],
+);
+
+const secondOpacity = useTransform(
+  progress,
+  [0.75, 0.81, 0.86, 0.91],
+  [0, 1, 1, 0],
+);
+
+const secondY = useTransform(
+  progress,
+  [0.75, 0.81, 0.91],
+  [42, 0, -18],
+);
+
+const thirdOpacity = useTransform(
+  progress,
+  [0.91, 0.96, 1],
+  [0, 1, 1],
+);
+
+const thirdY = useTransform(
+  progress,
+  [0.91, 0.96, 1],
+  [42, 0, 0],
+);
+
+const storyProgress = [
+  {
+    opacity: firstOpacity,
+    y: firstY,
+  },
+  {
+    opacity: secondOpacity,
+    y: secondY,
+  },
+  {
+    opacity: thirdOpacity,
+    y: thirdY,
+  },
+];
+
+/* ============================================================ */
+/* END STORYTELLING TIMELINE                                    */
+/* ============================================================ */
+
+
+/* ============================================================ */
+/* STATIC REDUCED-MOTION VERSION                                */
+/* ============================================================ */
+
+if (reduceMotion) {
   return (
-    <div
-      onPointerMove={handlePointerMove}
-      onPointerLeave={() => {
-        mouseX.set(0);
-        mouseY.set(0);
-      }}
-      className="relative h-[440px] w-full sm:h-[520px] lg:h-full"
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="
+        relative
+        overflow-hidden
+        bg-nocturne-ivory
+        py-24
+        text-nocturne-midnight
+      "
     >
-      {/* REACTIVE EDITORIAL FRAME */}
-      <motion.div
-        style={
-          reduceMotion
-            ? undefined
-            : { x: frameX, y: frameY }
-        }
-        animate={{
-          borderRadius:
-            active === 0
-              ? '48% 48% 0% 0%'
-              : active === 1
-                ? '43% 50% 0% 0%'
-                : '50% 43% 0% 0%',
-        }}
-        transition={{
-          duration: reduceMotion ? 0 : 1.3,
-          ease: EASE,
-        }}
-        className="pointer-events-none absolute inset-x-[11%] bottom-[6%] top-[9%] border border-soft-violet/25"
-      />
+      <Container>
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <span
+              className="
+                font-pogonia
+                text-[13px]
+                uppercase
+                tracking-[0.1em]
+                text-nocturne-orchid
+              "
+            >
+              01 / Beyond the screen
+            </span>
 
-      {/* SOFT DEPTH LAYER */}
-      <motion.div
-        animate={{
-          scale:
-            active === 0
-              ? 1
-              : active === 1
-                ? 1.06
-                : 0.97,
-          x:
-            active === 0
-              ? 0
-              : active === 1
-                ? -8
-                : 9,
-          y:
-            active === 0
-              ? 0
-              : active === 1
-                ? -5
-                : 6,
-        }}
-        transition={{
-          duration: reduceMotion ? 0 : 1.8,
-          ease: EASE,
-        }}
-        className="pointer-events-none absolute left-[19%] right-[19%] top-[14%] aspect-square rounded-full bg-soft-violet/[0.075]"
-      />
+            <h2
+              id="about-heading"
+              className="
+                mt-6
+                font-belyga
+                text-[clamp(3.5rem,6vw,6rem)]
+                font-normal
+                leading-[1.06]
+                tracking-[-0.045em]
+                text-nocturne-midnight
+              "
+            >
+              There&apos;s more
+              <br />
+              to the{' '}
+              <span className="text-nocturne-orchid">
+                story.
+              </span>
+            </h2>
 
-      {/* THREE.JS SCULPTURAL DEPTH */}
-      <div className="pointer-events-none absolute inset-x-[5%] bottom-[18%] top-[12%] z-0 overflow-hidden">
-        <AboutScene
-          active={active}
-          reducedMotion={reduceMotion}
-        />
-      </div>
+            <p
+              className="
+                mt-7
+                max-w-[490px]
+                font-pogonia
+                text-[clamp(16px,1.4vw,20px)]
+                leading-[1.7]
+                text-nocturne-midnight/85
+              "
+            >
+              I&apos;m a software engineer in the making,
+              but that&apos;s only one side of who I am.
+              I&apos;m curious, a little reserved at first,
+              and always interested in the details
+              that make things special.
+            </p>
 
-      {/* TYPOGRAPHIC DEPTH */}
-      <motion.span
-        aria-hidden="true"
-        animate={{
-          rotate: active === 0 ? -8 : active === 1 ? 5 : -3,
-          x: active === 0 ? 0 : active === 1 ? 10 : -8,
-        }}
-        transition={{
-          duration: reduceMotion ? 0 : 1.5,
-          ease: EASE,
-        }}
-        className="pointer-events-none absolute left-1/2 top-[27%] -translate-x-1/2 font-serif text-[clamp(9rem,19vw,23rem)] italic leading-none tracking-[-0.12em] text-soft-violet/[0.07]"
-      >
-        N.
-      </motion.span>
+            {stories.map((story) => (
+              <div
+                key={story.number}
+                className="
+                  mt-9
+                  border-t
+                  border-nocturne-orchid/25
+                  pt-5
+                "
+              >
+                <span
+                  className="
+                    font-pogonia
+                    text-[12px]
+                    uppercase
+                    tracking-[0.09em]
+                    text-nocturne-orchid
+                  "
+                >
+                  {story.number} / {story.eyebrow}
+                </span>
 
-      {/* PORTRAIT — CONTAINED ABOVE FOOTER */}
-      <motion.div
-        initial={
-          reduceMotion
-            ? false
-            : { opacity: 0, y: 60 }
-        }
-        whileInView={{
-          opacity: 1,
-          y: 0,
-        }}
-        viewport={{ once: true }}
-        transition={{
-          duration: reduceMotion ? 0 : 1.15,
-          delay: reduceMotion ? 0 : 0.15,
-          ease: EASE,
-        }}
-        className="pointer-events-none absolute inset-x-[4%] bottom-0 top-[3%] z-20 overflow-hidden"
-      >
-        <motion.div
-          style={
-            reduceMotion
-              ? undefined
-              : { x: portraitX, y: portraitY }
-          }
-          animate={{
-            scale:
-              active === 0
-                ? 1
-                : active === 1
-                  ? 1.025
-                  : 1.012,
-          }}
-          transition={{
-            scale: {
-              duration: reduceMotion ? 0 : 1.1,
-              ease: EASE,
-            },
-          }}
-          className="absolute inset-x-0 bottom-0 top-0"
-        >
-          <Image
-            src="/images/naily-portrait-newCutOut.png"
-            alt="Portrait of Naily Ashvitha"
-            fill
-            sizes="(max-width: 1024px) 100vw, 45vw"
-            className="object-contain object-bottom"
-          />
-        </motion.div>
-      </motion.div>
+                <h3
+                  className="
+                    mt-4
+                    font-belyga
+                    text-[clamp(2.5rem,3.5vw,3.8rem)]
+                    font-normal
+                    leading-[1.12]
+                    text-nocturne-midnight
+                  "
+                >
+                  {story.title}{' '}
+                  <span className="text-nocturne-orchid">
+                    {story.emphasis}
+                  </span>
+                </h3>
 
-      {/* ANIMATED ACCENT — AWAY FROM THE FACE */}
-      <div className="pointer-events-none absolute right-[1%] top-[12%] z-30 flex flex-col items-end gap-2">
-        <motion.div
-          animate={{
-            rotate: reduceMotion ? 0 : 360,
-          }}
-          transition={{
-            duration: 24,
-            ease: 'linear',
-            repeat: reduceMotion ? 0 : Infinity,
-          }}
-        >
-          <Asterisk className="h-6 w-6 text-soft-violet/60" />
-        </motion.div>
+                <p
+                  className="
+                    mt-4
+                    max-w-[480px]
+                    font-pogonia
+                    text-[16px]
+                    leading-[1.75]
+                    text-nocturne-midnight/80
+                  "
+                >
+                  {story.description}
+                </p>
+              </div>
+            ))}
+          </div>
 
-        <span className="font-mono text-[8px] tracking-[0.15em] text-accent">
-          A WORK IN PROGRESS
-        </span>
-      </div>
-
-      {/* SMALL EDITORIAL CAPTION */}
-      <div className="pointer-events-none absolute bottom-[7%] left-[2%] z-30 max-w-[125px]">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={active}
-            initial={
-              reduceMotion
-                ? false
-                : { opacity: 0, y: 8 }
-            }
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            exit={
-              reduceMotion
-                ? undefined
-                : { opacity: 0, y: -8 }
-            }
-            transition={{
-              duration: reduceMotion ? 0 : 0.4,
-            }}
-            className="block font-mono text-[8px] uppercase leading-[1.6] tracking-[0.12em] text-accent"
-          >
-            {stories[active].label}
-          </motion.span>
-        </AnimatePresence>
-      </div>
-    </div>
+          <div className="relative h-[480px] sm:h-[620px]">
+            <Image
+              src="/images/naily-portrait-newCutOut.png"
+              alt="Portrait of Naily Ashvitha"
+              fill
+              sizes="(max-width: 1024px) 90vw, 48vw"
+              className="object-contain object-bottom"
+            />
+          </div>
+        </div>
+      </Container>
+    </section>
   );
 }
 
-export function About() {
-  const reduceMotion = Boolean(useReducedMotion());
-  const sectionRef = useRef<HTMLElement>(null);
 
-  const [automatic, setAutomatic] =
-    useState<StoryIndex>(0);
-
-  const [manual, setManual] =
-    useState<StoryIndex | null>(null);
-
-  const [visible, setVisible] = useState(false);
-
-  const active = manual ?? automatic;
-
-  useEffect(() => {
-    const element = sectionRef.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(entry.isIntersecting);
-      },
-      { threshold: 0.3 },
-    );
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!visible || manual !== null || reduceMotion) {
-      return;
-    }
-
-    const interval = window.setInterval(() => {
-      setAutomatic(
-        (previous) =>
-          ((previous + 1) % 3) as StoryIndex,
-      );
-    }, STORY_INTERVAL);
-
-    return () => window.clearInterval(interval);
-  }, [visible, manual, reduceMotion]);
+  /* ============================================================ */
+  /* MAIN SCROLL-DRIVEN ABOUT                                    */
+  /* ============================================================ */
 
   return (
     <section
       ref={sectionRef}
       id="about"
-      className="relative flex min-h-[calc(100svh-80px)] flex-col overflow-hidden border-t border-foreground/[0.08] bg-soft-lavender py-10 sm:py-12 lg:h-[calc(100svh-80px)] lg:min-h-[720px] lg:py-10"
+      aria-label="About me"
+      className="
+        relative
+        isolate
+        h-[360svh]
+        bg-nocturne-ivory
+        text-nocturne-midnight
+        sm:h-[380svh]
+      "
     >
-      {/* SECTION LABEL */}
-      <Container className="relative z-30 w-full">
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">
-            About / 01
-          </span>
+      <div
+        onPointerMove={handlePointerMove}
+        onPointerLeave={resetPointer}
+        className="
+          sticky
+          top-0
+          h-svh
+          w-full
+          overflow-hidden
+          bg-nocturne-ivory
+        "
+      >
+        {/* ==================================================== */}
+        {/* SHARED HERO-ABOUT ATMOSPHERE                          */}
+        {/* ==================================================== */}
 
-          <span className="h-px w-10 bg-foreground/10" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          <div
+            className="
+              absolute
+              inset-0
+              bg-[radial-gradient(ellipse_at_72%_38%,rgba(201,194,227,0.43),transparent_48%),radial-gradient(ellipse_at_18%_88%,rgba(166,76,97,0.075),transparent_43%)]
+            "
+          />
 
-          <span className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground/45">
-            Beyond the screen
-          </span>
+          {/* Spotlight is subtle against ivory. */}
+
+          <motion.div
+            style={{
+              opacity: spotlightOpacity,
+              scale: spotlightScale,
+            }}
+            className="
+              absolute
+              left-1/2
+              top-[-8%]
+              h-[108%]
+              w-[85%]
+              -translate-x-1/2
+              bg-[linear-gradient(180deg,rgba(255,255,255,0.9)_0%,rgba(201,194,227,0.48)_50%,transparent_100%)]
+              [clip-path:polygon(43%_0%,57%_0%,90%_100%,10%_100%)]
+              blur-[35px]
+              sm:w-[68%]
+            "
+          />
         </div>
-      </Container>
 
-      {/* MAIN EDITORIAL COMPOSITION */}
-      <div className="relative flex flex-1 flex-col lg:min-h-0">
-        <Container className="relative z-20 flex w-full flex-1 flex-col">
-          <div className="grid flex-1 grid-cols-1 items-center gap-6 py-8 lg:min-h-0 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.3fr)_minmax(0,0.85fr)] lg:gap-0 lg:py-0">
-            {/* LEFT */}
-            <div className="relative z-30 flex flex-col justify-center lg:pr-5">
-              <motion.div
-                initial={
-                  reduceMotion
-                    ? false
-                    : { opacity: 0, y: 28 }
-                }
-                whileInView={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.85,
-                  ease: EASE,
-                }}
-              >
-                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-accent">
-                  NOT EVERYTHING FITS IN A JOB TITLE
-                </span>
+        {/* ==================================================== */}
+        {/* TOP EDITORIAL LABEL                                  */}
+        {/* ==================================================== */}
 
-                <h2 className="mt-5 font-serif text-[clamp(3.2rem,4.5vw,5.4rem)] leading-[0.96] tracking-[-0.075em] text-foreground">
-                  Beyond
-                  <br />
-                  the first
-                  <br />
-                  <span className="italic text-soft-violet">
-                    impression.
-                  </span>
-                </h2>
+        <Container className="pointer-events-none relative z-40 pt-24 sm:pt-28">
+          <div className="flex items-center justify-between gap-4">
 
-                <p className="mt-6 max-w-[330px] text-[14px] leading-[1.75] text-muted-foreground">
-                  I&apos;m Naily. A software engineer
-                  in the making, a curious mind,
-                  and someone who&apos;s usually a
-                  little more interesting once
-                  the awkward introductions are over.
-                </p>
-              </motion.div>
+<span
+  className="
+    font-pogonia
+    text-[12px]
+    font-normal
+    uppercase
+    tracking-[0.11em]
+    text-nocturne-orchid
+    sm:text-[13px]
+  "
+>
+  01 / Beyond the screen
+</span>
 
-              <div className="mt-9 hidden lg:block">
-                <StoryFragment
-                  index={0}
-                  active={active}
-                  onActivate={setManual}
-                  onDeactivate={() => setManual(null)}
-                  reduceMotion={reduceMotion}
-                />
-              </div>
-            </div>
+<span
+  className="
+    font-pogonia
+    text-[12px]
+    font-normal
+    uppercase
+    tracking-[0.08em]
+    text-nocturne-orchid/85
+    sm:text-[13px]
+  "
+>
+  The person behind the code
+</span>
 
-            {/* CENTER */}
-            <div className="relative z-20 h-full min-h-[420px] lg:min-h-0">
-              <PortraitComposition
-                active={active}
-                reduceMotion={reduceMotion}
-              />
-            </div>
-
-            {/* RIGHT */}
-            <div className="relative z-30 flex flex-col justify-center gap-9 lg:pl-5">
-              <StoryFragment
-                index={1}
-                active={active}
-                onActivate={setManual}
-                onDeactivate={() => setManual(null)}
-                reduceMotion={reduceMotion}
-              />
-
-              <StoryFragment
-                index={2}
-                active={active}
-                onActivate={setManual}
-                onDeactivate={() => setManual(null)}
-                reduceMotion={reduceMotion}
-              />
-            </div>
-
-            {/* MOBILE FIRST STORY */}
-            <div className="lg:hidden">
-              <StoryFragment
-                index={0}
-                active={active}
-                onActivate={setManual}
-                onDeactivate={() => setManual(null)}
-                reduceMotion={reduceMotion}
-              />
-            </div>
           </div>
         </Container>
+
+
+
+{/* ==================================================== */}
+{/* ACT 01 — ABOUT ME / TOGETHER, THEN SEPARATING          */}
+{/* ==================================================== */}
+
+<motion.div
+  aria-hidden="true"
+  style={{
+    opacity: titleEntryOpacity,
+    y: reduceMotion ? 0 : titleEntryY,
+  }}
+  className="
+    pointer-events-none
+    absolute
+    inset-0
+    z-10
+  "
+>
+  <motion.div
+    style={{
+      opacity: titleOpacity,
+      scale: titleScale,
+    }}
+    className="
+      absolute
+      inset-0
+      flex
+      items-center
+      justify-center
+    "
+  >
+    {/* Shared layout keeps the words together initially */}
+
+    <div
+      className="
+        flex
+        flex-col
+        items-center
+        justify-center
+        gap-x-[clamp(1.5rem,3vw,3rem)]
+        gap-y-2
+        whitespace-nowrap
+        sm:flex-row
+      "
+    >
+      {/* ABOUT — moves left as scrolling progresses */}
+
+      <motion.span
+        style={{ x: aboutX }}
+        className="
+          relative
+          block
+          font-belyga
+          text-[clamp(4.7rem,12vw,13rem)]
+          font-normal
+          uppercase
+          leading-[1.05]
+          tracking-[-0.035em]
+          text-nocturne-midnight
+        "
+      >
+        About
+      </motion.span>
+
+      {/* ME — moves right as scrolling progresses */}
+
+      <motion.span
+        style={{ x: meX }}
+        className="
+          relative
+          block
+          font-belyga
+          text-[clamp(4.7rem,12vw,13rem)]
+          font-normal
+          uppercase
+          leading-[1.05]
+          tracking-[-0.035em]
+          text-nocturne-orchid
+        "
+      >
+        Me.
+      </motion.span>
+    </div>
+  </motion.div>
+</motion.div>
+
+
+
+        {/* ==================================================== */}
+        {/* ACT 02 — PORTRAIT REVEAL AND RIGHTWARD MOVEMENT       */}
+        {/* ==================================================== */}
+
+        <div className="pointer-events-none absolute inset-0 z-20">
+          {/* MOBILE POSITION */}
+
+          <motion.div
+            style={{
+              x: portraitShiftMobile,
+              y: portraitY,
+              scale: portraitScale,
+              opacity: portraitOpacity,
+            }}
+            className="
+              absolute
+              bottom-0
+              left-1/2
+              h-[70%]
+              w-[80%]
+              -translate-x-1/2
+              sm:hidden
+            "
+          >
+            <motion.div
+              style={{
+                clipPath: portraitMask,
+              }}
+              className="absolute inset-0 overflow-hidden"
+            >
+              <Image
+                src="/images/naily-portrait-newCutOut.png"
+                alt="Portrait of Naily Ashvitha"
+                fill
+                priority
+                sizes="80vw"
+                className="object-contain object-bottom"
+              />
+            </motion.div>
+          </motion.div>
+
+          {/* TABLET + DESKTOP POSITION */}
+
+          <motion.div
+            style={{
+              x: portraitShiftDesktop,
+              y: portraitY,
+              scale: portraitScale,
+              opacity: portraitOpacity,
+            }}
+            className="
+              absolute
+              bottom-0
+              left-1/2
+              hidden
+              h-[82%]
+              w-[58%]
+              -translate-x-1/2
+              sm:block
+              lg:h-[87%]
+              lg:w-[46%]
+            "
+          >
+            <motion.div
+              style={{
+                clipPath: portraitMask,
+              }}
+              className="absolute inset-0 overflow-hidden"
+            >
+              <motion.div
+                style={{
+                  x: portraitPointerX,
+                  y: portraitPointerY,
+                }}
+                className="absolute inset-0"
+              >
+                <Image
+                  src="/images/naily-portrait-newCutOut.png"
+                  alt="Portrait of Naily Ashvitha"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 58vw, 46vw"
+                  className="
+                    object-contain
+                    object-bottom
+                    drop-shadow-[0_22px_38px_rgba(90,59,140,0.10)]
+                  "
+                />
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </div>
+
+
+{/* ==================================================== */}
+{/* ACT 03 — PERSONAL EDITORIAL INTRODUCTION              */}
+{/* ==================================================== */}
+
+<motion.div
+  style={{
+    opacity: introductionOpacity,
+    y: introductionY,
+  }}
+  className="
+    pointer-events-none
+    absolute
+    left-[5%]
+    top-[27%]
+    z-30
+    w-[88%]
+    max-w-[650px]
+    sm:left-[8%]
+    sm:w-[49%]
+    lg:left-[12%]
+    lg:top-[26%]
+    lg:w-[45%]
+  "
+>
+  {/* INTRODUCTION MARKER */}
+
+  <div className="flex items-center gap-3">
+    <span
+      className="
+        font-pogonia
+        text-[13px]
+        font-normal
+        uppercase
+        tracking-[0.09em]
+        text-nocturne-orchid
+      "
+    >
+      The person behind the code
+    </span>
+
+    <span
+      aria-hidden="true"
+      className="
+        h-px
+        w-12
+        bg-nocturne-rose/60
+      "
+    />
+  </div>
+
+  {/* MAIN EDITORIAL HEADING */}
+
+  <h2
+    id="about-heading"
+    className="
+      mt-6
+      font-belyga
+      text-[clamp(3.4rem,5.5vw,6rem)]
+      font-normal
+      leading-[1.06]
+      tracking-[-0.045em]
+      text-nocturne-midnight
+    "
+  >
+    More than
+    <br />
+    <span className="text-nocturne-orchid">
+      a job title.
+    </span>
+  </h2>
+
+  {/* PRIMARY PERSONAL STATEMENT */}
+
+  <div className="mt-7 max-w-[530px]">
+    <p
+      className="
+        font-pogonia
+        text-[clamp(1.2rem,1.65vw,1.6rem)]
+        font-normal
+        leading-[1.48]
+        tracking-[-0.025em]
+        text-nocturne-midnight
+      "
+    >
+      Yes, I spend a lot of time building things and figuring out why they aren't working.
+      <br />
+      <span className="text-nocturne-orchid">
+        But outside of that?&apos;I'm the person who starts off a little quiet, gets comfortable, and suddenly has a lot to say.
+      </span>
+    </p>
+
+    {/* SUPPORTING PERSONALITY */}
+
+    <p
+      className="
+        mt-5
+        max-w-[490px]
+        font-pogonia
+        text-[clamp(1.05rem,1.3vw,1.2rem)]
+        leading-[1.75]
+        tracking-[-0.01em]
+        text-nocturne-midnight/80
+      "
+    >
+      Consider this your warning. :)
+    </p>
+  </div>
+
+  {/* EDITORIAL CLOSING MARKER */}
+
+  <div
+    className="
+      mt-9
+      flex
+      items-center
+      gap-4
+      border-t
+      border-nocturne-orchid/20
+      pt-5
+    "
+  >
+    <span
+      className="
+        font-pogonia
+        text-[13px]
+        uppercase
+        tracking-[0.09em]
+        text-nocturne-orchid
+      "
+    >
+      Three sides of me
+    </span>
+
+    <div
+      aria-hidden="true"
+      className="flex items-center gap-1.5"
+    >
+      {[0, 1, 2].map((index) => (
+        <span
+          key={index}
+          className="
+            h-[5px]
+            w-[18px]
+            rounded-full
+            bg-nocturne-orchid/50
+          "
+        />
+      ))}
+    </div>
+  </div>
+</motion.div>
+
+
+{/* ==================================================== */}
+{/* ACT 04 — PERSONAL EDITORIAL CHAPTERS                   */}
+{/* ==================================================== */}
+
+{stories.map((story, index) => {
+  const accentColor =
+    index === 1 ? '#A64C61' : '#5A3B8C';
+
+  return (
+    <motion.div
+      key={story.number}
+      style={{
+        opacity: storyProgress[index].opacity,
+        y: storyProgress[index].y,
+      }}
+      className="
+        pointer-events-none
+        absolute
+        left-[5%]
+        top-[26%]
+        z-30
+        w-[88%]
+        max-w-[650px]
+        sm:left-[8%]
+        sm:w-[49%]
+        lg:left-[12%]
+        lg:top-[25%]
+        lg:w-[45%]
+      "
+    >
+      {/* ================================================== */}
+      {/* CHAPTER IDENTIFICATION                             */}
+      {/* ================================================== */}
+
+      <div className="flex items-center gap-4">
+        <span
+          className="
+            font-qadone
+            text-[21px]
+            font-normal
+            leading-none
+          "
+          style={{
+            color: accentColor,
+          }}
+        >
+          {story.number}
+        </span>
+
+        <span
+          aria-hidden="true"
+          className="
+            h-px
+            w-10
+            bg-nocturne-orchid/35
+          "
+        />
+
+        <span
+          className="
+            font-pogonia
+            text-[13px]
+            uppercase
+            tracking-[0.09em]
+            text-nocturne-orchid
+          "
+        >
+          {story.eyebrow}
+        </span>
       </div>
 
-      {/* FOOTER */}
-      <Container className="relative z-30 w-full">
-        <div className="flex items-center justify-between gap-5 border-t border-foreground/10 pt-3">
-          <span className="text-[9px] uppercase tracking-[0.17em] text-muted-foreground/45">
-            More than meets the eye.
+      {/* ================================================== */}
+      {/* MAIN TYPOGRAPHIC STATEMENT                         */}
+      {/* ================================================== */}
+
+      <div className="relative mt-8">
+        {/* Large background chapter number */}
+
+        <span
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            -right-2
+            -top-12
+            select-none
+            font-qadone
+            text-[clamp(9rem,15vw,17rem)]
+            font-normal
+            leading-none
+            tracking-[-0.06em]
+            opacity-[0.065]
+          "
+          style={{
+            color: accentColor,
+          }}
+        >
+          {story.number}
+        </span>
+
+        {/* Chapter title */}
+
+        <h3
+          className="
+            relative
+            z-10
+            font-belyga
+            text-[clamp(3.5rem,5.4vw,6rem)]
+            font-normal
+            leading-[1.07]
+            tracking-[-0.045em]
+            text-nocturne-midnight
+          "
+        >
+          {story.title}
+          <br />
+
+          <span
+            style={{
+              color: accentColor,
+            }}
+          >
+            {story.emphasis}
           </span>
+        </h3>
+      </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-[9px] uppercase tracking-[0.15em] text-muted-foreground/40">
-              The work comes next
-            </span>
+      {/* ================================================== */}
+      {/* PERSONAL STORY                                     */}
+      {/* ================================================== */}
 
-            <ArrowDownRight
-              aria-hidden="true"
-              className="h-3.5 w-3.5 text-soft-violet/55"
+      <div
+        className="
+          mt-8
+          max-w-[530px]
+          border-l-[3px]
+          pl-5
+          sm:pl-6
+        "
+        style={{
+          borderColor: accentColor,
+        }}
+      >
+        <p
+          className="
+            font-pogonia
+            text-[clamp(1.05rem,1.45vw,1.3rem)]
+            font-normal
+            leading-[1.75]
+            tracking-[-0.015em]
+            text-nocturne-midnight/85
+          "
+        >
+          {story.description}
+        </p>
+      </div>
+
+      {/* ================================================== */}
+      {/* CLOSING PERSONALITY MARKER                         */}
+      {/* ================================================== */}
+
+      <div className="mt-8 flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="
+            h-2
+            w-2
+            shrink-0
+            rounded-full
+          "
+          style={{
+            backgroundColor: accentColor,
+          }}
+        />
+
+        <span
+          className="
+            font-pogonia
+            text-[12px]
+            uppercase
+            leading-[1.5]
+            tracking-[0.09em]
+          "
+          style={{
+            color: accentColor,
+          }}
+        >
+          {story.footnote}
+        </span>
+      </div>
+
+      {/* ================================================== */}
+      {/* CHAPTER POSITION                                   */}
+      {/* ================================================== */}
+
+      <div
+        className="
+          mt-9
+          flex
+          items-center
+          gap-3
+        "
+        aria-hidden="true"
+      >
+        {stories.map((_, markerIndex) => (
+          <span
+            key={markerIndex}
+            className="
+              h-[4px]
+              flex-1
+              rounded-full
+            "
+            style={{
+              backgroundColor:
+                markerIndex <= index
+                  ? accentColor
+                  : 'rgba(90,59,140,0.14)',
+            }}
+          />
+        ))}
+
+        <span
+          className="
+            ml-2
+            shrink-0
+            font-pogonia
+            text-[12px]
+            tracking-[0.07em]
+          "
+          style={{
+            color: accentColor,
+          }}
+        >
+          {story.number} / 03
+        </span>
+      </div>
+    </motion.div>
+  );
+})}
+
+
+        {/* ==================================================== */}
+        {/* FIXED EDITORIAL ACCENTS                              */}
+        {/* ==================================================== */}
+
+        <motion.div
+          aria-hidden="true"
+          style={{
+            opacity: introductionOpacity,
+          }}
+          className="
+            pointer-events-none
+            absolute
+            right-[6%]
+            top-[24%]
+            z-30
+            hidden
+            flex-col
+            items-end
+            gap-2
+            lg:flex
+          "
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{
+              duration: 24,
+              repeat: Infinity,
+              ease: 'linear',
+            }}
+          >
+            <Asterisk
+              size={25}
+              strokeWidth={1.2}
+              className="text-nocturne-orchid/60"
             />
-          </div>
+          </motion.div>
+
+<span
+  className="
+    font-pogonia
+    text-[12px]
+    uppercase
+    tracking-[0.09em]
+    text-nocturne-orchid/85
+  "
+>
+  Still a work in progress
+</span>
+        </motion.div>
+
+        {/* ==================================================== */}
+        {/* BOTTOM SCROLL PROGRESS                                */}
+        {/* ==================================================== */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            bottom-[5%]
+            left-[6%]
+            right-[6%]
+            z-40
+            h-px
+            bg-nocturne-orchid/15
+          "
+        >
+          <motion.div
+            style={{
+              scaleX: progress,
+              transformOrigin: 'left',
+            }}
+            className="h-full w-full bg-nocturne-orchid/65"
+          />
         </div>
-      </Container>
+
+      </div>
     </section>
   );
 }

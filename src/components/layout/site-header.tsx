@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   Canvas,
@@ -784,6 +785,59 @@ export function SiteHeader() {
       );
   }, []);
 
+  /* ============================================================ */
+  /* SIGNATURE HANDOFF — HERO TO HEADER                            */
+  /* ============================================================ */
+
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+
+      const hero = document.querySelector<HTMLElement>(
+        '[data-portfolio-hero]',
+      );
+
+      if (!hero) return;
+
+      const heroBottom =
+        hero.getBoundingClientRect().bottom;
+
+      setPastHero(heroBottom <= 110);
+    };
+
+    const schedule = () => {
+      if (!frame) {
+        frame = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+
+    window.addEventListener('scroll', schedule, {
+      passive: true,
+    });
+
+    window.addEventListener('resize', schedule);
+
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
+    };
+  }, []);
+
+  /* ============================================================ */
+  /* END SIGNATURE HANDOFF                                         */
+  /* ============================================================ */
+
+
   const handleSectionNavigation = (
     event: React.MouseEvent<HTMLAnchorElement>,
     href: string,
@@ -893,36 +947,57 @@ export function SiteHeader() {
       onPointerLeave={
         resetHeader
       }
-      className="fixed inset-x-0 top-0 z-50 h-[72px] overflow-hidden border-b border-foreground/[0.07] bg-soft-lavender/78 backdrop-blur-2xl"
+
+className={`fixed inset-x-0 top-0 z-50 h-[72px] overflow-hidden border-b backdrop-blur-2xl transition-[background-color,border-color,box-shadow] duration-700 ${
+  pastHero
+    ? 'border-[#5A3B8C]/[0.14] bg-[#E5D9EC]/90 shadow-[0_10px_35px_rgba(62,38,88,0.09)]'
+    : 'border-[#5A3B8C]/[0.11] bg-[#EBDDEC]/80 shadow-[0_8px_30px_rgba(79,52,109,0.055)]'
+}`}
+
     >
-      {/* ================================================================ */}
-      {/* ATMOSPHERIC OPTICAL BASE                                         */}
-      {/* ================================================================ */}
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-      >
-        {/* LEFT VIOLET LIGHT */}
+{/* ================================================================ */}
+{/* EDITORIAL PEARL GLASS ATMOSPHERE                                  */}
+{/* ================================================================ */}
 
-        <div className="absolute -left-12 top-1/2 h-[90px] w-[330px] -translate-y-1/2 rounded-full bg-soft-violet/[0.095] blur-[38px]" />
+<div
+  aria-hidden="true"
+  className="pointer-events-none absolute inset-0"
+>
+  {/* Layered pearl, orchid and rose lighting */}
+  <div
+    className="absolute inset-0"
+    style={{
+      background: `
+        radial-gradient(
+          ellipse 36% 170% at 8% 20%,
+          rgba(255,246,249,0.42),
+          transparent 85%
+        ),
+        radial-gradient(
+          ellipse 44% 160% at 53% 110%,
+          rgba(175,140,207,0.20),
+          transparent 80%
+        ),
+        radial-gradient(
+          ellipse 35% 150% at 95% 10%,
+          rgba(166,76,97,0.075),
+          transparent 85%
+        )
+      `,
+    }}
+  />
 
-        {/* CENTRAL LAVENDER LIGHT */}
+  {/* Delicate top reflection */}
+  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
 
-        <div className="absolute left-1/2 top-1/2 h-[66px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.13] blur-[26px]" />
+  {/* Refined lower edge */}
+  <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-[#5A3B8C]/[0.05] via-[#A64C61]/25 to-[#5A3B8C]/[0.05]" />
 
-        {/* RIGHT BLUE LIGHT */}
+  {/* Extremely subtle lower shadow */}
+  <div className="absolute inset-x-[8%] bottom-[-5px] h-[7px] rounded-full bg-[#5A3B8C]/[0.045] blur-md" />
+</div>
 
-        <div className="absolute -right-8 top-1/2 h-[86px] w-[310px] -translate-y-1/2 rounded-full bg-cool-blue/[0.07] blur-[40px]" />
-
-        {/* TOP GLASS EDGE */}
-
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-
-        {/* BOTTOM SPECTRAL EDGE */}
-
-        <div className="absolute inset-x-[4%] bottom-0 h-px bg-gradient-to-r from-transparent via-soft-violet/[0.28] via-55% to-transparent" />
-      </div>
 
       {/* ================================================================ */}
       {/* LIVE THREE.JS FIELD                                              */}
@@ -1024,7 +1099,7 @@ export function SiteHeader() {
             }}
             initial="idle"
             whileHover="hover"
-            className="group relative z-20 flex h-9 w-[118px] items-center"
+            className="group relative z-20 hidden h-9 w-[118px] items-center sm:flex"
           >
             {/* SIGNAL DOT */}
 
@@ -1231,37 +1306,205 @@ export function SiteHeader() {
             </motion.svg>
           </motion.button>
 
-          {/* ENTRY LABEL */}
 
-          <Link
-            href="/"
-            onClick={(event) => {
-              if (
-                window.location.pathname ===
-                '/'
-              ) {
-                event.preventDefault();
+          {/* ===================================================== */}
+          {/* SIGNATURE HANDOFF — TWO HEADER IDENTITIES             */}
+          {/* ===================================================== */}
 
-                window.scrollTo({
-                  top: 0,
-                  behavior: 'smooth',
-                });
-
-                window.history.replaceState(
-                  null,
-                  '',
-                  '/',
-                );
-              }
-            }}
-            className="group relative -ml-1 flex flex-col"
+          <div
+            className="
+              relative -ml-1
+              h-[58px] w-[155px]
+              shrink-0
+              sm:w-[175px]
+              xl:w-[205px]
+            "
           >
-            <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/75 transition-all duration-500 group-hover:tracking-[0.185em] group-hover:text-foreground">
-              MY SIDE OF THE WEB.
-            </span>
+            {/* ================================================ */}
+            {/* STATE 01 — HERO / ORIGINAL ENTRY LABEL           */}
+            {/* ================================================ */}
 
-            <span className="mt-[5px] h-px w-full origin-left scale-x-[0.32] bg-gradient-to-r from-soft-violet/70 via-soft-violet/20 to-transparent transition-transform duration-700 ease-out group-hover:scale-x-100" />
-          </Link>
+            <Link
+              href="/"
+              aria-hidden={pastHero}
+              tabIndex={pastHero ? -1 : 0}
+              onClick={(event) => {
+                if (window.location.pathname === '/') {
+                  event.preventDefault();
+
+                  window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth',
+                  });
+
+                  window.history.replaceState(
+                    null,
+                    '',
+                    '/',
+                  );
+                }
+              }}
+              className={`
+                group absolute inset-0
+                flex flex-col justify-center
+                transition-all duration-500
+                motion-reduce:transition-none
+                ${
+                  pastHero
+                    ? 'pointer-events-none -translate-y-2 opacity-0'
+                    : 'translate-y-0 opacity-100'
+                }
+              `}
+            >
+
+<span
+  className="
+    font-pogonia
+    text-[11px]
+    font-semibold
+    uppercase
+    tracking-[0.18em]
+    text-[#49305F]
+    transition-all duration-500
+    group-hover:tracking-[0.205em]
+    group-hover:text-[#865080]
+  "
+>
+
+                MY SIDE OF THE WEB.
+              </span>
+
+
+<span
+  className="
+    mt-[6px]
+    h-px
+    w-[155px]
+    max-w-full
+    origin-left
+    scale-x-[0.38]
+    bg-gradient-to-r
+    from-[#A64C61]/70
+    via-[#8D69B3]/45
+    to-transparent
+    transition-transform
+    duration-700
+    ease-out
+    group-hover:scale-x-100
+  "
+/>
+
+            </Link>
+
+            {/* ================================================ */}
+            {/* STATE 02 — SIGNATURE + GLASSES                    */}
+            {/* ================================================ */}
+
+            <Link
+              href="/"
+              aria-label="Naily Ashvitha — back to beginning"
+              aria-hidden={!pastHero}
+              tabIndex={pastHero ? 0 : -1}
+              onClick={(event) => {
+                if (window.location.pathname === '/') {
+                  event.preventDefault();
+
+                  window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth',
+                  });
+
+                  window.history.replaceState(
+                    null,
+                    '',
+                    '/',
+                  );
+                }
+              }}
+              className={`
+                absolute inset-0 block
+                transition-opacity duration-700
+                motion-reduce:transition-none
+                ${
+                  pastHero
+                    ? 'opacity-100'
+                    : 'pointer-events-none opacity-0'
+                }
+              `}
+            >
+              {/* ACTUAL HANDWRITTEN SIGNATURE */}
+
+              <motion.span
+                aria-hidden="true"
+                className="absolute inset-0"
+                animate={
+                  pastHero
+                    ? {
+                        opacity: 1,
+                        y: 0,
+                      }
+                    : {
+                        opacity: 0,
+                        y: 8,
+                      }
+                }
+                transition={{
+                  duration: reducedMotion ? 0 : 0.6,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <Image
+                  src="/images/naily-signature-ink.png"
+                  alt=""
+                  fill
+                  sizes="(max-width: 640px) 155px, (max-width: 1280px) 175px, 205px"
+                  className="object-contain object-left"
+                />
+              </motion.span>
+
+              {/* ACTUAL GLASSES ARTWORK */}
+
+              <motion.span
+                aria-hidden="true"
+                className="absolute inset-0"
+                animate={
+                  pastHero
+                    ? {
+                        opacity: 1,
+                        y: 0,
+                        rotate: 0,
+                      }
+                    : {
+                        opacity: 0,
+                        y: -10,
+                        rotate: -4,
+                      }
+                }
+                transition={{
+                  duration: reducedMotion ? 0 : 0.75,
+                  delay: reducedMotion
+                    ? 0
+                    : pastHero
+                      ? 0.16
+                      : 0,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <Image
+                  src="/images/naily-signature-glasses.png"
+                  alt=""
+                  fill
+                  sizes="(max-width: 640px) 155px, (max-width: 1280px) 175px, 205px"
+                  className="object-contain object-left"
+                />
+              </motion.span>
+            </Link>
+          </div>
+
+          {/* ===================================================== */}
+          {/* END SIGNATURE HANDOFF                                 */}
+          {/* ===================================================== */}
+
         </div>
 
 
@@ -1287,8 +1530,9 @@ export function SiteHeader() {
                 1,
               ],
             }}
-            className="relative flex items-center gap-1 overflow-hidden rounded-full border border-foreground/[0.07] bg-white/[0.15] p-1 shadow-[0_10px_35px_rgba(69,54,120,0.04)] backdrop-blur-xl"
-          >
+
+className="relative flex items-center gap-1 overflow-hidden rounded-full border border-[#72538D]/[0.17] bg-gradient-to-br from-white/45 via-[#F6EDF5]/30 to-[#CFBBDC]/30 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_8px_28px_rgba(74,45,101,0.09)] backdrop-blur-xl"
+  >
             {/* MOVING GLASS REFLECTION */}
 
             <motion.span
@@ -1342,12 +1586,14 @@ export function SiteHeader() {
                       item.href,
                     )
                   }
-                  className="group relative rounded-full px-3.5 py-2 text-[12px] text-muted-foreground transition-colors duration-300 hover:text-foreground"
+
+className="group relative rounded-full px-3.5 py-2 font-pogonia text-[12.5px] font-medium tracking-[-0.01em] text-[#58456B] transition-colors duration-300 hover:text-[#422954] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8D69B3]"
+
                 >
                   {/* PHYSICAL HOVER PLATE */}
 
-                  <span className="absolute inset-0 scale-[0.91] rounded-full border border-transparent bg-white/0 opacity-0 shadow-none transition-all duration-400 group-hover:scale-100 group-hover:border-soft-violet/[0.11] group-hover:bg-white/[0.18] group-hover:opacity-100 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_6px_18px_rgba(119,94,220,0.06)]" />
 
+<span className="absolute inset-0 scale-[0.94] rounded-full border border-transparent bg-white/0 opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:border-[#8D69B3]/20 group-hover:bg-gradient-to-br group-hover:from-white/65 group-hover:to-[#D8C3E6]/40 group-hover:opacity-100 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_4px_14px_rgba(90,59,140,0.10)]" />
                   {/* LOCAL ENERGY POOL */}
 
                   <span className="absolute bottom-0 left-1/2 h-3 w-[70%] -translate-x-1/2 translate-y-1/2 scale-x-0 rounded-full bg-soft-violet/[0.16] opacity-0 blur-[7px] transition-all duration-400 group-hover:scale-x-100 group-hover:opacity-100" />
@@ -1377,11 +1623,15 @@ export function SiteHeader() {
           onPointerLeave={() =>
             setActiveTarget(0)
           }
-          className="group relative flex items-center gap-3 overflow-hidden rounded-full border border-foreground/[0.115] bg-white/[0.12] py-2 pl-4 pr-2.5 text-[12px] font-medium text-foreground shadow-[0_8px_28px_rgba(69,54,120,0.035)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-[1px] hover:border-soft-violet/35 hover:bg-white/[0.21] hover:shadow-[0_10px_28px_rgba(109,84,205,0.07)]"
+
+className="group relative flex items-center gap-3 overflow-hidden rounded-full border border-[#72538D]/25 bg-gradient-to-br from-[#FFF9FB]/65 via-[#F3E8F3]/50 to-[#DDCBE8]/45 py-2 pl-4 pr-2.5 font-pogonia text-[12.5px] font-semibold text-[#402B51] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_6px_22px_rgba(83,52,108,0.09)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-[2px] hover:border-[#966CA8]/40 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_11px_27px_rgba(83,52,108,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8D69B3]"
+
         >
           {/* VIOLET RECEIVER GLOW */}
 
-          <span className="pointer-events-none absolute -right-4 top-1/2 h-14 w-20 -translate-y-1/2 rounded-full bg-soft-violet/[0.09] blur-xl transition-all duration-500 group-hover:scale-125 group-hover:bg-soft-violet/[0.18]" />
+
+<span className="pointer-events-none absolute -right-4 top-1/2 h-14 w-20 -translate-y-1/2 rounded-full bg-[#9D71E8]/[0.13] blur-xl transition-all duration-500 group-hover:scale-125 group-hover:bg-[#A64C61]/[0.17]" />
+
 
           {/* COOL BLUE RESPONSE */}
 
