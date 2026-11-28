@@ -1,120 +1,76 @@
 'use client';
 
-import {
-  useEffect,
-  useState,
-} from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
-  useScroll,
-  useSpring,
 } from 'motion/react';
 
+/* ============================================================
+   PORTFOLIO TELEMETRY
+   POLISHED VERSION OF THE ORIGINAL RIGHT-SIDE INDICATOR
+
+   Direction:
+   - Keep the same overall feel you liked
+   - No big floating card
+   - No expanded hover navigation panel
+   - Just a cleaner, taller, more visible editorial rail
+   ============================================================ */
+
 const telemetryStates = [
-  {
-    id: 'hero',
-    number: '01',
-    label: 'Identity',
-  },
-  {
-    id: 'about',
-    number: '02',
-    label: 'Approach',
-  },
-  {
-    id: 'work',
-    number: '03',
-    label: 'Build',
-  },
-  {
-    id: 'experience',
-    number: '04',
-    label: 'Evolution',
-  },
-  {
-    id: 'toolkit',
-    number: '05',
-    label: 'System',
-  },
-  {
-    id: 'contact',
-    number: '06',
-    label: 'Connect',
-  },
-];
+  { id: 'hero', number: '01', label: 'IDENTITY' },
+  { id: 'about', number: '02', label: 'APPROACH' },
+  { id: 'work', number: '03', label: 'BUILD' },
+  { id: 'experience', number: '04', label: 'JOURNEY' },
+  { id: 'toolkit', number: '05', label: 'SYSTEM' },
+  { id: 'contact', number: '06', label: 'CONNECT' },
+] as const;
 
 export function PortfolioTelemetry() {
-const [activeIndex, setActiveIndex] =
-  useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+  const [isOverDarkSurface, setIsOverDarkSurface] =
+    useState(false);
 
-const [isOverDarkSurface, setIsOverDarkSurface] =
-  useState(false);
+  const reduceMotion = Boolean(useReducedMotion());
 
-const [mounted, setMounted] =
-  useState(false);
+  /* ==========================================================
+     SECTION DETECTION
+     ========================================================== */
 
-  const reduceMotion =
-    useReducedMotion();
+  useEffect(() => {
+    setMounted(true);
 
-  const { scrollYProgress } =
-    useScroll();
+    const updateActiveSection = () => {
+      const viewportReference =
+        window.innerHeight * 0.46;
 
-  const smoothProgress =
-    useSpring(scrollYProgress, {
-      stiffness: 90,
-      damping: 24,
-      mass: 0.45,
-      restDelta: 0.001,
-    });
+      const aboutSection =
+        document.getElementById('about');
 
-useEffect(() => {
-  setMounted(true);
+      // Keep Hero active until About actually reaches
+      // the viewport reference line.
+      if (aboutSection) {
+        const aboutRect =
+          aboutSection.getBoundingClientRect();
 
-const updateActiveSection = () => {
-  const viewportReference =
-    window.innerHeight * 0.46;
-
-  /*
-   * HERO GUARD
-   *
-   * The Hero and About sections can both overlap the
-   * viewport during the opening transition. Keep the
-   * telemetry on 01 / IDENTITY until the About section
-   * actually reaches the telemetry reference line.
-   */
-  const aboutSection =
-    document.getElementById('about');
-
-  if (aboutSection) {
-    const aboutRect =
-      aboutSection.getBoundingClientRect();
-
-    if (
-      aboutRect.top >
-      viewportReference
-    ) {
-      setActiveIndex(
-        (current) =>
-          current === 0 ? current : 0,
-      );
-
-      return;
-    }
-  }
-
-  let bestIndex = 0;
-  let bestDistance =
-    Number.POSITIVE_INFINITY;
-
-    telemetryStates.forEach(
-      (state, index) => {
-        const element =
-          document.getElementById(
-            state.id,
+        if (aboutRect.top > viewportReference) {
+          setActiveIndex((current) =>
+            current === 0 ? current : 0,
           );
+          return;
+        }
+      }
+
+      let bestIndex = 0;
+      let bestDistance =
+        Number.POSITIVE_INFINITY;
+
+      telemetryStates.forEach((state, index) => {
+        const element =
+          document.getElementById(state.id);
 
         if (!element) return;
 
@@ -123,372 +79,394 @@ const updateActiveSection = () => {
 
         const isAroundViewport =
           rect.bottom > 0 &&
-          rect.top <
-            window.innerHeight;
+          rect.top < window.innerHeight;
 
-        if (!isAroundViewport) {
-          return;
-        }
+        if (!isAroundViewport) return;
 
-        const sectionReference =
-          Math.min(
-            Math.max(
-              viewportReference,
-              rect.top,
-            ),
-            rect.bottom,
-          );
+        const sectionReference = Math.min(
+          Math.max(viewportReference, rect.top),
+          rect.bottom,
+        );
 
-        const distance =
-          Math.abs(
-            sectionReference -
-              viewportReference,
-          );
+        const distance = Math.abs(
+          sectionReference - viewportReference,
+        );
 
-        if (
-          distance <
-          bestDistance
-        ) {
-          bestDistance =
-            distance;
-
+        if (distance < bestDistance) {
+          bestDistance = distance;
           bestIndex = index;
         }
-      },
-    );
+      });
 
-    /*
-     * Some sections use sticky/pinned transitions.
-     * If none intersects the viewport normally,
-     * use document position as a graceful fallback.
-     */
-    if (
-      bestDistance ===
-      Number.POSITIVE_INFINITY
-    ) {
-      const currentY =
-        window.scrollY +
-        viewportReference;
+      // Fallback for sticky / pinned sections
+      if (
+        bestDistance ===
+        Number.POSITIVE_INFINITY
+      ) {
+        const currentY =
+          window.scrollY + viewportReference;
 
-      telemetryStates.forEach(
-        (state, index) => {
+        telemetryStates.forEach((state, index) => {
           const element =
-            document.getElementById(
-              state.id,
-            );
+            document.getElementById(state.id);
 
           if (!element) return;
 
           const top =
-            element.getBoundingClientRect()
-              .top +
+            element.getBoundingClientRect().top +
             window.scrollY;
 
           if (top <= currentY) {
             bestIndex = index;
           }
-        },
+        });
+      }
+
+      setActiveIndex((current) =>
+        current === bestIndex ? current : bestIndex,
       );
-    }
+    };
 
-    setActiveIndex(
-      (current) =>
-        current === bestIndex
-          ? current
-          : bestIndex,
-    );
-  };
+    updateActiveSection();
 
-  updateActiveSection();
-
-  window.addEventListener(
-    'scroll',
-    updateActiveSection,
-    {
-      passive: true,
-    },
-  );
-
-  window.addEventListener(
-    'resize',
-    updateActiveSection,
-  );
-
-  return () => {
-    window.removeEventListener(
+    window.addEventListener(
       'scroll',
       updateActiveSection,
+      { passive: true },
     );
 
-    window.removeEventListener(
+    window.addEventListener(
       'resize',
       updateActiveSection,
     );
-  };
-}, []);
 
-/*
- * Listen to the actual visual state produced by
- * WorkThemeTransition.
- *
- * Section identity and surface theme are intentionally
- * separate:
- *
- * Selected Work -> 03 / BUILD + light telemetry
- * More Work     -> 03 / BUILD + dark telemetry
- */
-useEffect(() => {
-  const handleSurfaceTheme = (
-    event: Event,
-  ) => {
-    const surfaceEvent =
-      event as CustomEvent<{
+    return () => {
+      window.removeEventListener(
+        'scroll',
+        updateActiveSection,
+      );
+      window.removeEventListener(
+        'resize',
+        updateActiveSection,
+      );
+    };
+  }, []);
+
+  /* ==========================================================
+     SURFACE THEME DETECTION
+     Preserved from your current system
+     ========================================================== */
+
+  useEffect(() => {
+    const handleSurfaceTheme = (
+      event: Event,
+    ) => {
+      const surfaceEvent = event as CustomEvent<{
         isDark: boolean;
       }>;
 
-    setIsOverDarkSurface(
-      surfaceEvent.detail.isDark,
-    );
-  };
+      setIsOverDarkSurface(
+        surfaceEvent.detail.isDark,
+      );
+    };
 
-  window.addEventListener(
-    'portfolio-surface-theme',
-    handleSurfaceTheme,
-  );
-
-  return () => {
-    window.removeEventListener(
+    window.addEventListener(
       'portfolio-surface-theme',
       handleSurfaceTheme,
     );
+
+    return () => {
+      window.removeEventListener(
+        'portfolio-surface-theme',
+        handleSurfaceTheme,
+      );
+    };
+  }, []);
+
+  /* ==========================================================
+     NAVIGATION
+     Small interactivity kept subtle
+     ========================================================== */
+
+  const goToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    const top =
+      element.getBoundingClientRect().top +
+      window.scrollY;
+
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
   };
-}, []);
 
-  if (!mounted) {
-    return null;
-  }
+  if (!mounted) return null;
 
-const activeState =
-  telemetryStates[activeIndex];
+  const active = telemetryStates[activeIndex];
+  const stopCount = telemetryStates.length;
+  const progress =
+    activeIndex / (stopCount - 1);
 
-return (
+  const palette = isOverDarkSurface
+    ? {
+        text: 'rgba(241,221,224,0.88)',
+        muted: 'rgba(241,221,224,0.48)',
+        number: 'rgba(232,169,188,0.96)',
+        line: 'rgba(241,221,224,0.22)',
+        glow: 'rgba(232,169,188,0.42)',
+        dot: '#F1DDE0',
+        activeDot: '#F1DDE0',
+        activeRing: 'rgba(232,169,188,0.95)',
+      }
+    : {
+        text: 'rgba(63,41,59,0.78)',
+        muted: 'rgba(109,18,63,0.24)',
+        number: 'rgba(166,76,97,0.96)',
+        line: 'rgba(166,76,97,0.22)',
+        glow: 'rgba(166,76,97,0.24)',
+        dot: 'rgba(166,76,97,0.38)',
+        activeDot: '#A64C61',
+        activeRing: 'rgba(166,76,97,0.85)',
+      };
+
+  return (
     <motion.aside
-      aria-label="Portfolio progress"
+      aria-label="Portfolio section indicator"
       initial={
         reduceMotion
           ? false
-          : {
-              opacity: 0,
-              x: 12,
-            }
+          : { opacity: 0, x: 10 }
       }
-      animate={{
-        opacity: 1,
-        x: 0,
-      }}
+      animate={{ opacity: 1, x: 0 }}
       transition={{
-        delay: 0.9,
-        duration: 0.65,
-        ease: [
-          0.22,
-          1,
-          0.36,
-          1,
-        ],
+        duration: reduceMotion ? 0 : 0.45,
+        ease: [0.22, 1, 0.36, 1],
+        delay: reduceMotion ? 0 : 0.35,
       }}
-      className="pointer-events-none fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 lg:block xl:right-7"
+      className="
+        pointer-events-none
+        fixed
+        right-5
+        top-1/2
+        z-40
+        hidden
+        -translate-y-1/2
+        lg:block
+        xl:right-7
+      "
     >
-      <div className="flex items-center gap-3">
-        {/* information */}
+      <div className="relative h-[172px] w-[108px]">
+        {/* ==============================================
+            ACTIVE TEXT BLOCK
+           ============================================== */}
 
-        <div className="flex min-w-[74px] flex-col items-end">
+        <div
+          className="
+            absolute
+            right-[24px]
+            top-1/2
+            -translate-y-1/2
+            text-right
+          "
+        >
           <AnimatePresence
             mode="wait"
             initial={false}
           >
             <motion.div
-              key={activeState.id}
+              key={active.id}
               initial={
                 reduceMotion
                   ? false
-                  : {
-                      opacity: 0,
-                      y: 5,
-                      filter:
-                        'blur(3px)',
-                    }
+                  : { opacity: 0, y: 8 }
               }
-              animate={{
-                opacity: 1,
-                y: 0,
-                filter: 'blur(0px)',
-              }}
-              exit={
-                reduceMotion
-                  ? {
-                      opacity: 0,
-                    }
-                  : {
-                      opacity: 0,
-                      y: -5,
-                      filter:
-                        'blur(3px)',
-                    }
-              }
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
               transition={{
-                duration:
-                  reduceMotion
-                    ? 0
-                    : 0.28,
-                ease: [
-                  0.22,
-                  1,
-                  0.36,
-                  1,
-                ],
+                duration: reduceMotion ? 0 : 0.24,
+                ease: [0.22, 1, 0.36, 1],
               }}
-              className="text-right"
             >
-<motion.p
-  animate={{
-    color: isOverDarkSurface
-      ? 'rgba(174, 163, 255, 0.88)'
-      : 'rgba(124, 108, 242, 0.70)',
-  }}
-  transition={{
-    duration: reduceMotion ? 0 : 0.45,
-    ease: [0.22, 1, 0.36, 1],
-  }}
-  className="text-[9px] font-semibold tabular-nums tracking-[0.18em]"
->
-  {activeState.number}
-</motion.p>
+              <div
+                className="
+                  font-pogonia
+                  text-[12px]
+                  font-medium
+                  tracking-[0.22em]
+                "
+                style={{
+                  color: palette.number,
+                }}
+              >
+                {active.number}
+              </div>
 
-<motion.p
-  animate={{
-    color: isOverDarkSurface
-      ? 'rgba(244, 244, 246, 0.68)'
-      : 'rgba(20, 20, 24, 0.55)',
-  }}
-  transition={{
-    duration: reduceMotion ? 0 : 0.45,
-    ease: [0.22, 1, 0.36, 1],
-  }}
-  className="mt-1 text-[9px] font-semibold uppercase tracking-[0.18em]"
->
-  {activeState.label}
-</motion.p>
+              <div
+                className="
+                  mt-[5px]
+                  font-pogonia
+                  text-[10px]
+                  uppercase
+                  leading-none
+                  tracking-[0.34em]
+                "
+                style={{
+                  color: palette.text,
+                }}
+              >
+                {active.label}
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* signal rail */}
+        {/* ==============================================
+            RAIL GLOW
+           ============================================== */}
 
-        <div className="relative h-28 w-px">
-          {/* quiet rail */}
+        <div
+          aria-hidden="true"
+          className="
+            absolute
+            right-[4px]
+            top-1/2
+            h-[138px]
+            w-[18px]
+            -translate-y-1/2
+            rounded-full
+            blur-[10px]
+          "
+          style={{
+            background: `linear-gradient(
+              to bottom,
+              transparent 0%,
+              ${palette.glow} 18%,
+              ${palette.glow} 82%,
+              transparent 100%
+            )`,
+            opacity: 0.8,
+          }}
+        />
 
-          <motion.div
-  className="absolute inset-0"
-  animate={{
-    backgroundColor:
-      isOverDarkSurface
-        ? 'rgba(255, 255, 255, 0.13)'
-        : 'rgba(20, 20, 24, 0.09)',
-  }}
-  transition={{
-    duration: reduceMotion
-      ? 0
-      : 0.45,
-    ease: [0.22, 1, 0.36, 1],
-  }}
-/>
+        {/* ==============================================
+            MAIN RAIL
+           ============================================== */}
 
-          {/* progress */}
+        <div
+          className="
+            absolute
+            right-[12px]
+            top-1/2
+            h-[138px]
+            w-[1.5px]
+            -translate-y-1/2
+            rounded-full
+          "
+          style={{
+            backgroundColor: palette.line,
+          }}
+        />
 
-          <motion.div
-            className="absolute inset-x-0 top-0 origin-top bg-gradient-to-b from-cool-blue/70 via-cool-blue/55 to-soft-violet/70"
-            style={{
-              height: '100%',
-              scaleY: smoothProgress,
-            }}
-          />
+        {/* ==============================================
+            ACTIVE SEGMENT
+           ============================================== */}
 
-          {/* section positions */}
+        <motion.div
+          aria-hidden="true"
+          className="
+            absolute
+            right-[12px]
+            w-[1.5px]
+            -translate-x-1/2
+            rounded-full
+          "
+          animate={{
+            top: `calc(${progress * 138}px + ${
+              (172 - 138) / 2
+            }px)`,
+            height: '34px',
+          }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.34,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          style={{
+            background: `linear-gradient(
+              to bottom,
+              transparent 0%,
+              ${palette.activeRing} 28%,
+              ${palette.activeRing} 72%,
+              transparent 100%
+            )`,
+            boxShadow: `0 0 12px ${palette.glow}`,
+          }}
+        />
 
-          {telemetryStates.map(
-            (state, index) => {
-              const position =
-                index /
-                (telemetryStates.length -
-                  1);
+        {/* ==============================================
+            STOPS / DOTS
+           ============================================== */}
 
-              const isActive =
-                index === activeIndex;
+        {telemetryStates.map((state, index) => {
+          const isActive = index === activeIndex;
+          const y =
+            ((138 / (stopCount - 1)) * index) +
+            (172 - 138) / 2;
 
-              return (
-                <motion.span
-                  key={state.id}
-                  animate={{
-                    scale: isActive
-                      ? 1
-                      : 0.72,
-                    opacity: isActive
-                      ? 1
-                      : 0.32,
-                  }}
-                  transition={{
-                    duration: 0.3,
-                    ease: [
-                      0.22,
-                      1,
-                      0.36,
-                      1,
-                    ],
-                  }}
-                  className="absolute left-1/2 block h-[5px] w-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cool-blue/60 bg-soft-lavender"
-                  style={{
-                    top: `${position * 100}%`,
-                    boxShadow: isActive
-                      ? '0 0 12px rgba(109, 158, 232, 0.32)'
-                      : 'none',
-                  }}
-                />
-              );
-            },
-          )}
-
-          {/* active signal */}
-
-          <motion.span
-            aria-hidden="true"
-            animate={{
-              top: `${
-                (activeIndex /
-                  (telemetryStates.length -
-                    1)) *
-                100
-              }%`,
-            }}
-            transition={
-              reduceMotion
-                ? {
-                    duration: 0,
-                  }
-                : {
-                    duration: 0.6,
-                    ease: [
-                      0.22,
-                      1,
-                      0.36,
-                      1,
-                    ],
-                  }
-            }
-            className="absolute left-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cool-blue/25"
-          >
-            <span className="absolute left-1/2 top-1/2 h-[3px] w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cool-blue shadow-[0_0_10px_rgba(109,158,232,0.65)]" />
-          </motion.span>
-        </div>
+          return (
+            <button
+              key={state.id}
+              type="button"
+              title={state.label}
+              aria-label={`Go to ${state.label}`}
+              onClick={() => goToSection(state.id)}
+              className="
+                pointer-events-auto
+                absolute
+                right-[4px]
+                h-[16px]
+                w-[16px]
+                -translate-y-1/2
+                rounded-full
+                border-0
+                bg-transparent
+                p-0
+                outline-none
+              "
+              style={{
+                top: `${y}px`,
+              }}
+            >
+              <motion.span
+                aria-hidden="true"
+                className="
+                  absolute
+                  left-1/2
+                  top-1/2
+                  block
+                  -translate-x-1/2
+                  -translate-y-1/2
+                  rounded-full
+                "
+                animate={{
+                  width: isActive ? 8 : 4,
+                  height: isActive ? 8 : 4,
+                  backgroundColor: isActive
+                    ? palette.activeDot
+                    : palette.dot,
+                  boxShadow: isActive
+                    ? `0 0 0 4px ${palette.glow}, 0 0 12px ${palette.glow}`
+                    : '0 0 0 0 transparent',
+                }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.25,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              />
+            </button>
+          );
+        })}
       </div>
     </motion.aside>
   );

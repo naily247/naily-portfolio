@@ -7,20 +7,29 @@ import {
   useRef,
   useState,
 } from 'react';
-import { motion } from 'motion/react';
+import {
+  motion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
+
+import type { MotionValue } from 'motion/react';
 
 type Phase = 'scattered' | 'assembling' | 'igniting' | 'settled';
+
 
 type ProfessionTypographyProps = {
   visible: boolean;
   reduceMotion: boolean;
   driftX: number;
   driftY: number;
+  progress: MotionValue<number>;
   onIgnite?: () => void;
   onHumanPreviewChange?: (active: boolean) => void;
   onHumanToggle?: () => void;
   humanLocked?: boolean;
 };
+
 
 type ScatterPosition = {
   x: number;
@@ -32,9 +41,13 @@ type ScatterPosition = {
 const WORD = 'SOFTWARE ENGINEER';
 const LETTERS = Array.from(WORD);
 
-const ASSEMBLY_START = 0.4;
-const IGNITION_START = 4.65;
-const SETTLE_TIME = 5.95;
+/* ============================================================
+   FAST, COORDINATED HERO TITLE ASSEMBLY
+   ============================================================ */
+
+const ASSEMBLY_START = 0.12;
+const IGNITION_START = 1.80;
+const SETTLE_TIME = 2.40;
 
 // Each letter begins at a different location in the hero.
 // Coordinates are percentages of the browser viewport.
@@ -70,17 +83,108 @@ const ZERO: ScatterPosition = {
   scale: 1,
 };
 
+
+
 export function ProfessionTypography({
   visible,
   reduceMotion,
   driftX,
   driftY,
+  progress,
   onIgnite,
   onHumanPreviewChange,
   onHumanToggle,
   humanLocked = false,
 }: ProfessionTypographyProps) {
+
+  // ============================================================
+  // SOFTWARE ENGINEER — LARGE HEADLINE TO SIGNATURE SUBTITLE
+  // ============================================================
+
+  // Stage 01: Full-sized headline in its original position.
+  // Stage 02: Shrinks and moves beneath the signature.
+  // Stage 03: Remains beneath the signature.
+  //
+  // One original word — no duplicates or reassembly.
+  // All movement reverses naturally when scrolling upward.
+
+  const smoothProgress = useSpring(progress, {
+    stiffness: 180,
+    damping: 36,
+    mass: 0.3,
+  });
+
+  const subtitleProgress = useTransform(
+    smoothProgress,
+    [0, 0.27, 0.37, 1],
+    [0, 0, 1, 1],
+  );
+
+
+  // ============================================================
+  // SIGNATURE SUBTITLE — REFINED POSITION AND COLOR
+  // ============================================================
+
+
+/* ============================================================
+   SOFTWARE ENGINEER — FINAL HERO EXPANSION
+   ============================================================ */
+
+const subtitleX = useTransform(
+  smoothProgress,
+  [0, 0.27, 0.37, 0.78, 0.96, 1],
+  [
+    '0vw',
+    '0vw',
+    '28vw',
+    '28vw',
+    '8vw',
+    '8vw',
+  ],
+);
+
+
+  // Preserve the approved vertical position.
+  const subtitleY = useTransform(
+    subtitleProgress,
+    [0, 1],
+    ['0vh', '-27vh'],
+  );
+
+  // Preserve the approved final subtitle size.
+
+const subtitleScale = useTransform(
+  smoothProgress,
+  [0, 0.27, 0.37, 0.78, 0.96, 1],
+  [
+    1,
+    1,
+    0.29,
+    0.29,
+    0.70,
+    0.70,
+  ],
+);
+
+
+  // Keep the original gradient while the headline is large.
+  // Turn fully black only as it settles beneath the signature.
+  const subtitleColor = useTransform(
+    subtitleProgress,
+    [0, 0.75, 1],
+    [
+      'brightness(1)',
+      'brightness(1)',
+      'brightness(0)',
+    ],
+  );
+
+  // ============================================================
+  // ORIGINAL REFERENCES
+  // ============================================================
+
   const visualRef = useRef<HTMLDivElement>(null);
+
   const letterRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const ignitionCallbackRef = useRef(onIgnite);
@@ -131,10 +235,10 @@ const hasPlayedRef = useRef(false);
         const scatteredY = (originY / 100) * viewportHeight;
 
         return {
-          x: scatteredX - targetX,
-          y: scatteredY - targetY,
-          rotate: Math.sin(index * 2.37 + 0.7) * 52,
-          scale: 0.45 + (index % 5) * 0.12,
+          x: (scatteredX - targetX) * 0.55,
+          y: (scatteredY - targetY) * 0.48,
+          rotate: Math.sin(index * 2.37 + 0.7) * 14,
+          scale: 0.78 + (index % 4) * 0.045,
         };
       });
 
@@ -248,28 +352,74 @@ return () => {
   const depthActive = interactive && (hovered || expanded);
 
 
-const typographyClass =
-  'font-cranes text-[clamp(4.4rem,6.3vw,6.7rem)] font-normal uppercase leading-none tracking-[-0.035em]';
+
+  // ============================================================
+  // HERO PROFESSION — REFINED DISPLAY SIZE
+  // ============================================================
+
+  // Slightly enlarged Cranes typography.
+  // Preserve the original letter animation, spacing,
+  // desktop single-line layout, and hover interaction.
+
+  const typographyClass = [
+    'font-cranes',
+    'text-[clamp(4.75rem,6.8vw,7.2rem)]',
+    'font-normal',
+    'uppercase',
+    'leading-none',
+    'tracking-[-0.035em]',
+  ].join(' ');
 
 
   return (
     <>
-      {/* VISUAL TYPOGRAPHY — BELOW PORTRAIT */}
-      <motion.div
-        ref={visualRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute left-[calc((100vw-100%)/-2+4vw)] top-[62%] z-[1] hidden w-screen -translate-y-1/2 lg:block"
-        animate={{
-          x: driftX,
-          y: driftY,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 55,
-          damping: 24,
-        }}
-      >
-        <div className="relative w-fit [perspective:1200px]">
+
+      {/* ============================================================ */}
+      {/* VISUAL TYPOGRAPHY — IN FRONT OF PORTRAIT                     */}
+      {/* ============================================================ */}
+
+
+
+<motion.div
+  ref={visualRef}
+  aria-hidden="true"
+  className="
+    pointer-events-none
+    absolute
+    left-[calc((100vw-100%)/-2+4vw)]
+    top-[56%]
+    z-[30]
+    hidden
+    w-screen
+    -translate-y-1/2
+    lg:block
+  "
+  animate={{
+    x: driftX,
+    y: driftY,
+  }}
+  transition={{
+    type: 'spring',
+    stiffness: 55,
+    damping: 24,
+  }}
+>
+
+
+
+
+<motion.div
+  className="relative w-fit [perspective:1200px]"
+  style={{
+    x: reduceMotion ? 0 : subtitleX,
+    y: reduceMotion ? 0 : subtitleY,
+    scale: reduceMotion ? 1 : subtitleScale,
+    filter: reduceMotion ? 'none' : subtitleColor,
+    transformOrigin: 'left center',
+  }}
+>
+
+
           <motion.div
             className={`relative whitespace-nowrap ${typographyClass}`}
             style={{
@@ -305,42 +455,14 @@ const typographyClass =
               damping: 22,
             }}
           >
-            {/* 3D contour layers, revealed after assembly */}
-            {[3, 2, 1].map((layer) => (
-              <motion.span
-                key={layer}
-                className="absolute inset-0 block"
-                style={{
-                  color: 'transparent',
-                  WebkitTextStroke:
-                    '1px rgba(124,108,242,0.30)',
-                }}
-                animate={{
-                  x: depthActive
-                    ? -layer * (expanded ? 5 : 2)
-                    : 0,
-                  y: depthActive
-                    ? -layer * (expanded ? 2.2 : 0.8)
-                    : 0,
-opacity: depthActive
-  ? expanded
-    ? 0.12 + (4 - layer) * 0.09
-    : 0.07 + (4 - layer) * 0.055
-  : 0,
-                }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 115,
-                  damping: 22,
-                }}
-              >
-                {WORD}
-              </motion.span>
-            ))}
 
 
 {/* ============================================================ */}
 {/* INDIVIDUAL LETTER CONSTELLATION — EDITORIAL NOCTURNE          */}
+{/* ============================================================ */}
+
+{/* ============================================================ */}
+{/* SINGLE LETTER CONSTELLATION — NOCTURNE BLOOM GRADIENT          */}
 {/* ============================================================ */}
 
 <span className="relative block">
@@ -349,18 +471,69 @@ opacity: depthActive
     const isSpace = character === ' ';
     const order = ARRIVAL_ORDER.indexOf(index);
 
-    // Preserve the existing staggered arrival order.
-    const delay = Math.max(0, order) * 0.115;
+// A closely coordinated assembly.
+// Small offsets preserve the constellation feel
+// without making letters arrive separately.
 
-    const duration =
-      2.65 + (index % 5) * 0.22;
+const delay = Math.max(0, order) * 0.018;
 
-    // Preserve the curved assembly paths.
-    const curveX =
-      Math.sin(index * 1.8) * 85;
+const duration = 1.05 + (index % 4) * 0.04;
 
-    const curveY =
-      Math.cos(index * 2.1) * 65;
+    // ==========================================================
+    // NOCTURNE BLOOM — ONE CONTINUOUS COLOR JOURNEY
+    // ==========================================================
+
+    // Colors progress across the individual letters.
+    // Each character has its own small gradient, so no
+    // duplicate full-word text layer is necessary.
+
+    // ==========================================================
+    // ROSE QUARTZ GRADIENT — LIGHTER TOWARD THE PORTRAIT
+    // ==========================================================
+
+
+const palette = [
+  '#5A3B8C', // Orchid — left side
+  '#A64C61', // Dusty rose
+  '#8552A6', // Rich mauve — visible over lavender
+  '#7652A7', // Deep lilac — visible over lavender
+  '#C9C2E3', // Soft lilac — portrait boundary
+  '#F1DDE0', // Pearl blush — black outfit
+];
+
+const colorStops = [0, 0.28, 0.50, 0.72, 0.84, 1];
+
+const position =
+  index / Math.max(1, LETTERS.length - 1);
+
+let segment = colorStops.length - 2;
+
+for (let i = 0; i < colorStops.length - 1; i++) {
+  if (
+    position >= colorStops[i] &&
+    position <= colorStops[i + 1]
+  ) {
+    segment = i;
+    break;
+  }
+}
+
+const gradientStart = palette[segment];
+const gradientEnd = palette[segment + 1];
+
+
+    // ==========================================================
+    // GRADIENT ACTIVATION
+    // ==========================================================
+
+    // Keep the original visible letters during assembly.
+    // Once settled, those SAME letters receive the gradient.
+    //
+    // No duplicated text.
+    // No separate overlay.
+    // No change to letter positions.
+
+    const gradientActive = phase === 'settled';
 
     return (
       <motion.span
@@ -368,17 +541,76 @@ opacity: depthActive
         ref={(element) => {
           letterRefs.current[index] = element;
         }}
-        className="relative inline-block"
+        className="
+          relative
+          inline-block
+        "
         style={{
           whiteSpace: 'pre',
           transformOrigin: 'center',
-          WebkitTextStroke: '0.45px currentColor',
+
+          // Preserve original character measurement.
           visibility:
             measured || reduceMotion
               ? 'visible'
               : 'hidden',
+
+          // ====================================================
+          // GRADIENT ON THE ACTUAL ANIMATED LETTER
+          // ====================================================
+
+          backgroundImage: `
+            linear-gradient(
+              105deg,
+              ${gradientStart} 0%,
+              ${gradientEnd} 100%
+            )
+          `,
+
+          backgroundClip: 'text',
+          WebkitBackgroundClip: 'text',
+
+          WebkitTextFillColor:
+            gradientActive
+              ? 'transparent'
+              : undefined,
+
+          // ====================================================
+          // SOFT LUMINOUS EDGE
+          // ====================================================
+
+          filter:
+            gradientActive && !isSpace
+              ? depthActive
+                ? `
+                    drop-shadow(
+                      0 0 5px rgba(90,59,140,0.35)
+                    )
+                    drop-shadow(
+                      0 0 12px rgba(157,113,232,0.24)
+                    )
+                  `
+                : `
+                    drop-shadow(
+                      0 0 3px rgba(90,59,140,0.22)
+                    )
+                    drop-shadow(
+                      0 0 7px rgba(157,113,232,0.14)
+                    )
+                  `
+              : 'none',
+
+          WebkitTextStroke:
+            gradientActive
+              ? '0.85px rgba(14,11,29,0.62)'
+              : '0.45px currentColor',
         }}
         initial={false}
+
+        // ======================================================
+        // ORIGINAL SCATTER → ASSEMBLY → IGNITION → SETTLED
+        // ======================================================
+
         animate={
           reduceMotion
             ? {
@@ -387,7 +619,7 @@ opacity: depthActive
                 rotate: 0,
                 scale: 1,
                 opacity: 1,
-                color: 'rgba(42,30,77,0.24)',
+                color: 'rgba(90,59,140,0.68)',
                 textShadow: 'none',
               }
             : scattered
@@ -401,77 +633,61 @@ opacity: depthActive
                   textShadow:
                     '0 0 8px rgba(157,113,232,0.10)',
                 }
-              : assembling
-                ? {
-                    x: [
-                      origin.x,
-                      origin.x * 0.64 + curveX,
-                      origin.x * 0.25 -
-                        curveX * 0.35,
-                      0,
-                    ],
-                    y: [
-                      origin.y,
-                      origin.y * 0.60 + curveY,
-                      origin.y * 0.22 -
-                        curveY * 0.35,
-                      0,
-                    ],
-                    rotate: [
-                      origin.rotate,
-                      origin.rotate * 0.65,
-                      -origin.rotate * 0.15,
-                      0,
-                    ],
-                    scale: [
-                      origin.scale,
-                      0.82,
-                      1.06,
-                      1,
-                    ],
-                    opacity: isSpace
-                      ? 0
-                      : [0.42, 0.58, 0.78, 1],
-                    color:
-                      'rgba(90,59,140,0.52)',
-                    textShadow:
-                      '0 0 11px rgba(157,113,232,0.13)',
-                  }
+: assembling
+  ? {
+      // Direct, smoothly eased travel into
+      // the measured final letter positions.
+
+      x: 0,
+      y: 0,
+      rotate: 0,
+      scale: 1,
+
+      opacity: isSpace ? 0 : 1,
+
+      color: 'rgba(90,59,140,0.68)',
+
+      textShadow:
+        '0 0 8px rgba(157,113,232,0.10)',
+    }
                 : {
                     x: 0,
                     y: 0,
                     rotate: 0,
                     scale: 1,
                     opacity: 1,
+
                     color: igniting
                       ? 'rgba(90,59,140,0.95)'
-                      : depthActive
-                        ? expanded
-                          ? 'rgba(90,59,140,0.90)'
-                          : 'rgba(90,59,140,0.78)'
-                        : 'rgba(90,59,140,0.68)',
+                      : 'rgba(90,59,140,0.68)',
+
                     textShadow: igniting
                       ? '0 0 17px rgba(157,113,232,0.25)'
-                      : '0 0 0px rgba(157,113,232,0)',
+                      : 'none',
                   }
         }
-        transition={
-          assembling
-            ? {
-                duration,
-                delay,
-                ease: [0.35, 0.05, 0.17, 1],
-              }
-            : scattered
-              ? {
-                  duration: 0.85,
-                  ease: [0.45, 0, 0.2, 1],
-                }
-              : {
-                  duration: 0.65,
-                  ease: 'easeOut',
-                }
+
+        // ======================================================
+        // ORIGINAL TRANSITION CURVES
+        // ======================================================
+
+transition={
+  assembling
+    ? {
+        duration,
+        delay,
+        ease: [0.25, 0.8, 0.25, 1],
+      }
+    : scattered
+      ? {
+          duration: 0.2,
+          ease: 'easeOut',
         }
+      : {
+          duration: 0.3,
+          ease: 'easeOut',
+        }
+}
       >
         {character}
       </motion.span>
@@ -647,34 +863,38 @@ opacity: depthActive
 {/* ============================================================ */}
 
 </motion.div>
-          {/* MINIMAL ARCHITECTURAL BASELINE */}
-          <motion.div
-            className="absolute -bottom-5 left-0 h-px bg-gradient-to-r from-[#9372f7]/60 via-[#a3a4e8]/30 to-transparent"
-            animate={{
-              width: !assembled
-                ? '0%'
-                : expanded
-                  ? '100%'
-                  : hovered
-                    ? '65%'
-                    : '12%',
-              opacity: !assembled
-                ? 0
-                : depthActive
-                  ? 0.8
-                  : 0.18,
-            }}
-            transition={{
-              duration: 0.6,
-            }}
-          />
+</motion.div>
+</motion.div>
 
 
-        </div>
-      </motion.div>
 
-      {/* INVISIBLE, ACCESSIBLE INTERACTION TARGET */}
-      <div className="pointer-events-none absolute left-[calc((100vw-100%)/-2+4vw)] top-[62%] z-[3] hidden w-fit -translate-y-1/2 lg:block">
+      {/* ============================================================ */}
+      {/* INVISIBLE HOVER TARGET — ALIGNED WITH FRONT TYPOGRAPHY       */}
+      {/* ============================================================ */}
+
+
+<motion.div
+  className="
+    pointer-events-none
+    absolute
+    left-[calc((100vw-100%)/-2+4vw)]
+    top-[56%]
+    z-[31]
+    hidden
+    w-fit
+    -translate-y-1/2
+    lg:block
+  "
+  style={{
+    x: reduceMotion ? 0 : subtitleX,
+    y: reduceMotion ? 0 : subtitleY,
+    scale: reduceMotion ? 1 : subtitleScale,
+    transformOrigin: 'left center',
+  }}
+>
+
+
+
         <button
           type="button"
           disabled={!interactive}
@@ -718,13 +938,15 @@ onClick={() => {
   setExpanded((current) => !current);
   onHumanToggle?.();
 }}
-          className={`pointer-events-auto block cursor-pointer border-0 bg-transparent p-0 text-left !outline-none !ring-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!shadow-none focus-visible:!outline-none focus-visible:!ring-0 focus-visible:!shadow-none disabled:pointer-events-none [&:focus-visible_span]:underline [&:focus-visible_span]:decoration-[#8b72e5]/60 [&:focus-visible_span]:underline-offset-[12px] ${typographyClass}`}
-          >
+
+className={`pointer-events-auto block cursor-pointer border-0 bg-transparent p-0 text-left outline-none ring-0 shadow-none focus:outline-none focus-visible:outline-none disabled:pointer-events-none ${typographyClass}`}
+
+>
           <span className="block whitespace-nowrap text-transparent">
             {WORD}
           </span>
         </button>
-      </div>
+      </motion.div>
     </>
   );
 }

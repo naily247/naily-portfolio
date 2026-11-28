@@ -502,126 +502,484 @@ function MagicalToolField({
  * It does not create another section or add scroll space.
  */
 
+
+/* ============================================================
+   04 — TOOLKIT EDITORIAL INTRODUCTION
+
+   The resting state of the technology collection.
+
+   - Uses the existing reserved panel height
+   - Introduces the four actual Toolkit categories
+   - Responsive, readable editorial composition
+   - Subtle cursor-responsive studio lighting
+   - No additional scroll space
+   - No changes to card or collection interactions
+   ============================================================ */
+
+
+/* ============================================================
+   04 — THE QUIET SPACE BETWEEN BUILDS
+
+   Resting state of the Toolkit collection panel.
+
+   DESIGN
+   - Centered, expressive typography
+   - No repeated categories or technology counts
+   - Soft dusty-rose / aubergine studio atmosphere
+   - Fine, restrained sparkle interactions
+   - Pointer-responsive light field
+
+   CRITICAL
+   - Absolute positioning preserves measured height
+   - No changes to Toolkit card activation
+   - No changes to expanded technology collections
+   ============================================================ */
+
+const TOOLKIT_LIGHT_POINTS = [
+  { x: '12%', y: '24%', size: 3, delay: 0.2 },
+  { x: '23%', y: '77%', size: 2, delay: 1.1 },
+  { x: '32%', y: '15%', size: 2, delay: 2.4 },
+  { x: '67%', y: '20%', size: 3, delay: 0.9 },
+  { x: '79%', y: '73%', size: 2, delay: 1.8 },
+  { x: '89%', y: '32%', size: 3, delay: 2.8 },
+  { x: '54%', y: '84%', size: 2, delay: 1.5 },
+] as const;
+
 function DormantConstellation({
   reduceMotion,
 }: {
   reduceMotion: boolean;
 }) {
+  const resetPointer = (
+    element: HTMLDivElement,
+  ) => {
+    element.style.setProperty(
+      '--toolkit-x',
+      '50%',
+    );
+
+    element.style.setProperty(
+      '--toolkit-y',
+      '50%',
+    );
+
+    element.style.setProperty(
+      '--toolkit-drift-x',
+      '0px',
+    );
+
+    element.style.setProperty(
+      '--toolkit-drift-y',
+      '0px',
+    );
+  };
+
   return (
     <motion.div
       key="dormant"
       initial={
-        reduceMotion ? false : { opacity: 0 }
+        reduceMotion
+          ? false
+          : {
+              opacity: 0,
+              y: 8,
+            }
       }
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      animate={{
+        opacity: 1,
+        y: 0,
+      }}
+      exit={{
+        opacity: 0,
+        y: -7,
+      }}
       transition={{
-        duration: reduceMotion ? 0 : 0.28,
+        duration: reduceMotion ? 0 : 0.45,
+        ease: EASE,
+      }}
+      onPointerMove={(event) => {
+        if (
+          reduceMotion ||
+          event.pointerType !== 'mouse'
+        ) {
+          return;
+        }
+
+        const element = event.currentTarget;
+        const rect =
+          element.getBoundingClientRect();
+
+        if (!rect.width || !rect.height) return;
+
+        const x = Math.max(
+          0,
+          Math.min(
+            1,
+            (event.clientX - rect.left) /
+              rect.width,
+          ),
+        );
+
+        const y = Math.max(
+          0,
+          Math.min(
+            1,
+            (event.clientY - rect.top) /
+              rect.height,
+          ),
+        );
+
+        element.style.setProperty(
+          '--toolkit-x',
+          `${x * 100}%`,
+        );
+
+        element.style.setProperty(
+          '--toolkit-y',
+          `${y * 100}%`,
+        );
+
+        element.style.setProperty(
+          '--toolkit-drift-x',
+          `${(x - 0.5) * 13}px`,
+        );
+
+        element.style.setProperty(
+          '--toolkit-drift-y',
+          `${(y - 0.5) * 9}px`,
+        );
+      }}
+      onPointerLeave={(event) => {
+        resetPointer(event.currentTarget);
       }}
       className="
+        group/toolkit-intro
         absolute inset-0
-        flex flex-col items-center
-        justify-center
-        px-5 py-9 text-center
+        isolate
+        overflow-hidden
+        rounded-[inherit]
       "
     >
-      <motion.div
-        aria-hidden="true"
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                rotate: [0, 8, -8, 0],
-              }
-        }
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-        className="
-          relative mb-5
-          flex h-20 w-20
-          items-center justify-center
-          rounded-full
-          border border-[#5A3B8C]/20
-          bg-[#C9C2E3]/20
-        "
-      >
-        <div
-          className="
-            absolute inset-3
-            rounded-full
-            border border-dashed
-            border-[#A64C61]/25
-          "
-        />
+      {/* ============================================
+          PHYSICAL STUDIO LIGHT
 
-        <Sparkles
-          size={30}
-          strokeWidth={1.2}
-          className="text-[#5A3B8C]"
-        />
-      </motion.div>
-
-      <p
-        className="
-          font-pogonia text-[10px]
-          uppercase tracking-[0.19em]
-          text-[#5A3B8C]/65
-        "
-      >
-        Four hidden collections
-      </p>
-
-      <h4
-        className="
-          mt-3 font-belyga
-          text-[clamp(1.6rem,3vw,2.8rem)]
-          text-[#0E0B1D]
-        "
-      >
-        Every card holds a constellation.
-      </h4>
-
-      <p
-        className="
-          mt-3 max-w-[390px]
-          font-pogonia text-[12px]
-          leading-[1.8]
-          text-[#5A3B8C]/70
-        "
-      >
-        Hover over a card to awaken its tools.
-        The entire collection appears automatically.
-      </p>
+          Translucent overlays only.
+          Parent Toolkit gradient remains visible.
+          ============================================ */}
 
       <div
         aria-hidden="true"
         className="
-          mt-7 flex items-center gap-4
+          pointer-events-none
+          absolute inset-0
+        "
+        style={{
+          background: `
+            radial-gradient(
+              ellipse 46% 75% at 5% 50%,
+              rgba(184, 116, 98, 0.10),
+              transparent 80%
+            ),
+            radial-gradient(
+              ellipse 52% 78% at 95% 52%,
+              rgba(90, 59, 140, 0.10),
+              transparent 82%
+            )
+          `,
+        }}
+      />
+
+      {/* ============================================
+          CURSOR-RESPONSIVE ILLUMINATION
+          ============================================ */}
+
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute inset-0
+        "
+        style={{
+          background: `
+            radial-gradient(
+              380px circle
+              at var(--toolkit-x, 50%)
+                 var(--toolkit-y, 50%),
+              rgba(255, 246, 246, 0.28),
+              rgba(166, 76, 97, 0.07) 42%,
+              transparent 76%
+            )
+          `,
+        }}
+      />
+
+      {/* ============================================
+          FINE LIGHT FILAMENTS
+
+          Deliberately placed towards the edges.
+          ============================================ */}
+
+      <motion.div
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute left-[6%] top-[24%]
+          h-px w-[17%]
+          origin-left
+          bg-gradient-to-r
+          from-[#A64C61]/35
+          to-transparent
+        "
+        animate={
+          reduceMotion
+            ? undefined
+            : {
+                opacity: [0.2, 0.75, 0.2],
+                scaleX: [0.75, 1, 0.75],
+              }
+        }
+        transition={{
+          duration: 7,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+      />
+
+      <motion.div
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute right-[6%] bottom-[24%]
+          h-px w-[17%]
+          origin-right
+          bg-gradient-to-l
+          from-[#5A3B8C]/35
+          to-transparent
+        "
+        animate={
+          reduceMotion
+            ? undefined
+            : {
+                opacity: [0.3, 0.7, 0.3],
+                scaleX: [0.8, 1, 0.8],
+              }
+        }
+        transition={{
+          duration: 8.5,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+      />
+
+      {/* ============================================
+          SMALL LIGHT POINTS
+
+          Decorative only, no pointer interception.
+          ============================================ */}
+
+      {TOOLKIT_LIGHT_POINTS.map(
+        (point, index) => (
+          <motion.span
+            key={index}
+            aria-hidden="true"
+            className="
+              pointer-events-none
+              absolute block rounded-full
+            "
+            style={{
+              left: point.x,
+              top: point.y,
+              width: point.size,
+              height: point.size,
+              backgroundColor:
+                index % 3 === 0
+                  ? '#A64C61'
+                  : index % 3 === 1
+                    ? '#5A3B8C'
+                    : '#B87462',
+              boxShadow:
+                '0 0 12px rgba(166,76,97,0.3)',
+            }}
+            animate={
+              reduceMotion
+                ? { opacity: 0.35 }
+                : {
+                    opacity: [0.15, 0.6, 0.15],
+                    scale: [0.8, 1.3, 0.8],
+                  }
+            }
+            transition={{
+              duration: 4.5 + index * 0.35,
+              delay: point.delay,
+              repeat: reduceMotion
+                ? 0
+                : Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+        ),
+      )}
+
+      {/* ============================================
+          CENTERED EDITORIAL COMPOSITION
+
+          No duplicate menu.
+          No category counts.
+          No fake buttons.
+          ============================================ */}
+
+      <div
+        className="
+          relative z-10
+          flex h-full w-full
+          items-center justify-center
+          overflow-y-auto
+          px-6 py-7
+          text-center
+          [scrollbar-width:thin]
+          sm:px-10 sm:py-9
         "
       >
-        {toolkitCategories.map((category) => {
-          const id = category.id as ArcaneCategory;
+        <div
+          className="
+            mx-auto flex
+            max-w-[960px]
+            flex-col items-center
+          "
+          style={{
+            transform:
+              reduceMotion
+                ? undefined
+                : `translate(
+                    var(--toolkit-drift-x, 0px),
+                    var(--toolkit-drift-y, 0px)
+                  )`,
+            transition:
+              'transform 280ms ease-out',
+          }}
+        >
+          {/* Minimal editorial opening */}
 
-          return (
+          <div
+            className="
+              mb-5 flex items-center
+              justify-center gap-4
+            "
+          >
             <span
-              key={id}
+              aria-hidden="true"
               className="
-                h-[6px] w-[6px] rounded-full
-                shadow-[0_0_12px_rgba(90,59,140,0.25)]
+                h-px w-9
+                bg-[#A64C61]/50
               "
-              style={{
-                backgroundColor: ACCENTS[id],
-              }}
             />
-          );
-        })}
+
+            <span
+              className="
+                font-pogonia
+                text-[12px]
+                tracking-[0.09em]
+                text-[#754B69]
+              "
+            >
+              Beyond the surface
+            </span>
+
+            <span
+              aria-hidden="true"
+              className="
+                h-px w-9
+                bg-[#A64C61]/50
+              "
+            />
+          </div>
+
+          {/* Main statement */}
+
+          <h4
+            className="
+              font-belyga
+              text-[clamp(2.7rem,4.7vw,5.1rem)]
+              leading-[0.99]
+              tracking-[-0.048em]
+              text-[#2B1828]
+            "
+          >
+            <span className="block">
+              The tools are only
+            </span>
+
+            <span
+              className="
+                mt-2 block italic
+                text-[#874B67]
+              "
+            >
+              part of the story.
+            </span>
+          </h4>
+
+          {/* Meaningful supporting sentence */}
+
+          <p
+            className="
+              mt-5 max-w-[640px]
+              font-pogonia
+              text-[clamp(15px,1.35vw,19px)]
+              leading-[1.65]
+              text-[#493344]/90
+            "
+          >
+            It&apos;s how they come together
+            that makes something work.
+          </p>
+
+          {/* Subtle interaction guidance */}
+
+          <div
+            className="
+              mt-7 flex flex-wrap
+              items-center justify-center
+              gap-3
+            "
+          >
+            <span
+              aria-hidden="true"
+              className="
+                h-px w-8
+                bg-[#A64C61]/55
+              "
+            />
+
+            <span
+              className="
+                font-pogonia
+                text-[14px]
+                text-[#75536E]
+              "
+            >
+              Explore a card to see what
+              goes into the build.
+            </span>
+
+            <span
+              aria-hidden="true"
+              className="
+                h-px w-8
+                bg-[#A64C61]/55
+              "
+            />
+          </div>
+        </div>
       </div>
+
+      {/* ============================================
+          END — CENTERED TOOLKIT INTRODUCTION
+          ============================================ */}
     </motion.div>
   );
 }
+
 
 /* ============================================================ */
 /* 05 — COMPLETE GATEWAY                                        */
@@ -734,24 +1092,38 @@ export function ArcaneToolkitGateway({
     }
   };
 
-  const activate = (category: ArcaneCategory) => {
-    if (!canInteract) return;
 
-    cancelLeave();
-    setHovered(category);
-  };
+const activate = (category: ArcaneCategory) => {
+  if (!canInteract) return;
 
-  const deactivate = (category: ArcaneCategory) => {
-    cancelLeave();
+  cancelLeave();
 
-    leaveTimer.current = setTimeout(() => {
-      setHovered((previous) =>
-        previous === category ? null : previous,
-      );
+  // Hover previews the category immediately.
+  setHovered(category);
 
-      leaveTimer.current = null;
-    }, 220);
-  };
+  // Remember the most recently explored collection.
+  // It remains visible while the visitor scrolls
+  // down to inspect the technologies.
+  setLocked(category);
+};
+
+
+const deactivate = (category: ArcaneCategory) => {
+  cancelLeave();
+
+  leaveTimer.current = setTimeout(() => {
+    setHovered((previous) =>
+      previous === category ? null : previous,
+    );
+
+    // Restore the default editorial panel
+    // when the pointer is outside the cards.
+    setLocked(null);
+
+    leaveTimer.current = null;
+  }, 220);
+};
+
 
   const toggleLocked = (category: ArcaneCategory) => {
     if (!canInteract) return;
@@ -996,21 +1368,37 @@ export function ArcaneToolkitGateway({
       {/* STABLE TECHNOLOGY CONSTELLATION               */}
       {/* ============================================== */}
 
-      <div
-        onMouseEnter={cancelLeave}
-        onMouseLeave={() => {
-          if (hovered) {
-            deactivate(hovered);
-          }
-        }}
-        className="
-          relative z-10 mt-5
-          w-full
-          rounded-[24px]
-          border border-[#5A3B8C]/15
-          bg-[#F1DDE0]/25
-        "
-      >
+
+<div
+  className="
+    relative z-10 mt-5
+    w-full overflow-hidden
+    rounded-[24px]
+    border border-[#6C354D]/20
+    shadow-[0_18px_48px_rgba(43,24,40,0.075),inset_0_1px_0_rgba(255,241,241,0.24)]
+  "
+  style={{
+    background: `
+      radial-gradient(
+        ellipse 45% 95% at 0% 50%,
+        rgba(184,116,98,0.13),
+        transparent 95%
+      ),
+      radial-gradient(
+        ellipse 50% 85% at 100% 70%,
+        rgba(90,59,140,0.10),
+        transparent 95%
+      ),
+      linear-gradient(
+        110deg,
+        rgba(241,221,224,0.16),
+        rgba(188,137,149,0.07) 50%,
+        rgba(201,194,227,0.10)
+      )
+    `,
+  }}
+>
+
         {/*
          * INVISIBLE REAL-LAYOUT MEASUREMENT
          *

@@ -1,667 +1,939 @@
 
 'use client';
 
-import { useState } from 'react';
+import {
+  useRef,
+  type CSSProperties,
+  type PointerEvent,
+} from 'react';
 
 import {
   motion,
-  useMotionValue,
   useReducedMotion,
+  useScroll,
+  useTransform,
 } from 'motion/react';
 
 import {
+  ArrowUpRight,
+  ArrowUp,
   EnvelopeSimple,
   LinkedinLogo,
   GithubLogo,
-  DownloadSimple,
-  ArrowUpRight,
+  FileText,
 } from '@phosphor-icons/react';
-
+import { LiquidNocturneBackground } from './LiquidNocturneBackground';
 import { siteConfig } from '@/data/site';
-import { LivingMiniNaily } from './LivingMiniNaily';
-
+import { FloatingContactIcons } from './FloatingContactIcons';
+import { ContactColorBloom } from './ContactColorBloom';
 /* ============================================================
-   CONTACT — THE LIVING FINALE
+   NAILY ASHVITHA
+   CONTACT V5 — THE CONVERSATION
 
-   Replaces the old Signal Vault envelope sequence.
+   One compact contact section.
+   Four horizontal cards.
+   Brighter Nocturne Bloom palette.
+   Personal hover interactions.
+   Back to top.
 
-   PRESERVED:
-   - ToolkitContactTransition integration
-   - Existing email, LinkedIn and GitHub destinations
-   - CV download route
-   - Nocturne Bloom visual identity
-   - Real HTML links and keyboard accessibility
-
-   NEW:
-   - Natural, reversible scroll entrance
-   - Interactive floating Mini-Naily
-   - Four contextual contact destinations
-   - Approving nod triggered by hover/focus
-   - No fixed portal or long pinned scroll
+   No WebGL.
+   No scroll pinning.
+   No card switching.
+   No additional assets.
    ============================================================ */
 
-type ContactChannel =
-  | 'email'
-  | 'linkedin'
-  | 'github'
-  | 'cv';
-
-const DESTINATIONS = [
+const CONTACTS = [
   {
     id: 'email',
-    label: 'Email',
-    title: 'Write to me',
-    detail: 'For ideas, opportunities, and conversations',
+    number: '01',
+    label: 'EMAIL',
+    first: 'Write',
+    second: 'to me.',
+    description:
+      'Questions, ideas, collaborations — or a good old-fashioned hello.',
+    action: 'DROP ME A LINE',
+    handwritten: 'I love a good conversation.',
     href: `mailto:${siteConfig.email}`,
-    Icon: EnvelopeSimple,
     external: false,
-    download: false,
+    icon: EnvelopeSimple,
+    base: '#754057',
+    deep: '#45253F',
+    light: '#F2C1CE',
+    glow: 'rgba(244,170,192,0.33)',
+    motif: 'mail',
   },
   {
     id: 'linkedin',
-    label: 'LinkedIn',
-    title: "Let's connect",
-    detail: 'A little professional hello',
+    number: '02',
+    label: 'LINKEDIN',
+    first: "Let's",
+    second: 'connect.',
+    description:
+      'Interesting people, shared ideas, and opportunities worth exploring.',
+    action: 'SAY HELLO THERE',
+    handwritten: 'Good things begin somewhere.',
     href: siteConfig.links.linkedin,
-    Icon: LinkedinLogo,
     external: true,
-    download: false,
+    icon: LinkedinLogo,
+    base: '#624A83',
+    deep: '#392C58',
+    light: '#E0CCFA',
+    glow: 'rgba(190,159,245,0.34)',
+    motif: 'connect',
   },
   {
     id: 'github',
-    label: 'GitHub',
-    title: 'Explore my code',
-    detail: 'Projects, experiments, and everything between',
+    number: '03',
+    label: 'GITHUB',
+    first: 'See what',
+    second: 'I build.',
+    description:
+      'Code, experiments, side quests, and ideas that became real.',
+    action: 'FOLLOW THE CODE',
+    handwritten: 'Curiosity, committed.',
     href: siteConfig.links.github,
-    Icon: GithubLogo,
     external: true,
-    download: false,
+    icon: GithubLogo,
+    base: '#4A456B',
+    deep: '#2B2947',
+    light: '#DAD1F5',
+    glow: 'rgba(177,168,237,0.32)',
+    motif: 'build',
   },
   {
-    id: 'cv',
-    label: 'Résumé',
-    title: 'Take my CV',
-    detail: 'The details, all in one place',
-    href: '/cv.pdf',
-    Icon: DownloadSimple,
-    external: false,
-    download: true,
+    id: 'resume',
+    number: '04',
+    label: 'RÉSUMÉ',
+    first: 'The story',
+    second: 'so far.',
+    description:
+      'A closer look at my experience, strengths, and technical journey.',
+    action: 'EXPLORE MY CV',
+    handwritten: 'A little more about me.',
+    href: '/Naily_Ashvitha_CV.pdf',
+    external: true,
+    icon: FileText,
+    base: '#915269',
+    deep: '#563147',
+    light: '#F6CCD6',
+    glow: 'rgba(249,183,205,0.34)',
+    motif: 'story',
   },
 ] as const;
 
-const CHANNEL_MESSAGES: Record<
-  ContactChannel,
-  string
-> = {
-  email: 'The inbox is yours.',
-  linkedin: 'Looking forward to connecting.',
-  github: 'Come have a look.',
-  cv: 'The details, all in one place.',
-};
+type ContactItem = (typeof CONTACTS)[number];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ============================================================
-   PUBLIC CONTACT FINALE
+   CARD ARTWORK
+
+   Background icon, glow, and individual line details.
    ============================================================ */
 
-export function SignalVaultCinematicFinale() {
-  const reduceMotion = Boolean(useReducedMotion());
-
-  const [activeChannel, setActiveChannel] =
-    useState<ContactChannel | null>(null);
-
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-
-  function handlePointerMove(
-    event: React.PointerEvent<HTMLElement>,
-  ) {
-    if (
-      reduceMotion ||
-      event.pointerType !== 'mouse'
-    ) {
-      return;
-    }
-
-    const rect =
-      event.currentTarget.getBoundingClientRect();
-
-    if (!rect.width || !rect.height) return;
-
-    const x =
-      ((event.clientX - rect.left) /
-        rect.width) *
-        2 -
-      1;
-
-    const y =
-      ((event.clientY - rect.top) /
-        rect.height) *
-        2 -
-      1;
-
-    pointerX.set(Math.max(-1, Math.min(1, x)));
-    pointerY.set(Math.max(-1, Math.min(1, y)));
-  }
-
-  function resetPointer() {
-    pointerX.set(0);
-    pointerY.set(0);
-    setActiveChannel(null);
-  }
+function CardArtwork({
+  item,
+}: {
+  item: ContactItem;
+}) {
+  const Icon = item.icon;
 
   return (
-    <section
-      id="contact"
-      aria-label="Contact Naily Ashvitha"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
+    <div
+      aria-hidden="true"
       className="
-        relative isolate
-        flex min-h-[100svh]
-        w-full flex-col
+        pointer-events-none
+        absolute inset-0
         overflow-hidden
-        bg-[#281723]
-        text-[#F1DDE0]
       "
     >
-      {/* ==============================================
-          NOCTURNE BLOOM — FINAL ATMOSPHERE
-          ============================================== */}
+      {/* Pointer-responsive glow */}
 
       <div
-        aria-hidden="true"
         className="
-          pointer-events-none
-          absolute inset-0 -z-10
-          overflow-hidden
+          absolute inset-0
+          opacity-0
+          transition-opacity duration-500
+          group-hover:opacity-100
+          group-focus-visible:opacity-100
         "
         style={{
           background: `
             radial-gradient(
-              ellipse 54% 77% at 12% 48%,
-              rgba(166,76,97,0.25),
-              transparent 82%
-            ),
-            radial-gradient(
-              ellipse 55% 75% at 90% 28%,
-              rgba(90,59,140,0.28),
-              transparent 80%
-            ),
-            radial-gradient(
-              ellipse 52% 50% at 55% 100%,
-              rgba(193,122,96,0.12),
-              transparent 82%
-            ),
-            linear-gradient(
-              120deg,
-              #352033 0%,
-              #281723 50%,
-              #21162F 100%
+              230px circle at
+              var(--mx, 50%) var(--my, 30%),
+              ${item.glow},
+              transparent 76%
             )
           `,
         }}
       />
 
-      {/* Ambient upper edge */}
+      {/* Permanent ambient highlight */}
 
       <div
-        aria-hidden="true"
         className="
-          pointer-events-none
-          absolute inset-x-0 top-0
-          h-px
-          bg-gradient-to-r
-          from-transparent
-          via-[#D8C7A1]/35
-          to-transparent
+          absolute -right-12 top-5
+          h-44 w-44 rounded-full
+          blur-[65px]
+        "
+        style={{
+          backgroundColor: item.light,
+          opacity: 0.075,
+        }}
+      />
+
+      {/* Giant background identity icon */}
+
+      <Icon
+        size={165}
+        weight="thin"
+        color={item.light}
+        className="
+          absolute -right-6 top-[58px]
+          opacity-[0.17]
+          transition-[transform,opacity]
+          duration-700
+          group-hover:-translate-x-3
+          group-hover:-translate-y-2
+          group-hover:scale-110
+          group-hover:rotate-[-5deg]
+          group-hover:opacity-[0.34]
+          group-focus-visible:opacity-[0.34]
         "
       />
 
-      {/* ==============================================
-          MAIN CONTACT COMPOSITION
-          ============================================== */}
+      {/* Email line detail */}
+
+      {item.motif === 'mail' && (
+        <svg
+          viewBox="0 0 180 120"
+          fill="none"
+          className="
+            absolute right-0 top-[32%]
+            h-28 w-40 opacity-25
+          "
+        >
+          <path
+            d="M-10 109 C35 92 83 32 190 16"
+            stroke={item.light}
+          />
+          <path
+            d="M-10 121 C48 103 95 51 190 32"
+            stroke={item.light}
+            strokeOpacity=".6"
+          />
+        </svg>
+      )}
+
+      {/* LinkedIn connection detail */}
+
+      {item.motif === 'connect' && (
+        <svg
+          viewBox="0 0 160 170"
+          fill="none"
+          className="
+            absolute right-0 top-[25%]
+            h-36 w-36 opacity-35
+          "
+        >
+          <path
+            d="M16 115 L76 28 L140 87 L95 150 Z"
+            stroke={item.light}
+            strokeWidth=".9"
+          />
+          <path
+            d="M76 28 L95 150 M16 115 L140 87"
+            stroke={item.light}
+            strokeOpacity=".65"
+          />
+
+          {[
+            [16, 115],
+            [76, 28],
+            [140, 87],
+            [95, 150],
+          ].map(([x, y], index) => (
+            <circle
+              key={index}
+              cx={x}
+              cy={y}
+              r="3"
+              fill={item.light}
+            />
+          ))}
+        </svg>
+      )}
+
+      {/* GitHub code detail */}
+
+      {item.motif === 'build' && (
+        <div
+          className="
+            absolute right-4 top-[44%]
+            -rotate-[8deg]
+            font-mono text-[9px]
+            leading-[1.8] opacity-25
+          "
+          style={{
+            color: item.light,
+          }}
+        >
+          <div>const naily = &#123;</div>
+          <div className="pl-3">
+            curious: true,
+          </div>
+          <div className="pl-3">
+            building: true
+          </div>
+          <div>&#125;;</div>
+        </div>
+      )}
+
+      {/* Resume line detail */}
+
+      {item.motif === 'story' && (
+        <div
+          className="
+            absolute right-5 top-[37%]
+            w-24 rotate-[12deg]
+            space-y-4 opacity-30
+          "
+        >
+          {[100, 68, 86, 54].map(
+            (width, index) => (
+              <div
+                key={index}
+                className="h-px"
+                style={{
+                  width: `${width}%`,
+                  backgroundColor: item.light,
+                }}
+              />
+            ),
+          )}
+        </div>
+      )}
+
+      {/* Interior frame */}
+
+      <div
+        className="
+          absolute inset-[9px]
+          rounded-[8px]
+          border border-white/[0.11]
+          transition-colors duration-500
+          group-hover:border-white/[0.23]
+        "
+      />
+
+      {/* Lower contrast */}
+
+      <div
+        className="
+          absolute inset-x-0 bottom-0
+          h-[50%]
+          bg-gradient-to-t
+          from-[#130D21]/35
+          to-transparent
+        "
+      />
+    </div>
+  );
+}
+
+/* ============================================================
+   COMPACT INTERACTIVE CARD
+   ============================================================ */
+
+function ContactCard({
+  item,
+  index,
+}: {
+  item: ContactItem;
+  index: number;
+}) {
+  const reducedMotion = Boolean(
+    useReducedMotion(),
+  );
+
+  const Icon = item.icon;
+
+  const cardRef =
+    useRef<HTMLAnchorElement>(null);
+
+  const handlePointerMove = (
+    event: PointerEvent<HTMLAnchorElement>,
+  ) => {
+    if (
+      reducedMotion ||
+      event.pointerType === 'touch'
+    ) {
+      return;
+    }
+
+    const element = cardRef.current;
+
+    if (!element) return;
+
+    const rect =
+      element.getBoundingClientRect();
+
+    const x =
+      ((event.clientX - rect.left) /
+        rect.width) *
+      100;
+
+    const y =
+      ((event.clientY - rect.top) /
+        rect.height) *
+      100;
+
+    element.style.setProperty(
+      '--mx',
+      `${x}%`,
+    );
+
+    element.style.setProperty(
+      '--my',
+      `${y}%`,
+    );
+  };
+
+  const resetPointer = () => {
+    const element = cardRef.current;
+
+    if (!element) return;
+
+    element.style.setProperty(
+      '--mx',
+      '50%',
+    );
+
+    element.style.setProperty(
+      '--my',
+      '30%',
+    );
+  };
+
+  return (
+    <motion.a
+      ref={cardRef}
+      href={item.href}
+      target={
+        item.external
+          ? '_blank'
+          : undefined
+      }
+      rel={
+        item.external
+          ? 'noopener noreferrer'
+          : undefined
+      }
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+      initial={
+        reducedMotion
+          ? false
+          : {
+              opacity: 0,
+              y: 34,
+            }
+      }
+      whileInView={{
+        opacity: 1,
+        y: 0,
+      }}
+      viewport={{
+        once: true,
+        amount: 0.2,
+      }}
+      transition={{
+        duration: reducedMotion
+          ? 0
+          : 0.65,
+        delay: reducedMotion
+          ? 0
+          : index * 0.075,
+        ease: EASE,
+      }}
+      whileHover={
+        reducedMotion
+          ? undefined
+          : {
+              y: -6,
+            }
+      }
+      style={
+        {
+          '--mx': '50%',
+          '--my': '30%',
+          background: `linear-gradient(
+            150deg,
+            ${item.base} 0%,
+            ${item.deep} 100%
+          )`,
+        } as CSSProperties
+      }
+      className="
+        group relative isolate
+        flex h-[345px] w-[270px]
+        shrink-0 snap-center
+        flex-col overflow-hidden
+        rounded-[17px]
+        border border-white/[0.20]
+        px-5 pb-5 pt-5
+        text-[#F7E9EE]
+        shadow-[0_18px_50px_rgba(9,5,22,0.24)]
+        outline-none
+        transition-[border-color,box-shadow]
+        duration-500
+        hover:border-white/[0.40]
+        hover:shadow-[0_24px_65px_rgba(9,5,22,0.36)]
+        focus-visible:ring-2
+        focus-visible:ring-[#EED3EB]
+        focus-visible:ring-offset-4
+        focus-visible:ring-offset-[#37233F]
+        sm:h-[355px] sm:w-[280px]
+        lg:h-[330px] lg:w-auto
+        lg:px-5 lg:pb-5
+        xl:h-[345px] xl:px-6
+      "
+    >
+      <CardArtwork item={item} />
+
+      {/* Top row */}
 
       <div
         className="
           relative z-10
-          mx-auto flex w-[92%]
-          max-w-[1450px]
-          flex-1 flex-col
-          justify-center
-          pb-12 pt-28
-          sm:pt-32
-          lg:pb-10 lg:pt-36
+          flex items-center
+          justify-between gap-3
         "
       >
-        {/* SECTION LABEL */}
-
-        <motion.div
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0, y: 14 }
-          }
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
-          viewport={{
-            once: false,
-            amount: 0.2,
-          }}
-          transition={{
-            duration: 0.75,
-            ease: EASE,
-          }}
-          className="
-            mb-8 flex items-center gap-3
-            font-pogonia
-            text-[10px]
-            uppercase tracking-[0.2em]
-            text-[#D8B7C6]/70
-          "
-        >
+        <div className="flex items-center gap-3">
           <span
             className="
-              h-[5px] w-[5px]
-              rounded-full bg-[#C17A60]
+              font-pogonia
+              text-[10px]
+              tracking-[0.19em]
             "
-          />
-
-          The final hello
+            style={{
+              color: item.light,
+            }}
+          >
+            {item.number}
+          </span>
 
           <span
             className="
-              ml-2 h-px w-10
-              bg-[#BC8995]/35
+              h-px w-6
+              bg-white/35
             "
           />
-        </motion.div>
-
-        <div
-          className="
-            grid items-center
-            gap-5
-            lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]
-            lg:gap-[5%]
-          "
-        >
-          {/* ==========================================
-              LEFT — LIVING MINI-NAILY
-              ========================================== */}
-
-          <motion.div
-            initial={
-              reduceMotion
-                ? false
-                : {
-                    opacity: 0,
-                    x: -35,
-                    scale: 0.94,
-                  }
-            }
-            whileInView={{
-              opacity: 1,
-              x: 0,
-              scale: 1,
-            }}
-            viewport={{
-              once: false,
-              amount: 0.2,
-            }}
-            transition={{
-              duration: 1.05,
-              ease: EASE,
-            }}
-            className="
-              relative
-              order-2
-              lg:order-1
-            "
-          >
-            <LivingMiniNaily
-              activeChannel={activeChannel}
-              pointerX={pointerX}
-              pointerY={pointerY}
-            />
-          </motion.div>
-
-          {/* ==========================================
-              RIGHT — THE INVITATION
-              ========================================== */}
-
-          <motion.div
-            initial={
-              reduceMotion
-                ? false
-                : {
-                    opacity: 0,
-                    y: 28,
-                  }
-            }
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: false,
-              amount: 0.2,
-            }}
-            transition={{
-              duration: 0.95,
-              delay: reduceMotion ? 0 : 0.08,
-              ease: EASE,
-            }}
-            className="
-              relative
-              order-1
-              min-w-0
-              lg:order-2
-            "
-          >
-            {/* MAIN HEADING */}
-
-            <h2
-              className="
-                font-belyga
-                text-[clamp(3.7rem,6.5vw,7rem)]
-                leading-[0.94]
-                tracking-[-0.045em]
-              "
-            >
-              <span className="block">
-                Well, you&apos;ve
-              </span>
-
-              <span
-                className="
-                  mt-2 block italic
-                  text-[#D39CAD]
-                "
-              >
-                made it this far.
-              </span>
-            </h2>
-
-            <p
-              className="
-                mt-7 max-w-[530px]
-                font-pogonia
-                text-[clamp(15px,1.4vw,19px)]
-                leading-[1.75]
-                text-[#E9C5C7]/85
-              "
-            >
-              Got an idea, an opportunity, or
-              just something to say? I&apos;m
-              all ears.
-            </p>
-
-            {/* CONTEXTUAL RESPONSE */}
-
-            <div
-              aria-live="polite"
-              aria-atomic="true"
-              className="
-                mt-6 flex min-h-[34px]
-                items-center gap-3
-              "
-            >
-              <span
-                aria-hidden="true"
-                className="
-                  h-px w-9 shrink-0
-                  bg-[#C17A60]/70
-                "
-              />
-
-              <motion.span
-                key={activeChannel ?? 'idle'}
-                initial={
-                  reduceMotion
-                    ? false
-                    : {
-                        opacity: 0,
-                        y: 5,
-                      }
-                }
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                transition={{
-                  duration: 0.25,
-                }}
-                className="
-                  font-belyga italic
-                  text-[clamp(1.25rem,1.9vw,1.8rem)]
-                  text-[#E9B5AC]
-                "
-              >
-                {activeChannel
-                  ? CHANNEL_MESSAGES[activeChannel]
-                  : 'Pick a little way to say hello.'}
-              </motion.span>
-            </div>
-
-            {/* ======================================
-                FOUR CONTACT ROUTES
-                ====================================== */}
-
-            <div
-              className="
-                mt-9 grid
-                grid-cols-1
-                gap-x-6 gap-y-2
-                sm:grid-cols-2
-              "
-            >
-              {DESTINATIONS.map((destination) => {
-                const Icon = destination.Icon;
-
-                const selected =
-                  activeChannel === destination.id;
-
-                return (
-                  <motion.a
-                    key={destination.id}
-                    href={destination.href}
-                    target={
-                      destination.external
-                        ? '_blank'
-                        : undefined
-                    }
-                    rel={
-                      destination.external
-                        ? 'noopener noreferrer'
-                        : undefined
-                    }
-                    download={
-                      destination.download
-                        ? 'Naily-Ashvitha-CV.pdf'
-                        : undefined
-                    }
-                    onMouseEnter={() =>
-                      setActiveChannel(
-                        destination.id,
-                      )
-                    }
-                    onMouseLeave={() =>
-                      setActiveChannel(null)
-                    }
-                    onFocus={() =>
-                      setActiveChannel(
-                        destination.id,
-                      )
-                    }
-                    onBlur={() =>
-                      setActiveChannel(null)
-                    }
-                    whileHover={
-                      reduceMotion
-                        ? undefined
-                        : { y: -3 }
-                    }
-                    transition={{
-                      duration: 0.3,
-                      ease: EASE,
-                    }}
-                    className="
-                      group/contact
-                      relative flex
-                      min-h-[140px]
-                      flex-col
-                      justify-between
-                      border-t
-                      border-[#BC8995]/30
-                      px-1 py-5
-                      outline-none
-                      transition-colors
-                      duration-300
-                      hover:border-[#C17A60]/80
-                      focus-visible:border-[#C17A60]
-                      focus-visible:ring-2
-                      focus-visible:ring-[#C17A60]/60
-                      focus-visible:ring-offset-4
-                      focus-visible:ring-offset-[#281723]
-                    "
-                  >
-                    <span
-                      className="
-                        flex items-center
-                        justify-between gap-3
-                      "
-                    >
-                      <span
-                        className="
-                          font-pogonia
-                          text-[14px]
-                          text-[#E9C5C7]/75
-                        "
-                      >
-                        {destination.label}
-                      </span>
-
-                      <span
-                        className="
-                          flex h-10 w-10
-                          items-center justify-center
-                          rounded-full border
-                          border-[#BC8995]/30
-                          text-[#D8B7C6]
-                          transition-all duration-300
-                          group-hover/contact:scale-105
-                          group-hover/contact:border-[#C17A60]/75
-                          group-hover/contact:bg-[#C17A60]/10
-                        "
-                      >
-                        <Icon
-                          size={21}
-                          weight="regular"
-                        />
-                      </span>
-                    </span>
-
-                    <span className="mt-4 block">
-                      <span
-                        className="
-                          flex items-center
-                          gap-2 font-belyga
-                          text-[clamp(1.7rem,2.25vw,2.6rem)]
-                          leading-tight
-                          text-[#F1DDE0]
-                          transition-colors
-                          duration-300
-                          group-hover/contact:text-[#E9B5AC]
-                        "
-                      >
-                        {destination.title}
-
-                        <ArrowUpRight
-                          size={17}
-                          className="
-                            shrink-0
-                            text-[#C17A60]/65
-                            transition-transform
-                            duration-300
-                            group-hover/contact:translate-x-0.5
-                            group-hover/contact:-translate-y-0.5
-                          "
-                        />
-                      </span>
-
-                      <span
-                        className="
-                          mt-2 block
-                          font-pogonia
-                          text-[12px]
-                          leading-relaxed
-                          text-[#CFA7AB]/80
-                        "
-                      >
-                        {destination.detail}
-                      </span>
-                    </span>
-
-                    <span
-                      aria-hidden="true"
-                      className="
-                        pointer-events-none
-                        absolute bottom-0 left-0
-                        h-px w-full
-                        origin-left scale-x-0
-                        bg-gradient-to-r
-                        from-[#C17A60]
-                        via-[#BC8995]
-                        to-transparent
-                        transition-transform
-                        duration-500
-                        group-hover/contact:scale-x-100
-                        group-focus-visible/contact:scale-x-100
-                      "
-                    />
-
-                    {selected && (
-                      <span className="sr-only">
-                        Active contact destination
-                      </span>
-                    )}
-                  </motion.a>
-                );
-              })}
-            </div>
-          </motion.div>
         </div>
 
-        {/* ==========================================
-            FINAL SIGNATURE
-            ========================================== */}
+        <span
+          className="
+            flex h-9 w-9
+            items-center justify-center
+            rounded-full
+            border border-white/25
+            bg-white/[0.07]
+            transition-transform duration-500
+            group-hover:rotate-[10deg]
+            group-hover:scale-110
+          "
+        >
+          <Icon
+            size={18}
+            weight="light"
+            color={item.light}
+          />
+        </span>
+      </div>
+
+      {/* Main text */}
+
+      <div
+        className="
+          relative z-10
+          mt-auto
+        "
+      >
+        <p
+          className="
+            mb-3 font-pogonia
+            text-[10px] uppercase
+            tracking-[0.21em]
+            text-white/70
+          "
+        >
+          {item.label}
+        </p>
+
+        <h3
+          className="
+            font-belyga
+            text-[clamp(39px,3.4vw,53px)]
+            leading-[0.96]
+            tracking-[-0.045em]
+            text-[#F8EAF0]
+          "
+        >
+          <span className="block">
+            {item.first}
+          </span>
+
+          <span
+            className="
+              mt-0.5 block italic
+            "
+            style={{
+              color: item.light,
+            }}
+          >
+            {item.second}
+          </span>
+        </h3>
+
+        <p
+          className="
+            mt-4 min-h-[39px]
+            font-pogonia
+            text-[11px]
+            leading-[1.55]
+            text-white/75
+            xl:text-[12px]
+          "
+        >
+          {item.description}
+        </p>
+
+        {/* Personal hover note */}
 
         <div
           className="
-            mt-5 flex flex-wrap
-            items-center justify-between
-            gap-4
-            border-t border-[#BC8995]/20
-            pt-5
-            font-pogonia text-[10px]
-            tracking-[0.1em]
-            text-[#D8B7C6]/55
-            lg:mt-0
+            relative mt-2
+            h-6 overflow-hidden
           "
         >
-          <span>
-            Naily Ashvitha · Made with a little
-            personality.
+          <span
+            className="
+              absolute left-0 top-0
+              font-belyga
+              text-[17px] italic
+              opacity-0 translate-y-2
+              transition-[opacity,transform]
+              duration-400
+              group-hover:translate-y-0
+              group-hover:opacity-100
+              group-focus-visible:translate-y-0
+              group-focus-visible:opacity-100
+            "
+            style={{
+              color: item.light,
+            }}
+          >
+            {item.handwritten}
           </span>
+        </div>
+      </div>
 
-          <span>
-            Oh, hello. · வணக்கம். · ආයුබෝවන්.
-          </span>
+      {/* Destination footer */}
+
+      <div
+        className="
+          relative z-10
+          mt-3 flex items-center
+          justify-between gap-3
+          border-t border-white/25
+          pt-3
+        "
+      >
+        <span
+          className="
+            font-pogonia
+            text-[9px] uppercase
+            tracking-[0.15em]
+            text-white/85
+          "
+        >
+          {item.action}
+        </span>
+
+        <ArrowUpRight
+          size={19}
+          weight="light"
+          color={item.light}
+          className="
+            shrink-0
+            transition-transform duration-300
+            group-hover:-translate-y-1
+            group-hover:translate-x-1
+          "
+        />
+      </div>
+
+      {/* Active card edge */}
+
+      <div
+        aria-hidden="true"
+        className="
+          absolute inset-x-0 bottom-0
+          h-[2px] origin-left
+          scale-x-0
+          transition-transform duration-500
+          group-hover:scale-x-100
+          group-focus-visible:scale-x-100
+        "
+        style={{
+          background: `linear-gradient(
+            90deg,
+            transparent,
+            ${item.light},
+            transparent
+          )`,
+        }}
+      />
+    </motion.a>
+  );
+}
+
+/* ============================================================
+   MAIN CONTACT SECTION
+   ============================================================ */
+
+export function SignalVaultCinematicFinale() {
+  const sectionRef =
+    useRef<HTMLElement>(null);
+
+  const reducedMotion = Boolean(
+    useReducedMotion(),
+  );
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: [
+      'start end',
+      'end start',
+    ],
+  });
+
+  const headingY = useTransform(
+    scrollYProgress,
+    [0, 0.35, 0.8, 1],
+    reducedMotion
+      ? [0, 0, 0, 0]
+      : [12, 0, 0, -8],
+  );
+const liquidOpacity = useTransform(
+  scrollYProgress,
+  [0.12, 0.35, 0.58],
+  [0, 0.48, 1],
+);
+  const backToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: reducedMotion
+        ? 'auto'
+        : 'smooth',
+    });
+  };
+
+  return (
+    <section
+      ref={sectionRef}
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="
+        relative isolate
+        flex min-h-[91svh]
+        flex-col justify-center
+        overflow-hidden
+        bg-transparent
+        text-[#F1DDE0]
+      "
+    >
+{/* CONTACT'S OWN ATMOSPHERE GRADUALLY TAKES OVER */}
+
+<motion.div
+  aria-hidden="true"
+  className="
+    pointer-events-none
+    absolute inset-0
+    z-0
+  "
+  style={{
+    opacity: liquidOpacity,
+  }}
+>
+  <LiquidNocturneBackground
+    progress={scrollYProgress}
+  />
+</motion.div>
+{/* Floating contact identities */}
+
+<FloatingContactIcons />
+{/* ================================================
+    COMPACT SECTION CONTENT
+    ================================================ */}
+{/* One-sided color bloom across Contact */}
+
+<ContactColorBloom
+  progress={scrollYProgress}
+/>
+      <div
+        className="
+          relative z-10
+          mx-auto w-full
+          max-w-[1530px]
+          px-6
+          pb-7 pt-20
+          sm:px-10 sm:pb-9 sm:pt-24
+          lg:px-14 lg:pb-8 lg:pt-24
+          xl:px-20
+        "
+      >
+        {/* Smaller editorial heading */}
+
+        <motion.div
+          style={{
+            y: headingY,
+          }}
+          className="
+            mb-6
+            max-w-[1000px]
+            lg:mb-8
+          "
+        >
+          <h2
+            id="contact-heading"
+            className="
+              font-belyga
+              text-[clamp(42px,5vw,69px)]
+              leading-[1.04]
+              tracking-[-0.045em]
+              text-[#F9EBF0]
+            "
+          >
+            Let's start
+            <span
+              className="
+                italic
+                text-[#F0B8CA]
+              "
+            >
+              {' '}a conversation.
+            </span>
+          </h2>
+        </motion.div>
+
+        {/* ================================================
+            FOUR HORIZONTAL CONTACT CARDS
+            ================================================ */}
+
+        <div
+          className="
+            -mx-6 flex
+            snap-x snap-mandatory
+            gap-4 overflow-x-auto
+            px-6 pb-5 pt-3
+            [scrollbar-width:none]
+            [&::-webkit-scrollbar]:hidden
+            sm:-mx-10 sm:px-10
+            lg:mx-0 lg:grid
+            lg:grid-cols-4
+            lg:gap-4
+            lg:overflow-visible
+            lg:px-0
+            xl:gap-5
+          "
+        >
+          {CONTACTS.map((item, index) => (
+            <ContactCard
+              key={item.id}
+              item={item}
+              index={index}
+            />
+          ))}
+        </div>
+
+        {/* ================================================
+            MINIMAL FOOTER + BACK TO TOP
+            ================================================ */}
+
+        <div
+          className="
+            mt-4 flex
+            flex-col gap-4
+            border-t border-white/20
+            pt-5
+            sm:flex-row
+            sm:items-center
+            sm:justify-between
+          "
+        >
+          <p
+            className="
+              font-pogonia
+              text-[11px]
+              text-[#E4CEDC]/75
+            "
+          >
+            © {new Date().getFullYear()} Naily Ashvitha.
+          </p>
+
+          <motion.button
+            type="button"
+            onClick={backToTop}
+            whileHover={
+              reducedMotion
+                ? undefined
+                : {
+                    y: -3,
+                  }
+            }
+            transition={{
+              duration: 0.25,
+            }}
+            className="
+              group inline-flex
+              w-fit items-center gap-3
+              rounded-full
+              border border-white/25
+              bg-white/[0.08]
+              px-4 py-2.5
+              font-pogonia
+              text-[11px]
+              uppercase
+              tracking-[0.15em]
+              text-[#F7E8EF]
+              outline-none
+              transition-[background-color,border-color]
+              duration-300
+              hover:border-white/45
+              hover:bg-white/[0.15]
+              focus-visible:ring-2
+              focus-visible:ring-[#F3C6DF]
+            "
+          >
+            <span>Back to top</span>
+
+            <ArrowUp
+              size={16}
+              weight="light"
+              className="
+                transition-transform
+                duration-300
+                group-hover:-translate-y-1
+              "
+            />
+          </motion.button>
         </div>
       </div>
     </section>
   );
 }
+
+export default SignalVaultCinematicFinale;

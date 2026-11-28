@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -10,7 +11,6 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 
-
 import {
   AnimatePresence,
   motion,
@@ -20,13 +20,18 @@ import {
   useTransform,
 } from 'motion/react';
 
-
 import { LivingEditorial } from '@/components/sections/hero/living-editorial';
 import { ProfessionTypography } from '@/components/sections/hero/profession-typography';
 import { HumanReveal } from '@/components/sections/hero/human-reveal';
 import { HeroScrollTheatre } from '@/components/sections/hero/hero-scroll-theatre';
 import { Container } from '@/components/ui/container';
 import { siteConfig } from '@/data/site';
+
+import {
+  HeroScrollIntroStory,
+  HeroScrollPortraitStory,
+  HeroScrollTarotShowcase,
+} from '@/components/sections/hero/hero-scroll-portrait-story';
 
 type ArchitectureLayer =
   | 'interface'
@@ -44,107 +49,256 @@ type HeroAction =
 export function Hero() {
   const reduceMotion = useReducedMotion();
 
+  // ============================================================
+  // HERO REFERENCES
+  // ============================================================
+
+  // The outer section provides the scroll distance.
   const heroRef = useRef<HTMLElement>(null);
 
-  // Desktop-only scroll choreography.
-  // Mobile retains the original natural-scrolling Hero.
-  const [isDesktop, setIsDesktop] = useState(false);
+  // The inner stage remains visible while the Hero is pinned.
+  // This is also what the signature/glasses observe.
+  const heroStageRef = useRef<HTMLDivElement>(null);
+
+
+
+/* ============================================================
+   DESKTOP MODE — STABLE INITIAL RENDER
+
+   Desktop is the initial rendering mode.
+   The media-query effect corrects this on smaller screens.
+
+   This prevents the desktop Hero from initially
+   rendering its mobile fallback before switching
+   to the full scroll-driven story.
+   ============================================================ */
+
+const [isDesktop, setIsDesktop] = useState(true);
+
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 1024px)');
+    const media = window.matchMedia('(min-width: 1024px)');
 
-    const update = () => setIsDesktop(query.matches);
+    const updateDesktop = () => {
+      setIsDesktop(media.matches);
+    };
 
-    update();
-    query.addEventListener('change', update);
+    updateDesktop();
+
+    media.addEventListener('change', updateDesktop);
 
     return () => {
-      query.removeEventListener('change', update);
+      media.removeEventListener('change', updateDesktop);
     };
   }, []);
 
+  // ============================================================
+  // CINEMATIC MODE
+  // ============================================================
 
-const cinematicMotion = false;
+  // Never activate the previous dark editorial theatre.
+  // Preserve the approved Hero background and artwork.
 
+  const cinematicMotion = false;
+
+  // Desktop gets the cinematic scroll narrative.
+  // Mobile and reduced-motion settings retain natural scrolling.
+
+  const scrollStory = isDesktop && !Boolean(reduceMotion);
+
+  // ============================================================
+  // EXPLICIT HERO PINNING
+  // ============================================================
+
+  type PinPhase = 'before' | 'pinned' | 'after';
+
+  const [pinPhase, setPinPhase] = useState<PinPhase>('before');
+
+  useEffect(() => {
+    if (!scrollStory) {
+      setPinPhase('before');
+      return;
+    }
+
+    let frame = 0;
+
+    const updatePin = () => {
+      const section = heroRef.current;
+
+      if (!section) return;
+
+      const rect = section.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+
+      let nextPhase: PinPhase = 'before';
+
+      // BEFORE:
+      // Hero has not yet reached the top of the viewport.
+
+      if (rect.top > 0) {
+        nextPhase = 'before';
+      }
+
+      // PINNED:
+      // Hero has reached the top, but its end has not
+      // yet reached the bottom of the viewport.
+
+      else if (rect.bottom > viewportHeight) {
+        nextPhase = 'pinned';
+      }
+
+      // AFTER:
+      // The Hero's scroll sequence has finished.
+      // Position its stage at the bottom of the section
+      // so that About can continue naturally.
+
+      else {
+        nextPhase = 'after';
+      }
+
+      setPinPhase((current) =>
+        current === nextPhase ? current : nextPhase,
+      );
+    };
+
+    const onScroll = () => {
+      if (frame) return;
+
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        updatePin();
+      });
+    };
+
+    // Handle the initial page position and refreshed pages.
+    updatePin();
+
+    window.addEventListener('scroll', onScroll, {
+      passive: true,
+    });
+
+    window.addEventListener('resize', onScroll);
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
+    };
+  }, [scrollStory]);
+
+  // ============================================================
+  // NEXT: EXISTING SINGLE SCROLL CONTROLLER
+  // ============================================================
+
+
+  // 0 = initial Hero
+  // 1 = end of the pinned Hero sequence
+  //
+  // Future greetings, portrait transitions and cards will
+  // all use this exact MotionValue.
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end end'],
   });
 
-  // The handwritten identity recedes gracefully.
+  // ============================================================
+  // ORIGINAL SIGNATURE TRANSFORMS
+  // ============================================================
+
   const signatureX = useTransform(
     scrollYProgress,
     [0, 0.18, 0.52, 0.72],
-    [0, 0, -85, -140]
+    [0, 0, -85, -140],
   );
 
   const signatureY = useTransform(
     scrollYProgress,
     [0, 0.18, 0.52, 0.72],
-    [0, 0, -42, -75]
+    [0, 0, -42, -75],
   );
 
   const signatureScale = useTransform(
     scrollYProgress,
     [0, 0.2, 0.65],
-    [1, 1, 0.78]
+    [1, 1, 0.78],
   );
 
   const signatureOpacity = useTransform(
     scrollYProgress,
     [0, 0.3, 0.62, 0.75],
-    [1, 1, 0.55, 0]
+    [1, 1, 0.55, 0],
   );
 
-  // The profession grows into editorial typography.
+  // ============================================================
+  // ORIGINAL PROFESSION TRANSFORMS
+  // ============================================================
+
   const professionScale = useTransform(
     scrollYProgress,
     [0, 0.18, 0.43, 0.68],
-    [1, 1, 1.18, 1.34]
+    [1, 1, 1.18, 1.34],
   );
 
   const professionY = useTransform(
     scrollYProgress,
     [0, 0.2, 0.5, 0.7],
-    [0, 0, -32, -80]
+    [0, 0, -32, -80],
   );
 
   const professionOpacity = useTransform(
     scrollYProgress,
     [0, 0.35, 0.55, 0.72],
-    [1, 1, 0.8, 0]
+    [1, 1, 0.8, 0],
   );
 
-  // The portrait moves forward before the editorial reveal.
+  // ============================================================
+  // ORIGINAL PORTRAIT TRANSFORMS
+  // ============================================================
+
   const portraitScale = useTransform(
     scrollYProgress,
     [0, 0.2, 0.48, 0.7],
-    [1, 1, 1.16, 1.24]
+    [1, 1, 1.16, 1.24],
   );
 
   const portraitX = useTransform(
     scrollYProgress,
     [0, 0.2, 0.48, 0.7],
-    [0, 0, -65, -105]
+    [0, 0, -65, -105],
   );
 
   const portraitOpacity = useTransform(
     scrollYProgress,
     [0, 0.43, 0.62, 0.75],
-    [1, 1, 0.7, 0]
+    [1, 1, 0.7, 0],
   );
 
   const introOpacity = useTransform(
     scrollYProgress,
     [0, 0.2, 0.48],
-    [1, 1, 0]
+    [1, 1, 0],
   );
 
-  const heroVisible = useInView(heroRef, {
-    amount: 0.3,
+  // ============================================================
+  // SIGNATURE + GLASSES VISIBILITY
+  // ============================================================
+
+  // Observe the actual viewport-sized stage, NOT the
+  // much taller scroll-distance section.
+  //
+  // This prevents the signature-writing animation from
+  // remaining permanently hidden in the tall Hero.
+
+  const heroVisible = useInView(heroStageRef, {
+    amount: 'some',
     once: false,
   });
+
+
 
 const [professionSignal, setProfessionSignal] = useState(false);
 
@@ -206,75 +360,112 @@ const professionDriftY =
     ? 0
     : ((signalPointer.y - 50) / 50) * 2;
 
-return (
-  <section
-    ref={heroRef}
-    data-portfolio-hero
-className={
-  cinematicMotion
-    ? 'relative min-h-screen overflow-clip bg-nocturne-ivory text-nocturne-midnight lg:h-[230svh]'
-    : 'relative min-h-screen overflow-clip bg-nocturne-ivory text-nocturne-midnight'
-}
-    onPointerMove={(event) => {
-      if (reduceMotion) return;
 
-      const bounds =
-        event.currentTarget.getBoundingClientRect();
+  return (
+    <section
+      ref={heroRef}
+      data-portfolio-hero
+      className={
+        scrollStory
+          ? `
+              relative
+              isolate
+              min-h-screen
+              bg-nocturne-ivory
+              text-nocturne-midnight
+              lg:h-[480svh]
+            `
+          : `
+              relative
+              min-h-screen
+              overflow-clip
+              bg-nocturne-ivory
+              text-nocturne-midnight
+            `
+      }
+      onPointerMove={(event) => {
+        if (reduceMotion) return;
 
-      setSignalPointer({
-        x:
-          ((event.clientX - bounds.left) /
-            bounds.width) *
-          100,
-        y:
-          ((event.clientY - bounds.top) /
-            bounds.height) *
-          100,
-        active: true,
-      });
-    }}
-    onPointerLeave={() => {
-      setSignalPointer((current) => ({
-        ...current,
-        active: false,
-      }));
-    }}
-  >
+        const bounds =
+          event.currentTarget.getBoundingClientRect();
 
-  {/* Sticky desktop stage; natural layout on mobile */}
+        setSignalPointer({
+          x:
+            ((event.clientX - bounds.left) /
+              bounds.width) *
+            100,
 
-<div
-  className={
-    cinematicMotion
-      ? `
-          relative
-          min-h-screen
-          overflow-hidden
-          py-20
-          sm:py-24
-          lg:sticky
-          lg:top-0
-          lg:h-svh
-          lg:min-h-0
-          lg:py-20
-        `
-      : `
-          relative
-          min-h-screen
-          overflow-hidden
-          py-20
-          sm:py-24
-          lg:py-20
-        `
-  }
->
+          y:
+            ((event.clientY - bounds.top) /
+              bounds.height) *
+            100,
 
+          active: true,
+        });
+      }}
+      onPointerLeave={() => {
+        setSignalPointer((current) => ({
+          ...current,
+          active: false,
+        }));
+      }}
+    >
+      {/* ======================================================== */}
+      {/* CINEMATIC HERO — EXPLICITLY PINNED SCROLL STAGE            */}
+      {/* ======================================================== */}
 
+      <div
+        ref={heroStageRef}
+        className={
+          scrollStory
+            ? `
+                h-svh
+                min-h-0
+                overflow-hidden
+                py-20
+              `
+            : `
+                relative
+                min-h-screen
+                overflow-hidden
+                py-20
+                sm:py-24
+                lg:py-20
+              `
+        }
+        style={
+          scrollStory
+            ? pinPhase === 'pinned'
+              ? {
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100svh',
+                  zIndex: 1,
+                }
+              : pinPhase === 'after'
+                ? {
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100svh',
+                  }
+                : {
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100svh',
+                  }
+            : undefined
+        }
+      >
+        {/* ====================================================== */}
+        {/* ORIGINAL HERO BACKGROUND CONTINUES BELOW               */}
+        {/* ====================================================== */}
 
-
-    {/* ================================================================ */}
-    {/* BACKGROUND / SPATIAL SYSTEM                                      */}
-    {/* ================================================================ */}
 
     <div
       aria-hidden="true"
@@ -827,22 +1018,39 @@ animate={{
 {/* ============================================================ */}
 
 
+{/* ============================================================ */}
+{/* HERO PROFESSION — ORIGINAL ANIMATED TYPOGRAPHY                */}
+{/* ============================================================ */}
+
 
 <ProfessionTypography
-
   visible={heroVisible}
   reduceMotion={Boolean(reduceMotion)}
   driftX={professionDriftX}
   driftY={professionDriftY}
+  progress={scrollYProgress}
   onIgnite={igniteProfessionSignal}
   onHumanPreviewChange={setHumanPreview}
   onHumanToggle={() => {
     setHumanLocked((current) => !current);
   }}
-
   humanLocked={humanLocked}
 />
 
+
+{/* ============================================================ */}
+{/* LEFT-SIDE TAROT SHOWCASE — SHARED SCROLL TIMELINE             */}
+{/* ============================================================ */}
+
+{scrollStory && (
+  <HeroScrollTarotShowcase
+    progress={scrollYProgress}
+  />
+)}
+
+{/* ============================================================ */}
+{/* END TAROT SHOWCASE                                           */}
+{/* ============================================================ */}
 
 
   <div className="relative z-[2] grid items-center gap-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(360px,0.88fr)] lg:gap-10 xl:gap-16">
@@ -890,6 +1098,7 @@ animate={{
       >
 {/* Signature — writes first */}
 <motion.div
+  data-hero-signature-source
   aria-label="Naily Ashvitha"
   role="img"
   className="pointer-events-none absolute inset-0 z-20"
@@ -919,10 +1128,11 @@ animate={{
     />
   </motion.div>
 
-  {/* Glasses — arrive after writing finishes */}
-  <motion.div
-    className="absolute inset-0"
-    style={{ transformOrigin: '19% 45%' }}
+{/* Glasses — arrive after writing finishes */}
+<motion.div
+  data-hero-glasses-layer
+  className="absolute inset-0"
+  style={{ transformOrigin: '19% 45%' }}
     initial={
       reduceMotion
         ? false
@@ -954,6 +1164,7 @@ animate={{
 
 {/* Glasses positioning — aligned toward the tail of "y" */}
 <div
+  data-hero-glasses-source
   className="absolute inset-0"
   style={{
     transform: 'translate(8%, 23%)',
@@ -975,10 +1186,10 @@ animate={{
 </motion.div>
 
 
-{/* ============================================================ */}
-{/* PLAYFUL INTRODUCTION — A NUDGE TO EXPLORE                    */}
-{/* ============================================================ */}
 
+{/* ============================================================ */}
+{/* FOUR-STATE SCROLL INTRODUCTION — LEFT COLUMN                  */}
+{/* ============================================================ */}
 
 <motion.div
   className="relative lg:translate-y-35"
@@ -986,55 +1197,73 @@ animate={{
     opacity: cinematicMotion ? introOpacity : 1,
   }}
 >
-  <motion.div
+  {scrollStory ? (
+    /* ======================================================== */
+    /* DESKTOP — FOUR SCROLL-CONTROLLED PHRASES                  */
+    /* ======================================================== */
 
-    initial={
-      reduceMotion
-        ? false
-        : { opacity: 0, y: 16 }
-    }
-    animate={{
-      opacity: 1,
-      y: 0,
-    }}
-    transition={{
-      delay: 0.27,
-      duration: reduceMotion ? 0 : 0.65,
-      ease: [0.22, 1, 0.36, 1],
-    }}
-    className="relative mt-3 max-w-[42rem]"
-  >
-    <p
-      className="
-        font-pogonia
-        text-[clamp(1.45rem,2vw,1.9rem)]
-        leading-[1.3]
-        tracking-[-0.035em]
-        text-nocturne-midnight
-      "
+    <div className="relative mt-3 w-full max-w-[42rem]">
+      <HeroScrollIntroStory
+        progress={scrollYProgress}
+      />
+    </div>
+  ) : (
+    /* ======================================================== */
+    /* ORIGINAL INTRODUCTION — MOBILE / REDUCED MOTION          */
+    /* ======================================================== */
+
+    <motion.div
+      initial={
+        reduceMotion
+          ? false
+          : {
+              opacity: 0,
+              y: 16,
+            }
+      }
+      animate={{
+        opacity: 1,
+        y: 0,
+      }}
+      transition={{
+        delay: 0.27,
+        duration: reduceMotion ? 0 : 0.65,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="relative mt-3 max-w-[42rem]"
     >
-      Still here?{' '}
-      <span className="font-belyga text-nocturne-orchid">
-        The good stuff is below.
-      </span>
-    </p>
+      <p
+        className="
+          font-pogonia
+          text-[clamp(1.45rem,2vw,1.9rem)]
+          leading-[1.3]
+          tracking-[-0.035em]
+          text-nocturne-midnight
+        "
+      >
+        Still here?{' '}
+        <span className="font-belyga text-nocturne-orchid">
+          The good stuff is below.
+        </span>
+      </p>
 
-    <p
-      className="
-        mt-2
-        max-w-[580px]
-        font-pogonia
-        text-[clamp(14px,1.1vw,17px)]
-        leading-[1.55]
-        text-nocturne-midnight/70
-      "
-    >
-      Go on, scroll a little. I didn&apos;t build
-      all this for you to stop at hello.
-
-    </p>
-  </motion.div>
+      <p
+        className="
+          mt-2
+          max-w-[580px]
+          font-pogonia
+          text-[clamp(14px,1.1vw,17px)]
+          leading-[1.55]
+          text-nocturne-midnight/70
+        "
+      >
+        Go on, scroll a little. I didn&apos;t build
+        all this for you to stop at hello.
+      </p>
+    </motion.div>
+  )}
 </motion.div>
+
 
 {/* Preserve the Hero's original vertical composition.
 
@@ -1049,14 +1278,17 @@ animate={{
 
 
 {/* ============================================================ */}
-{/* RIGHT — LIVING EDITORIAL ARCHITECTURE                        */}
+{/* RIGHT — ORIGINAL HERO + SCROLL-DRIVEN PORTRAIT STORY           */}
 {/* ============================================================ */}
 
 <motion.div
   initial={
     reduceMotion
       ? false
-      : { opacity: 0, x: 20 }
+      : {
+          opacity: 0,
+          x: 20,
+        }
   }
   animate={{
     opacity: 1,
@@ -1064,160 +1296,247 @@ animate={{
   }}
   transition={{
     delay: 0.3,
-    duration: 0.9,
+    duration: reduceMotion ? 0 : 0.9,
     ease: [0.22, 1, 0.36, 1],
   }}
   className="
     relative
     mx-auto
     w-full
-  max-w-[620px]
-  min-h-[480px]
-  sm:min-h-[540px]
-  lg:h-[560px]
-  lg:min-h-0
-  lg:-mr-10
-  lg:ml-auto
-  lg:translate-y-28
-  xl:-mr-16
+    max-w-[620px]
+    min-h-[480px]
+    sm:min-h-[540px]
+    lg:h-[560px]
+    lg:min-h-0
+    lg:-mr-10
+    lg:ml-auto
+    lg:translate-y-28
+    xl:-mr-16
   "
 >
+  <motion.div
+    className="
+      relative
+      h-full
+      min-h-[480px]
+      sm:min-h-[540px]
+      lg:min-h-0
+    "
+    style={{
+      scale: cinematicMotion ? portraitScale : 1,
+      x: cinematicMotion ? portraitX : 0,
+      opacity: cinematicMotion ? portraitOpacity : 1,
+      transformOrigin: '60% 70%',
+    }}
+  >
+    {/* ======================================================== */}
+    {/* DESKTOP — COMPLETE SCROLL-DRIVEN HERO STORY                */}
+    {/* ======================================================== */}
 
-
-<motion.div
-  className="relative h-full min-h-[480px] sm:min-h-[540px] lg:min-h-0"
-  style={{
-    scale: cinematicMotion ? portraitScale : 1,
-    x: cinematicMotion ? portraitX : 0,
-    opacity: cinematicMotion ? portraitOpacity : 1,
-    transformOrigin: '60% 70%',
-  }}
->
-
-
-  {/* ============================================================ */}
-  {/* CINEMATIC PORTRAIT ATMOSPHERE — BEHIND EXISTING ARTWORK       */}
-  {/* ============================================================ */}
-
-  {humanVisible && (
-    <motion.div
-      aria-hidden="true"
-      className="
-        pointer-events-none
-        absolute
-        inset-0
-        z-0
-        overflow-visible
-      "
-      initial={reduceMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{
-        duration: reduceMotion ? 0 : 1.1,
-        ease: 'easeOut',
-      }}
-    >
-      {/* Lavender depth behind the portrait */}
+    {scrollStory ? (
       <div
         className="
           absolute
-          left-[8%]
-          top-[11%]
-          h-[78%]
-          w-[86%]
-          rounded-full
+          inset-0
+          z-20
+          h-full
+          w-full
+          overflow-visible
         "
-        style={{
-          background:
-            'radial-gradient(ellipse, rgba(153,111,194,0.25) 0%, rgba(184,143,198,0.13) 38%, transparent 75%)',
-          filter: 'blur(43px)',
-        }}
-      />
+      >
+        <HeroScrollPortraitStory
+          progress={scrollYProgress}
+        />
+      </div>
+    ) : (
+      <>
+        {/* ==================================================== */}
+        {/* ORIGINAL PORTRAIT ATMOSPHERE                          */}
+        {/* MOBILE AND REDUCED MOTION FALLBACK                   */}
+        {/* ==================================================== */}
 
-      {/* Soft pearl illumination */}
-      <div
-        className="
-          absolute
-          left-[23%]
-          top-[2%]
-          h-[48%]
-          w-[58%]
-          rounded-full
-        "
-        style={{
-          background:
-            'radial-gradient(ellipse, rgba(255,244,248,0.32) 0%, transparent 72%)',
-          filter: 'blur(30px)',
-        }}
-      />
+        {humanVisible && (
+          <motion.div
+            aria-hidden="true"
+            className="
+              pointer-events-none
+              absolute
+              inset-0
+              z-0
+              overflow-visible
+            "
+            initial={
+              reduceMotion
+                ? false
+                : { opacity: 0 }
+            }
+            animate={{
+              opacity: 1,
+            }}
+            transition={{
+              duration: reduceMotion ? 0 : 1.1,
+              ease: 'easeOut',
+            }}
+          >
+            {/* Lavender depth */}
 
-      {/* Restrained rose depth below */}
-      <div
-        className="
-          absolute
-          bottom-[2%]
-          left-[19%]
-          h-[42%]
-          w-[68%]
-          rounded-full
-        "
-        style={{
-          background:
-            'radial-gradient(ellipse, rgba(171,91,127,0.11), transparent 72%)',
-          filter: 'blur(36px)',
-        }}
-      />
-    </motion.div>
-  )}
+            <div
+              className="
+                absolute
+                left-[8%]
+                top-[11%]
+                h-[78%]
+                w-[86%]
+                rounded-full
+              "
+              style={{
+                background:
+                  'radial-gradient(ellipse, rgba(153,111,194,0.25) 0%, rgba(184,143,198,0.13) 38%, transparent 75%)',
+                filter: 'blur(43px)',
+              }}
+            />
 
-  <AnimatePresence mode="sync" initial={false}>
+            {/* Pearl illumination */}
 
-  {humanVisible ? (
-    <motion.div
-      key="human"
-      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{
-        duration: reduceMotion ? 0 : 0.6,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className="
-  absolute
-  inset-0
-  z-20
-  w-full
-  lg:-ml-6
-  lg:w-[calc(100%+1.5rem)]
-  xl:-ml-8
-  xl:w-[calc(100%+2rem)]
-"
-    >
-      <HumanReveal reduceMotion={Boolean(reduceMotion)} />
-    </motion.div>
-  ) : (
-    <motion.div
-key="architecture"
-initial={reduceMotion ? false : { opacity: 0 }}
-animate={{ opacity: 1 }}
-exit={{ opacity: 0 }}
-transition={{ duration: reduceMotion ? 0 : 0.25 }}
-className="absolute inset-0 w-full"
-    >
-      <LivingEditorial
-        activeLayer={activeLayer}
-        reduceMotion={Boolean(reduceMotion)}
-      />
-    </motion.div>
-  )}
+            <div
+              className="
+                absolute
+                left-[23%]
+                top-[2%]
+                h-[48%]
+                w-[58%]
+                rounded-full
+              "
+              style={{
+                background:
+                  'radial-gradient(ellipse, rgba(255,244,248,0.32) 0%, transparent 72%)',
+                filter: 'blur(30px)',
+              }}
+            />
 
-</AnimatePresence>
+            {/* Rose depth */}
+
+            <div
+              className="
+                absolute
+                bottom-[2%]
+                left-[19%]
+                h-[42%]
+                w-[68%]
+                rounded-full
+              "
+              style={{
+                background:
+                  'radial-gradient(ellipse, rgba(171,91,127,0.11), transparent 72%)',
+                filter: 'blur(36px)',
+              }}
+            />
+          </motion.div>
+        )}
+
+        {/* ==================================================== */}
+        {/* ORIGINAL HOVER-BASED PORTRAIT EXPERIENCE              */}
+        {/* ==================================================== */}
+
+        <AnimatePresence
+          mode="sync"
+          initial={false}
+        >
+          {humanVisible ? (
+            <motion.div
+              key="human"
+              initial={
+                reduceMotion
+                  ? false
+                  : {
+                      opacity: 0,
+                      y: 20,
+                    }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              exit={{
+                opacity: 0,
+                y: -12,
+              }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.6,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="
+                absolute
+                inset-0
+                z-20
+                w-full
+                lg:-ml-6
+                lg:w-[calc(100%+1.5rem)]
+                xl:-ml-8
+                xl:w-[calc(100%+2rem)]
+              "
+            >
+              <HumanReveal
+                reduceMotion={Boolean(reduceMotion)}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="architecture"
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0 }
+              }
+              animate={{
+                opacity: 1,
+              }}
+              exit={{
+                opacity: 0,
+              }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.25,
+              }}
+              className="
+                absolute
+                inset-0
+                w-full
+              "
+            >
+              <LivingEditorial
+                activeLayer={activeLayer}
+                reduceMotion={Boolean(reduceMotion)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </>
+    )}
+  </motion.div>
 </motion.div>
-</motion.div>
-  </div>
+
+{/* ============================================================ */}
+{/* CLOSE HERO CONTENT GRID                                      */}
+{/* ============================================================ */}
+
+</div>
+
+{/* ============================================================ */}
+{/* CLOSE CONTAINER                                              */}
+{/* ============================================================ */}
 
 </Container>
 
-  </div>
+{/* ============================================================ */}
+{/* CLOSE STICKY HERO STAGE                                      */}
+{/* ============================================================ */}
+
+</div>
+
+{/* ============================================================ */}
+{/* CLOSE HERO SECTION                                           */}
+{/* ============================================================ */}
+
 </section>
   );
 }

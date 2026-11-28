@@ -86,10 +86,32 @@ function OrbitCard({
 }) {
   const [hovered, setHovered] = useState(false);
 
-  const initialX = Math.cos(fact.phase) * 190;
-  const initialY =
-    Math.sin(fact.phase) * 57 -
-    Math.cos(fact.phase) * 10;
+
+
+  const cardPositions: Record<
+    'education' | 'internship' | 'graduation',
+    { x: number; y: number }
+  > = {
+    education: {
+      x: -190,
+      y: -5,
+    },
+    internship: {
+      x: 0,
+      y: -105,
+    },
+    graduation: {
+      x: 190,
+      y: -135,
+    },
+  };
+
+
+  const position = cardPositions[fact.id];
+
+  const initialX = position.x;
+  const initialY = position.y;
+
 
   const x = useMotionValue(initialX);
   const y = useMotionValue(initialY);
@@ -122,28 +144,28 @@ function OrbitCard({
     [4, -4],
   );
 
+
   useMotionValueEvent(orbitTime, 'change', (time) => {
     if (reduceMotion) return;
 
-    // One complete orbit takes approximately 52 seconds.
-    const angle =
-      fact.phase + (time / 52) * Math.PI * 2;
+    const phase = fact.phase;
 
-    const orbitX = Math.cos(angle) * 190;
+    const driftX =
+      Math.sin(time * 0.38 + phase) * 7;
 
-    const orbitY =
-      Math.sin(angle) * 57 -
-      Math.cos(angle) * 10;
+    const driftY =
+      Math.cos(time * 0.32 + phase) * 5;
 
-    const depth = (Math.sin(angle) + 1) / 2;
+    x.set(position.x + driftX);
+    y.set(position.y + driftY);
 
-    x.set(orbitX);
-    y.set(orbitY);
+    const depth =
+      (Math.sin(time * 0.28 + phase) + 1) / 2;
 
-    // Subtle depth changes, not dramatic shrinking.
-    depthScale.set(0.96 + depth * 0.04);
-    depthOpacity.set(0.94 + depth * 0.06);
+    depthScale.set(0.985 + depth * 0.015);
+    depthOpacity.set(0.97 + depth * 0.03);
   });
+
 
   function handlePointerMove(
     event: PointerEvent<HTMLDivElement>,
@@ -752,29 +774,7 @@ function PersonalCaption({
         text-center
       "
     >
-      <p
-        className="
-          font-pogonia
-          text-[clamp(15px,1.2vw,18px)]
-          leading-[1.3]
-          tracking-[-0.025em]
-          text-[#0E0B1D]
-        "
-      >
-        I take the work seriously.
-      </p>
 
-      <p
-        className="
-          mt-1
-          font-belyga
-          text-[clamp(21px,1.9vw,28px)]
-          leading-[1.15]
-          text-[#5A3B8C]
-        "
-      >
-        Myself? Not so much.
-      </p>
 
       <motion.div
         aria-hidden="true"
@@ -865,19 +865,21 @@ export function HumanReveal({
     <div
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointer}
-      className="
-        relative
-        mx-auto
-        h-[450px]
-        w-full
-        max-w-[640px]
-        overflow-visible
-        sm:h-[510px]
-        lg:h-[540px]
-      "
+
+className="
+  relative
+  h-full
+  min-h-[460px]
+  w-full
+  overflow-visible
+  sm:min-h-[520px]
+  lg:min-h-0
+"
+
     >
+
       {/* ==================================================== */}
-      {/* EXISTING WINKING PORTRAIT — PRESERVED                  */}
+      {/* WINKING PORTRAIT — MATCHED TO SALUTE STAGE            */}
       {/* ==================================================== */}
 
       <motion.div
@@ -887,7 +889,7 @@ export function HumanReveal({
             : {
                 opacity: 0,
                 y: 70,
-                scale: 0.92,
+                scale: 0.96,
               }
         }
         animate={{
@@ -907,16 +909,18 @@ export function HumanReveal({
         className="
           pointer-events-none
           absolute
-          bottom-[15%]
-          right-[-4%]
+          bottom-0
+          right-[-7%]
           z-10
-          h-[78%]
-          w-[73%]
+          h-[96%]
+          w-[96%]
           origin-bottom
-          sm:h-[82%]
-          sm:w-[74%]
-          lg:h-[85%]
-          lg:w-[76%]
+          sm:right-[-9%]
+          sm:h-[105%]
+          sm:w-[100%]
+          lg:right-[-12%]
+          lg:h-[112%]
+          lg:w-[108%]
         "
       >
         <motion.div
@@ -931,21 +935,21 @@ export function HumanReveal({
             alt="Naily Ashvitha winking playfully"
             fill
             priority
-            sizes="(max-width: 768px) 80vw, 520px"
+            sizes="(max-width: 640px) 96vw, (max-width: 1024px) 80vw, 620px"
             className="
               object-contain
               object-bottom
-              drop-shadow-[0_25px_35px_rgba(48,30,85,0.12)]
+              drop-shadow-[0_16px_30px_rgba(48,30,85,0.07)]
             "
           />
         </motion.div>
       </motion.div>
 
+
+
       {/* REFINED ORBIT */}
       <OrbitSystem reduceMotion={reduceMotion} />
 
-      {/* PERSONAL CAPTION */}
-      <PersonalCaption reduceMotion={reduceMotion} />
     </div>
   );
 }

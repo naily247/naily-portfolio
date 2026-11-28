@@ -1,7 +1,8 @@
+
 import type { Metadata } from 'next';
 
-import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
+import { ScrollRestoration } from '@/components/ui/scroll-restoration';
 import { siteConfig } from '@/data/site';
 
 import './globals.css';
@@ -37,26 +38,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('scrollRestoration' in history) {
-                history.scrollRestoration = 'manual';
-              }
-
-              window.scrollTo(0, 0);
-            `,
-          }}
-        />
-      </head>
-
       <body>
+        <ScrollRestoration />
+
         <SiteHeader />
 
         {children}
-
-        <SiteFooter />
       </body>
     </html>
   );

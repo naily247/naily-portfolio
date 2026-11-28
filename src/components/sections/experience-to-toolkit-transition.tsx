@@ -118,6 +118,8 @@ function VaultMagic({
 }: {
   progress: MotionValue<number>;
 }) {
+  // ORIGINAL SCROLL TIMINGS — UNCHANGED
+
   const seamOpacity = useTransform(
     progress,
     [0, 0.15, 0.26, 0.39, 0.74, 0.96],
@@ -151,24 +153,35 @@ function VaultMagic({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[18] overflow-hidden"
+      className="
+        pointer-events-none
+        absolute inset-0 z-[18]
+        overflow-hidden
+      "
     >
+      {/* ==============================================
+          SOFT ROSE LIGHT BLOOM
+          ============================================== */}
+
       <motion.div
         style={{
           opacity: bloomOpacity,
           scaleX: bloomScaleX,
         }}
         className="
-          absolute
-          inset-y-[8%]
+          absolute inset-y-[8%]
           left-1/2
           w-[min(22vw,280px)]
           -translate-x-1/2
           rounded-full
-          bg-[radial-gradient(ellipse_at_center,rgba(241,221,224,0.62)_0%,rgba(216,199,161,0.35)_24%,rgba(166,76,97,0.18)_48%,transparent_75%)]
+          bg-[radial-gradient(ellipse_at_center,rgba(255,242,247,0.72)_0%,rgba(229,181,199,0.40)_27%,rgba(166,76,97,0.17)_52%,transparent_76%)]
           blur-[50px]
         "
       />
+
+      {/* ==============================================
+          BRIGHT VERTICAL SEAM
+          ============================================== */}
 
       <motion.div
         style={{
@@ -176,26 +189,44 @@ function VaultMagic({
           scaleY: seamScaleY,
         }}
         className="
-          absolute
-          inset-y-0
-          left-1/2
-          w-[3px]
-          -translate-x-1/2
+          absolute inset-y-0 left-1/2
+          w-[4px] -translate-x-1/2
           origin-center
           bg-gradient-to-b
           from-transparent
-          via-[#FFF2D6]
+          via-[#FFF4F7]
           to-transparent
-          shadow-[0_0_10px_rgba(255,242,214,0.85),0_0_35px_rgba(216,199,161,0.55)]
+          shadow-[0_0_12px_rgba(255,244,247,0.95),0_0_30px_rgba(229,181,199,0.70),0_0_58px_rgba(229,181,199,0.32)]
         "
-      />
+      >
+        <div
+          className="
+            absolute inset-y-0 left-1/2
+            w-px -translate-x-1/2
+            bg-gradient-to-b
+            from-transparent
+            via-white
+            to-transparent
+          "
+        />
+      </motion.div>
+
+      {/* ==============================================
+          MOVING LIGHT THROUGH THE SEAM
+          ============================================== */}
 
       <motion.div
         style={{ opacity: seamOpacity }}
-        className="absolute inset-y-0 left-1/2 w-[16px] -translate-x-1/2 overflow-hidden"
+        className="
+          absolute inset-y-0 left-1/2
+          w-[16px] -translate-x-1/2
+          overflow-hidden
+        "
       >
         <motion.div
-          animate={{ y: ['-120%', '480%'] }}
+          animate={{
+            y: ['-120%', '480%'],
+          }}
           transition={{
             duration: 3.2,
             repeat: Infinity,
@@ -203,19 +234,18 @@ function VaultMagic({
             repeatDelay: 0.6,
           }}
           className="
-            absolute
-            top-0
-            h-[25%]
-            w-full
+            absolute top-0 h-[25%] w-full
             rounded-full
             bg-gradient-to-b
             from-transparent
-            via-[#FFF4DE]/70
+            via-[#FFF4F7]/80
             to-transparent
             blur-[6px]
           "
         />
       </motion.div>
+
+      {/* ORIGINAL 22 SCROLL-CONTROLLED SPARKS */}
 
       {SPARKS.map((spark) => (
         <MagicSpark
@@ -225,38 +255,103 @@ function VaultMagic({
         />
       ))}
 
+      {/* ==============================================
+          CENTRAL UNLOCK EMBLEM
+
+          Keep the elegant circular design.
+          Increase contrast and edge illumination.
+          ============================================== */}
+
       <motion.div
-        style={{ opacity: unlockOpacity }}
+        style={{
+          opacity: unlockOpacity,
+        }}
         className="
-          absolute
-          left-1/2
-          top-1/2
-          flex
-          h-14
-          w-14
-          -translate-x-1/2
-          -translate-y-1/2
-          items-center
-          justify-center
-          rounded-full
-          border
-          border-[#D8C7A1]/55
-          bg-[#5A3B8C]/65
-          shadow-[0_0_35px_rgba(216,199,161,0.25)]
-          backdrop-blur-sm
+          pointer-events-none
+          absolute left-1/2 top-1/2
+          z-30
+          flex h-[76px] w-[76px]
+          -translate-x-1/2 -translate-y-1/2
+          items-center justify-center
         "
       >
-        <motion.span
-          animate={{ rotate: 360 }}
-          transition={{
-            duration: 16,
-            repeat: Infinity,
-            ease: 'linear',
+        {/* Diffused ambient halo */}
+
+        <motion.div
+          aria-hidden="true"
+          animate={{
+            scale: [0.95, 1.13, 0.95],
+            opacity: [0.45, 0.8, 0.45],
           }}
-          className="font-belyga text-[30px] text-[#F1DDE0]"
+          transition={{
+            duration: 3,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          className="
+            absolute -inset-4
+            rounded-full
+            bg-[radial-gradient(circle,rgba(255,244,247,0.42),rgba(229,181,199,0.21)_45%,transparent_76%)]
+            blur-[14px]
+          "
+        />
+
+        {/* Crisp pearlescent outer outline */}
+
+        <div
+          aria-hidden="true"
+          className="
+            absolute inset-[3px]
+            rounded-full
+            border border-[#FFF1F5]/70
+            shadow-[0_0_14px_rgba(255,244,247,0.78),0_0_32px_rgba(229,181,199,0.42)]
+          "
+        />
+
+        {/* Dark aubergine body */}
+
+        <div
+          className="
+            relative flex h-[55px] w-[55px]
+            items-center justify-center
+            rounded-full
+            border border-[#F9E1E9]/80
+            bg-[linear-gradient(145deg,#77516E_0%,#51304A_52%,#291725_100%)]
+            shadow-[0_10px_28px_rgba(28,10,26,0.4),inset_0_1px_0_rgba(255,244,247,0.28),0_0_17px_rgba(255,226,235,0.24)]
+          "
         >
-          ✧
-        </motion.span>
+          {/* Inner engraved circle */}
+
+          <span
+            aria-hidden="true"
+            className="
+              absolute inset-[5px]
+              rounded-full
+              border border-[#F4DEE5]/30
+            "
+          />
+
+          {/* Original symbol — brighter and clearer */}
+
+          <motion.span
+            animate={{
+              rotate: 360,
+            }}
+            transition={{
+              duration: 16,
+              repeat: Infinity,
+              ease: 'linear',
+            }}
+            className="
+              relative font-belyga
+              text-[33px] leading-none
+              text-[#FFF4F7]
+              [text-shadow:0_0_8px_rgba(255,255,255,0.85),0_0_18px_rgba(229,181,199,0.65)]
+            "
+          >
+            ✧
+          </motion.span>
+        </div>
       </motion.div>
     </div>
   );
@@ -288,6 +383,16 @@ export function ExperienceToToolkitTransition() {
   });
 
 
+/* ================================================================
+   EXPERIENCE → TOOLKIT — VIEWPORT PIN
+
+   - Pins the 100svh opening shell only
+   - Toolkit content remains in its own document flow
+   - Preserves the original 1.2 viewport scroll duration
+   - Keeps the existing Motion animation timeline
+   - Matches the Toolkit card-handoff breakpoint
+   ================================================================ */
+
 useLayoutEffect(() => {
   const openingShell = stageRef.current;
 
@@ -296,29 +401,22 @@ useLayoutEffect(() => {
   const media = gsap.matchMedia();
 
   media.add(
-    '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+    '(min-width: 1280px) and (prefers-reduced-motion: no-preference)',
     () => {
       const trigger = ScrollTrigger.create({
-        /*
-         * CRITICAL:
-         * This ref now points to the TOOLKIT-ONLY shell,
-         * not the container holding Toolkit and Contact.
-         */
         trigger: openingShell,
+
+        // Only the viewport-sized opening stage is pinned.
         pin: openingShell,
 
         start: 'top top',
 
-        /*
-         * The Toolkit remains stationary while these
-         * 1.2 viewport heights of scrolling open the door.
-         */
+        // Preserve the existing scroll choreography.
         end: () => `+=${window.innerHeight * 1.2}`,
 
         pinSpacing: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        refreshPriority: 10,
 
         onUpdate: (self) => {
           rawProgress.set(self.progress);
@@ -339,20 +437,28 @@ useLayoutEffect(() => {
 
       rawProgress.set(trigger.progress);
 
-      requestAnimationFrame(() => {
+      const refreshFrame = requestAnimationFrame(() => {
         ScrollTrigger.refresh();
       });
 
       return () => {
+        cancelAnimationFrame(refreshFrame);
+
         trigger.kill();
+
         rawProgress.set(0);
       };
     },
   );
 
-  return () => media.revert();
+  return () => {
+    media.revert();
+  };
 }, [rawProgress]);
 
+/* ================================================================
+   END VIEWPORT PIN
+   ================================================================ */
 
   /* ========================================================== */
   /* TOOLKIT TITLE                                             */
@@ -432,7 +538,7 @@ return (
           <div
             aria-hidden="true"
             className="
-              pointer-events-none
+               pointer-events-none
               absolute
               inset-x-0
               top-0
@@ -440,7 +546,7 @@ return (
               hidden
               h-svh
               overflow-hidden
-              lg:block
+              xl:block
               motion-reduce:hidden
             "
           >
@@ -455,11 +561,21 @@ return (
                 z-[2]
                 w-1/2
                 overflow-hidden
-                bg-[linear-gradient(135deg,#67448E_0%,#5A3B8C_100%)]
+                bg-[linear-gradient(135deg,#76578D_0%,#624681_43%,#3C284F_100%)]
                 will-change-transform
               "
             >
-              <div className="absolute -left-[30%] -top-[15%] h-[85vh] w-[75vw] rounded-full bg-[#C9C2E3]/[0.14] blur-[130px]" />
+              <div
+  aria-hidden="true"
+  className="
+    pointer-events-none
+    absolute -left-[30%] -top-[15%]
+    h-[85vh] w-[75vw]
+    rounded-full
+    bg-[#C9C2E3]/[0.18]
+    blur-[130px]
+  "
+/>
 
               <motion.div
                 style={{
@@ -486,11 +602,21 @@ return (
                 z-[2]
                 w-1/2
                 overflow-hidden
-                bg-[linear-gradient(135deg,#5A3B8C_0%,#77437A_100%)]
+                bg-[linear-gradient(135deg,#493052_0%,#71445F_52%,#98677F_100%)]
                 will-change-transform
               "
             >
-              <div className="absolute -right-[30%] -bottom-[20%] h-[75vh] w-[75vw] rounded-full bg-[#A64C61]/20 blur-[135px]" />
+              <div
+  aria-hidden="true"
+  className="
+    pointer-events-none
+    absolute -right-[30%] -bottom-[20%]
+    h-[75vh] w-[75vw]
+    rounded-full
+    bg-[#BC8995]/25
+    blur-[135px]
+  "
+/>
 
               <motion.div
                 style={{
@@ -531,38 +657,80 @@ return (
               "
             >
               <div className="mb-7 flex items-center gap-4">
-                <span className="font-pogonia text-[12px] uppercase tracking-[0.14em] text-[#D8C7A1] sm:text-[14px]">
-                  05 / The Toolkit
-                </span>
 
-                <span className="h-px w-14 bg-gradient-to-r from-[#D8C7A1] to-transparent" />
+<span
+  className="
+    font-pogonia
+    text-[12px]
+    uppercase
+    tracking-[0.14em]
+    text-[#F0CAD9]
+    sm:text-[14px]
+  "
+>
+  05 / The Toolkit
+</span>
+
+
+                <span className="h-px w-14 bg-gradient-to-r from-[#E5B5C7]/80 to-transparent" />
               </div>
 
               <div className="w-full">
                 <div className="overflow-hidden pb-2">
-                  <motion.div
-                    style={{ x: firstLineX }}
-                    className="font-belyga text-[clamp(3.8rem,9.2vw,10rem)] leading-[1.03] tracking-[-0.055em] text-[#F1DDE0]"
-                  >
-                    Tools for
-                  </motion.div>
+
+<motion.div
+  style={{ x: firstLineX }}
+  className="
+    font-belyga
+    text-[clamp(3.8rem,9.2vw,10rem)]
+    leading-[1.03]
+    tracking-[-0.055em]
+    text-[#F4DEE5]
+    [text-shadow:0_8px_28px_rgba(43,24,40,0.16)]
+  "
+>
+  Tools for
+</motion.div>
+
                 </div>
 
                 <div className="overflow-hidden pb-3">
-                  <motion.div
-                    style={{ x: secondLineX }}
-                    className="font-belyga text-[clamp(3.8rem,9.2vw,10rem)] leading-[1.03] tracking-[-0.055em] text-[#C9C2E3] lg:pl-[12%]"
-                  >
-                    what I build.
-                  </motion.div>
+
+<motion.div
+  style={{ x: secondLineX }}
+  className="
+    font-belyga
+    text-[clamp(3.8rem,9.2vw,10rem)]
+    leading-[1.03]
+    tracking-[-0.055em]
+    text-[#E5B5C7]
+    [text-shadow:0_8px_30px_rgba(43,24,40,0.20)]
+    lg:pl-[12%]
+  "
+>
+  what I build.
+</motion.div>
+
                 </div>
               </div>
 
-              <div className="mt-9 h-[2px] w-[min(70%,760px)] bg-gradient-to-r from-[#D8C7A1] via-[#F1DDE0]/75 to-transparent" />
+              <div className="mt-9 h-px w-[min(70%,760px)] bg-gradient-to-r from-[#E5B5C7]/90 via-[#F4DEE5]/55 to-transparent" />
 
-              <p className="mt-5 font-pogonia text-[clamp(14px,1.15vw,17px)] leading-[1.6] text-[#F1DDE0]/75">
-                The technologies behind the things I create.
-              </p>
+
+<p
+  className="
+    mt-5
+    max-w-[610px]
+    font-pogonia
+    text-[clamp(16px,1.25vw,19px)]
+    leading-[1.6]
+    tracking-[0.005em]
+    text-[#F2DCE5]/90
+  "
+>
+  The technologies behind the things I create.
+</p>
+
             </motion.div>
 
             {/* MAGICAL UNLOCKING AND SPARKS */}

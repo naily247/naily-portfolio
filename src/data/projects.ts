@@ -109,6 +109,57 @@ export const projects: Project[] = [
     repository: 'https://github.com/ViduraMC/LibraryHub',
   },
 
+/* ============================================================
+   04 — HALF LIGHT
+   HOSPITALITY WEBSITE
+   ============================================================ */
+
+{
+  slug: 'half-light',
+  title: 'Half Light',
+
+  eyebrow: 'Hospitality website & frontend experience',
+
+  summary:
+    'A luxury-inspired hospitality website designed to help guests explore accommodation, dining, facilities, and event spaces through an elegant, responsive digital experience.',
+
+  status: 'In development',
+
+  year: '2026',
+
+  role:
+    'Frontend development, UI/UX design, and website architecture',
+
+  technologies: [
+    'React',
+    'Vite',
+    'JavaScript',
+    'HTML',
+    'CSS',
+  ],
+
+  highlights: [
+    'Designed an editorial hospitality interface with a distinctive midnight, peach-stone, and pearl visual identity',
+    'Structured guest journeys for accommodation discovery, dining exploration, and event inquiries',
+    'Developed responsive frontend sections with an emphasis on visual storytelling, navigation, and user experience',
+  ],
+
+  problem:
+    'Hotel visitors need a clear and welcoming digital experience to explore accommodation, dining, leisure facilities, and event offerings without navigating disconnected information.',
+
+  approach:
+    'Half Light focuses on a visually cohesive frontend experience, combining luxury-inspired design with clear information architecture, responsive layouts, and intuitive reservation and inquiry interfaces.',
+
+  outcome:
+    'The project demonstrates hospitality-focused interface design, frontend architecture, and the translation of a detailed software requirements specification into a structured website experience.',
+
+  repository:
+    'https://github.com/naily247/half-light-hotel',
+
+  image:
+    '/images/projects/half-light/half-light-showcase.png',
+},
+
   {
     slug: 'health-platform',
     title: 'Health Platform',
@@ -170,30 +221,6 @@ export const projects: Project[] = [
       'The completed application demonstrates native Android development across a substantial multi-screen interface and was successfully built, run, and manually tested on an Android emulator.',
     repository:
       'https://github.com/naily247/Trendify-Android-Clothing-Store',
-  },
-
-  {
-    slug: 'travelling-platform',
-    title: 'Travelling Platform',
-    eyebrow: 'MERN tourism management platform',
-    summary:
-      'A collaborative tourism management platform bringing destinations, adventures, hotels, flights, transport, accessories, bookings, and related travel services into one web application.',
-    status: 'Completed',
-    year: '2025',
-    role: 'Destinations & Adventures subsystem',
-    technologies: ['React', 'Node.js', 'Express', 'MongoDB'],
-    highlights: [
-      'Developed destination and adventure management workflows',
-      'Supported browsing, search, filtering, reviews, wishlists, and booking flows',
-      'Implemented administrative management for destination and adventure content',
-    ],
-    problem:
-      'Tourism services are often spread across separate systems, making it difficult for travellers to discover and manage different parts of a trip through one experience.',
-    approach:
-      'The group project combined several tourism-management modules within a MERN application. My responsibility was the Destinations and Adventures subsystem, covering user-facing discovery and booking flows alongside administrative management functionality.',
-    outcome:
-      'The completed subsystem contributed destination and adventure discovery, management, and booking capabilities to the wider tourism platform.',
-    repository: 'https://github.com/naily247/tourism-management-system',
   },
 
   {

@@ -3,20 +3,15 @@
 
 import {
   useEffect,
-  useRef,
   useState,
-  type PointerEvent,
+  type ReactNode,
 } from 'react';
-import type { ReactNode } from 'react';
+
 import {
   AnimatePresence,
   motion,
-  useMotionValueEvent,
   useReducedMotion,
-  useTransform,
 } from 'motion/react';
-
-import type { MotionValue } from 'motion/react';
 
 import {
   ArrowUpRight,
@@ -29,157 +24,24 @@ import { FaLinkedinIn } from 'react-icons/fa';
 
 import { siteConfig } from '@/data/site';
 
-type Props = {
-  progress: MotionValue<number>;
-};
+/* ============================================================
+   LIVING INVITATION — THE FINAL CORRESPONDENCE
 
-type ChannelProps = {
-  label: string;
-  subtitle: string;
+   - Always readable
+   - Links always interactive
+   - Hover-driven editorial details
+   - English / Tamil / Sinhala farewell
+   - No canvas, pins, or external animation progress
+   ============================================================ */
+
+type ContactChannelProps = {
+  number: string;
+  title: string;
+  detail: string;
   href: string;
   icon: ReactNode;
   external?: boolean;
-  interactive: boolean;
 };
-
-
-function ContactChannel({
-  label,
-  subtitle,
-  href,
-  icon,
-  external = false,
-  interactive,
-}: ChannelProps) {
-  return (
-    <a
-      href={href}
-      target={external ? '_blank' : undefined}
-      rel={external ? 'noopener noreferrer' : undefined}
-      tabIndex={interactive ? 0 : -1}
-      className="
-        group relative flex min-h-[54px]
-        w-full items-center gap-4
-        border-b border-[#D8C7A1]/20
-        px-2 py-3
-        transition-colors duration-300
-        hover:border-[#D8C7A1]/65
-        focus-visible:rounded-md
-        focus-visible:outline
-        focus-visible:outline-2
-        focus-visible:outline-offset-2
-        focus-visible:outline-[#D8C7A1]
-      "
-    >
-      <span
-        className="
-          flex h-9 w-9 shrink-0
-          items-center justify-center
-          text-[#D8C7A1]
-          transition-transform duration-300
-          group-hover:-translate-y-0.5
-        "
-      >
-        {icon}
-      </span>
-
-      <span
-        className="
-          flex min-w-0 flex-1
-          items-center justify-between
-          gap-4
-        "
-      >
-        <span
-          className="
-            font-pogonia text-[13px]
-            text-[#F1DDE0]
-          "
-        >
-          {label}
-        </span>
-
-        <span
-          className="
-            hidden truncate
-            font-pogonia text-[10px]
-            text-[#C9C2E3]/60
-            sm:block
-          "
-        >
-          {subtitle}
-        </span>
-      </span>
-
-      <ArrowUpRight
-        size={16}
-        aria-hidden="true"
-        className="
-          shrink-0 text-[#D8C7A1]/65
-          transition-transform duration-300
-          group-hover:-translate-y-1
-          group-hover:translate-x-1
-          group-hover:text-[#F1DDE0]
-        "
-      />
-    </a>
-  );
-}
-
-
-function InvitationOrnament() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 120 40"
-      width="120"
-      height="40"
-      fill="none"
-    >
-      <path
-        d="M0 20H41M79 20H120"
-        stroke="#D8C7A1"
-        strokeOpacity=".45"
-      />
-
-      <path
-        d="M60 3L67 13L78 20L67 27L60 37L53 27L42 20L53 13Z"
-        stroke="#D8C7A1"
-        strokeWidth="1.2"
-      />
-
-      <path
-        d="M60 12L68 20L60 28L52 20Z"
-        fill="#C9C2E3"
-        fillOpacity=".7"
-      />
-
-      <circle
-        cx="60"
-        cy="20"
-        r="2.5"
-        fill="#F1DDE0"
-      />
-
-      <circle
-        cx="32"
-        cy="20"
-        r="2"
-        fill="#D8C7A1"
-        fillOpacity=".6"
-      />
-
-      <circle
-        cx="88"
-        cy="20"
-        r="2"
-        fill="#D8C7A1"
-        fillOpacity=".6"
-      />
-    </svg>
-  );
-}
-
 
 const THANK_YOU_LANGUAGES = [
   {
@@ -199,1009 +61,578 @@ const THANK_YOU_LANGUAGES = [
   },
 ] as const;
 
+/* ============================================================
+   INDIVIDUAL CONTACT ROUTE
+   ============================================================ */
+
+function ContactChannel({
+  number,
+  title,
+  detail,
+  href,
+  icon,
+  external = false,
+}: ContactChannelProps) {
+  return (
+    <a
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={
+        external
+          ? 'noopener noreferrer'
+          : undefined
+      }
+      className="
+        group relative flex w-full
+        items-center gap-4
+        overflow-hidden
+        border-b border-[#5A3B8C]/15
+        px-1 py-5
+        outline-none
+        transition-[padding,background-color]
+        duration-300
+        hover:px-3
+        hover:bg-[#5A3B8C]/[0.055]
+        focus-visible:bg-[#5A3B8C]/[0.07]
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-[#5A3B8C]
+        sm:gap-5
+      "
+    >
+      {/* HOVER ACCENT */}
+
+      <span
+        aria-hidden="true"
+        className="
+          absolute inset-y-3 left-0
+          w-[2px]
+          origin-center scale-y-0
+          bg-[#A64C61]
+          transition-transform duration-300
+          group-hover:scale-y-100
+          group-focus-visible:scale-y-100
+        "
+      />
+
+      <span
+        className="
+          w-5 shrink-0
+          font-pogonia text-[10px]
+          tracking-[0.08em]
+          text-[#5A3B8C]/45
+        "
+      >
+        {number}
+      </span>
+
+      <span
+        className="
+          flex h-11 w-11 shrink-0
+          items-center justify-center
+          rounded-full
+          border border-[#5A3B8C]/15
+          bg-[#F1DDE0]/55
+          text-[#5A3B8C]
+          transition-[transform,border-color,background-color]
+          duration-300
+          group-hover:-rotate-12
+          group-hover:border-[#A64C61]/40
+          group-hover:bg-[#EAD8E3]
+        "
+      >
+        {icon}
+      </span>
+
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span
+          className="
+            font-belyga
+            text-[clamp(1.35rem,2vw,1.8rem)]
+            leading-[1.05]
+            text-[#32203F]
+            transition-colors duration-300
+            group-hover:text-[#5A3B8C]
+          "
+        >
+          {title}
+        </span>
+
+        <span
+          className="
+            truncate font-pogonia
+            text-[11px]
+            text-[#5A3B8C]/65
+            sm:text-xs
+          "
+        >
+          {detail}
+        </span>
+      </span>
+
+      <ArrowUpRight
+        size={19}
+        strokeWidth={1.5}
+        aria-hidden="true"
+        className="
+          shrink-0 text-[#5A3B8C]/55
+          transition-transform duration-300
+          group-hover:-translate-y-1
+          group-hover:translate-x-1
+          group-focus-visible:-translate-y-1
+          group-focus-visible:translate-x-1
+        "
+      />
+    </a>
+  );
+}
+
+/* ============================================================
+   MULTILINGUAL THANK-YOU
+
+   Cycles on hover/focus.
+   Returns to English when the interaction ends.
+   ============================================================ */
 
 function MultilingualThankYou() {
   const reduceMotion = Boolean(useReducedMotion());
 
-  const areaRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  const pointerRef = useRef({
-    x: 0,
-    y: 0,
-    active: false,
-  });
-
-  const [hovered, setHovered] = useState(false);
+  const [active, setActive] = useState(false);
   const [languageIndex, setLanguageIndex] = useState(0);
 
-  /*
-   * LANGUAGE CYCLING
-   *
-   * Only cycle while the visitor hovers.
-   * Return to English when the pointer leaves.
-   */
   useEffect(() => {
-    if (!hovered || reduceMotion) return;
+    if (!active || reduceMotion) return;
 
     const interval = window.setInterval(() => {
-      setLanguageIndex((current) =>
-        (current + 1) % THANK_YOU_LANGUAGES.length,
-      );
-    }, 2000);
+      setLanguageIndex((current) => {
+        return (
+          (current + 1) %
+          THANK_YOU_LANGUAGES.length
+        );
+      });
+    }, 1800);
 
     return () => {
       window.clearInterval(interval);
     };
-  }, [hovered, reduceMotion]);
+  }, [active, reduceMotion]);
 
-  /*
-   * SOLASH FLUID CURSOR
-   *
-   * Draw soft multicolored light blobs with
-   * spring-like pointer tracking.
-   *
-   * The colors overlap into a fluid trail.
-   * No hard SVG star or paint-splatter edges.
-   *
-   * The canvas is decorative and never
-   * receives pointer events or wheel events.
-   */
-  useEffect(() => {
-    if (reduceMotion) return;
+  const language = THANK_YOU_LANGUAGES[languageIndex];
 
-    const canvas = canvasRef.current;
-    const area = areaRef.current;
-
-    if (!canvas || !area) return;
-
-    const ctx = canvas.getContext('2d', {
-      alpha: true,
-    });
-
-    if (!ctx) return;
-
-    let width = 1;
-    let height = 1;
-    let dpr = 1;
-
-    let raf = 0;
-    let lastTime = 0;
-
-    let smoothX = 0;
-    let smoothY = 0;
-
-    let initialized = false;
-    let energy = 0;
-
-    type TrailPoint = {
-      x: number;
-      y: number;
-      age: number;
-      size: number;
-      hueIndex: number;
-    };
-
-    const trail: TrailPoint[] = [];
-
-    const palette = [
-      [201, 194, 227], // Lilac
-      [166, 76, 97],   // Rose
-      [90, 59, 140],   // Orchid
-      [216, 199, 161], // Champagne
-      [241, 221, 224], // Pearl
-    ] as const;
-
-    function resize() {
-      if (!canvas || !area || !ctx) return;
-
-      const rect = area.getBoundingClientRect();
-
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function drawBlob(
-      x: number,
-      y: number,
-      radius: number,
-      color: readonly [number, number, number],
-      alpha: number,
-      stretchX = 1,
-      stretchY = 1,
-    ) {
-      if (!ctx || alpha <= 0) return;
-
-      const [r, g, b] = color;
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(stretchX, stretchY);
-
-      const gradient = ctx.createRadialGradient(
-        0,
-        0,
-        0,
-        0,
-        0,
-        radius,
-      );
-
-      gradient.addColorStop(
-        0,
-        `rgba(${r},${g},${b},${alpha})`,
-      );
-
-      gradient.addColorStop(
-        0.28,
-        `rgba(${r},${g},${b},${alpha * 0.72})`,
-      );
-
-      gradient.addColorStop(
-        0.65,
-        `rgba(${r},${g},${b},${alpha * 0.27})`,
-      );
-
-      gradient.addColorStop(
-        1,
-        `rgba(${r},${g},${b},0)`,
-      );
-
-      ctx.fillStyle = gradient;
-
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function animate(time: number) {
-      if (!ctx) return;
-
-      const dt = lastTime
-        ? Math.min((time - lastTime) / 16.667, 2)
-        : 1;
-
-      lastTime = time;
-
-      ctx.clearRect(0, 0, width, height);
-
-      const pointer = pointerRef.current;
-
-      const targetEnergy = pointer.active ? 1 : 0;
-
-      energy +=
-        (targetEnergy - energy) *
-        (1 - Math.pow(0.86, dt));
-
-      if (pointer.active && !initialized) {
-        smoothX = pointer.x;
-        smoothY = pointer.y;
-        initialized = true;
-      }
-
-      if (initialized) {
-        const easing = 1 - Math.pow(0.79, dt);
-
-        smoothX += (pointer.x - smoothX) * easing;
-        smoothY += (pointer.y - smoothY) * easing;
-      }
-
-      const velocityX = pointer.x - smoothX;
-      const velocityY = pointer.y - smoothY;
-
-      const velocity = Math.min(
-        Math.hypot(velocityX, velocityY),
-        100,
-      );
-
-      /*
-       * Add particles only while moving.
-       * They are large, soft pigment blooms,
-       * rather than tiny sharp sparkles.
-       */
-      if (pointer.active && energy > 0.05) {
-        const previous = trail[trail.length - 1];
-
-        const shouldAdd =
-          !previous ||
-          Math.hypot(
-            previous.x - smoothX,
-            previous.y - smoothY,
-          ) > 2.5;
-
-        if (shouldAdd) {
-          trail.push({
-            x: smoothX,
-            y: smoothY,
-            age: 0,
-            size: 25 + Math.min(velocity * 0.32, 25),
-            hueIndex: Math.floor(time / 160) % palette.length,
-          });
-        }
-      }
-
-      while (trail.length > 65) {
-        trail.shift();
-      }
-
-      ctx.globalCompositeOperation = 'screen';
-
-      /*
-       * The older blobs drift and dissolve,
-       * creating the liquid trail.
-       */
-      for (let index = trail.length - 1; index >= 0; index--) {
-        const point = trail[index];
-
-        point.age += dt * 0.027;
-
-        if (point.age >= 1) {
-          trail.splice(index, 1);
-          continue;
-        }
-
-        const life = 1 - point.age;
-
-        drawBlob(
-          point.x,
-          point.y,
-          point.size * (1.05 + point.age * 0.65),
-          palette[point.hueIndex],
-          Math.pow(life, 1.7) * 0.32,
-          1.45,
-          0.85,
-        );
-      }
-
-      /*
-       * A cluster of overlapping gradients
-       * follows the pointer with slight lag.
-       * The differing offsets create the
-       * organic flowing Solash appearance.
-       */
-      if (energy > 0.005 && initialized) {
-        const t = time / 1000;
-
-        drawBlob(
-          smoothX,
-          smoothY,
-          54 + velocity * 0.12,
-          palette[0],
-          energy * 0.41,
-          1.25,
-          0.82,
-        );
-
-        drawBlob(
-          smoothX - 15 + Math.sin(t * 2.2) * 9,
-          smoothY + 7 + Math.cos(t * 1.6) * 8,
-          43,
-          palette[1],
-          energy * 0.34,
-          1.1,
-          0.95,
-        );
-
-        drawBlob(
-          smoothX + 18 + Math.cos(t * 1.8) * 8,
-          smoothY - 12 + Math.sin(t * 2.4) * 7,
-          49,
-          palette[2],
-          energy * 0.33,
-          0.9,
-          1.2,
-        );
-
-        drawBlob(
-          smoothX + 6 + Math.sin(t * 1.4) * 11,
-          smoothY + 17,
-          35,
-          palette[3],
-          energy * 0.26,
-          1.15,
-          0.9,
-        );
-
-        drawBlob(
-          smoothX - 5,
-          smoothY - 4,
-          23,
-          palette[4],
-          energy * 0.42,
-        );
-      }
-
-      ctx.globalCompositeOperation = 'source-over';
-
-      raf = window.requestAnimationFrame(animate);
-    }
-
-    resize();
-
-    const resizeObserver = new ResizeObserver(resize);
-
-    resizeObserver.observe(area);
-
-    raf = window.requestAnimationFrame(animate);
-
-    return () => {
-      window.cancelAnimationFrame(raf);
-      resizeObserver.disconnect();
-    };
-  }, [reduceMotion]);
-
-  function handlePointerMove(
-    event: PointerEvent<HTMLDivElement>,
-  ) {
-    if (event.pointerType !== 'mouse') return;
-
-    const rect =
-      event.currentTarget.getBoundingClientRect();
-
-    pointerRef.current.x = event.clientX - rect.left;
-    pointerRef.current.y = event.clientY - rect.top;
-    pointerRef.current.active = true;
-  }
-
-  function handlePointerEnter(
-    event: PointerEvent<HTMLDivElement>,
-  ) {
-    if (event.pointerType !== 'mouse') return;
-
-    setHovered(true);
-    handlePointerMove(event);
-  }
-
-  function handlePointerLeave() {
-    pointerRef.current.active = false;
-
-    setHovered(false);
+  const reset = () => {
+    setActive(false);
     setLanguageIndex(0);
-  }
-
-  const language =
-    THANK_YOU_LANGUAGES[languageIndex];
+  };
 
   return (
     <div
-      ref={areaRef}
-      onPointerEnter={handlePointerEnter}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      tabIndex={0}
+      role="group"
+      aria-label="Thank you in English, Tamil and Sinhala"
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') {
+          setActive(true);
+        }
+      }}
+      onPointerLeave={reset}
+      onFocus={() => setActive(true)}
+      onBlur={reset}
       className="
-        group relative flex w-full
-        flex-col items-center justify-center
-        overflow-hidden rounded-[16px]
-        px-3 py-5 text-center
-        sm:py-7
-        md:cursor-none
+        group relative isolate
+        flex min-h-[150px]
+        flex-col items-center
+        justify-center
+        overflow-hidden
+        rounded-[15px]
+        border border-[#5A3B8C]/[0.08]
+        bg-[#EADDE8]/50
+        px-4 py-6 text-center
+        outline-none
+        transition-colors duration-500
+        hover:bg-[#E5D6E5]
+        focus-visible:outline-2
+        focus-visible:outline-[#5A3B8C]
       "
     >
-      {/* ============================================== */}
-      {/* FLUID SOLASH CANVAS                            */}
-      {/* ============================================== */}
-
-      {!reduceMotion && (
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="
-            pointer-events-none
-            absolute inset-0 z-0
-            h-full w-full
-          "
-        />
-      )}
-
-      {/* Soft ornamental frame */}
+      {/* SOFT HOVER LIGHT */}
 
       <div
         aria-hidden="true"
         className="
           pointer-events-none
-          relative z-10 mb-3
-          flex w-full
-          items-center justify-center gap-4
+          absolute inset-0 -z-10
+          opacity-0
+          transition-opacity duration-700
+          group-hover:opacity-100
+          group-focus-visible:opacity-100
+          bg-[radial-gradient(ellipse_at_48%_50%,rgba(166,76,97,0.13),transparent_60%),radial-gradient(ellipse_at_72%_65%,rgba(90,59,140,0.14),transparent_65%)]
+        "
+      />
+
+      <div
+        className="
+          mb-3 flex items-center
+          gap-3 text-[#A64C61]
         "
       >
-        <span
-          className="
-            h-px w-[17%]
-            bg-gradient-to-r
-            from-transparent
-            to-[#D8C7A1]/55
-          "
-        />
+        <span className="h-px w-10 bg-[#A64C61]/30" />
 
-        <motion.div
-          animate={{
-            rotate: hovered && !reduceMotion ? 25 : 0,
-            scale: hovered && !reduceMotion ? 1.08 : 1,
-          }}
+        <motion.span
+          animate={
+            reduceMotion
+              ? undefined
+              : {
+                  rotate: active ? 45 : 0,
+                  scale: active ? 1.12 : 1,
+                }
+          }
           transition={{
             type: 'spring',
-            stiffness: 135,
+            stiffness: 180,
             damping: 18,
           }}
-          className="
-            relative flex h-10 w-10
-            items-center justify-center
-            rounded-full
-            border border-[#D8C7A1]/55
-            bg-[#D8C7A1]/[0.05]
-          "
         >
           <Sparkles
-            size={19}
-            strokeWidth={1.1}
-            className="text-[#D8C7A1]"
+            size={17}
+            strokeWidth={1.2}
+            aria-hidden="true"
           />
-        </motion.div>
+        </motion.span>
 
-        <span
-          className="
-            h-px w-[17%]
-            bg-gradient-to-l
-            from-transparent
-            to-[#D8C7A1]/55
-          "
-        />
+        <span className="h-px w-10 bg-[#A64C61]/30" />
       </div>
 
       <p
         className="
-          pointer-events-none
-          relative z-10
           font-pogonia text-[9px]
           uppercase tracking-[0.19em]
-          text-[#D8C7A1]/75
+          text-[#5A3B8C]/70
         "
       >
         A little note before you go
       </p>
 
-
-      {/* ============================================== */}
-      {/* MULTILINGUAL MESSAGE — SOFT CROSSFADE           */}
-      {/* ============================================== */}
-
       <div
+        aria-live="off"
         className="
-          pointer-events-none
-          relative z-10 mt-3
-          flex min-h-[82px] w-full
-          flex-col items-center
-          justify-center text-center
+          relative mt-3 flex
+          h-[48px] w-full
+          items-center justify-center
         "
       >
-        {/* Language changes gently in the same position */}
-
-        <div
-          className="
-            relative flex h-[48px]
-            w-full items-center justify-center
-            overflow-hidden
-          "
+        <AnimatePresence
+          mode="wait"
+          initial={false}
         >
-          <AnimatePresence
-            initial={false}
-            mode="sync"
+          <motion.span
+            key={language.id}
+            lang={language.id}
+            initial={
+              reduceMotion
+                ? false
+                : {
+                    opacity: 0,
+                    y: 8,
+                    filter: 'blur(5px)',
+                  }
+            }
+            animate={{
+              opacity: 1,
+              y: 0,
+              filter: 'blur(0px)',
+            }}
+            exit={{
+              opacity: 0,
+              y: -8,
+              filter: 'blur(5px)',
+            }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.32,
+            }}
+            className="
+              absolute inset-0
+              flex items-center justify-center
+              font-belyga
+              text-[clamp(1.8rem,2.8vw,2.7rem)]
+              leading-none
+              text-[#5A3B8C]
+            "
           >
-            <motion.span
-              key={language.id}
-              lang={language.id}
-              initial={
-                reduceMotion
-                  ? false
-                  : {
-                      opacity: 0,
-                      y: 5,
-                      filter: 'blur(9px)',
-                    }
-              }
-              animate={{
-                opacity: 1,
-                y: 0,
-                filter: 'blur(0px)',
-              }}
-              exit={{
-                opacity: 0,
-                y: -5,
-                filter: 'blur(9px)',
-              }}
-              transition={{
-                duration: 0.65,
-                ease: [0.45, 0, 0.25, 1],
-              }}
-              className="
-                absolute inset-0
-                flex items-center justify-center
-                font-serif
-                text-[clamp(1.5rem,2.35vw,2.3rem)]
-                leading-[1.35]
-                text-[#F1DDE0]
-                drop-shadow-[0_2px_8px_rgba(14,11,29,0.8)]
-              "
-            >
-              {language.text}
-            </motion.span>
-          </AnimatePresence>
-        </div>
-
-        {/* This phrase stays still while words change */}
-
-        <span
-          className="
-            mt-0.5 block
-            font-belyga
-            text-[clamp(1rem,1.6vw,1.4rem)]
-            italic text-[#D8C7A1]
-            drop-shadow-[0_2px_8px_rgba(14,11,29,0.8)]
-          "
-        >
-          for stopping by.
-        </span>
+            {language.text}
+          </motion.span>
+        </AnimatePresence>
       </div>
 
+      <p
+        className="
+          mt-1 font-belyga
+          text-[clamp(1rem,1.4vw,1.35rem)]
+          italic text-[#A64C61]
+        "
+      >
+        for stopping by.
+      </p>
+
+      <span
+        className="
+          mt-3 font-pogonia
+          text-[9px]
+          uppercase tracking-[0.15em]
+          text-[#5A3B8C]/45
+        "
+      >
+        {active
+          ? language.label
+          : 'Hover for a little surprise'}
+      </span>
     </div>
   );
 }
 
-export function LivingInvitation({
-  progress,
-}: Props) {
+/* ============================================================
+   THE FINAL LETTER
+   ============================================================ */
+
+export function LivingInvitation() {
   const reduceMotion = Boolean(useReducedMotion());
 
-  const [interactive, setInteractive] = useState(
-    reduceMotion || progress.get() >= 0.985,
-  );
-
-  /*
-   * Keep the clickable card disabled until
-   * the animated letter has settled.
-   *
-   * We do not create a nested scroll container.
-   */
-  useMotionValueEvent(
-    progress,
-    'change',
-    (value) => {
-      const enabled =
-        reduceMotion || value >= 0.985;
-
-      setInteractive((previous) =>
-        previous === enabled ? previous : enabled,
-      );
-    },
-  );
-
-  /*
-   * V6 parchment → live contact card.
-   *
-   * First the parchment geometry appears.
-   * Then the material shifts from ivory to plum.
-   * Finally the real contact channels awaken.
-   */
-
-  const layerOpacity = useTransform(
-    progress,
-    [0.925, 0.958, 0.985],
-    [0, 0.8, 1],
-  );
-
-  const paperOpacity = useTransform(
-    progress,
-    [0.925, 0.965, 0.985],
-    [0, 0.88, 1],
-  );
-
-  const paperColor = useTransform(
-    progress,
-    [0.945, 0.975, 0.997],
-    [
-      '#F1DDE0',
-      '#70507E',
-      '#32203F',
-    ],
-  );
-
-  const paperBorder = useTransform(
-    progress,
-    [0.945, 0.985],
-    [
-      '#D8C7A1',
-      '#E1CBA5',
-    ],
-  );
-
-  const paperShadow = useTransform(
-    progress,
-    [0.93, 0.985, 1],
-    [
-      '0 8px 25px rgba(14,11,29,0.1)',
-      '0 20px 70px rgba(90,59,140,0.38)',
-      '0 24px 90px rgba(201,194,227,0.25)',
-    ],
-  );
-
-  const paperY = useTransform(
-    progress,
-    [0.925, 0.98, 1],
-    [8, 2, 0],
-  );
-
-  const ivoryOpacity = useTransform(
-    progress,
-    [0.945, 0.975, 0.995],
-    [1, 0.5, 0],
-  );
-
-  const ornamentOpacity = useTransform(
-    progress,
-    [0.958, 0.986],
-    [0, 1],
-  );
-
-  const headingOpacity = useTransform(
-    progress,
-    [0.965, 0.99],
-    [0, 1],
-  );
-
-  const headingY = useTransform(
-    progress,
-    [0.965, 1],
-    [10, 0],
-  );
-
-  const channelsOpacity = useTransform(
-    progress,
-    [0.977, 0.997],
-    [0, 1],
-  );
-
-  const channelsY = useTransform(
-    progress,
-    [0.977, 1],
-    [12, 0],
-  );
-
-  const ambientOpacity = useTransform(
-    progress,
-    [0.93, 0.98, 1],
-    [0, 0.4, 0.8],
-  );
-
   return (
-    <motion.div
-      aria-hidden={!interactive}
-      inert={!interactive}
-      style={{
-        opacity: reduceMotion ? 1 : layerOpacity,
-        pointerEvents: interactive ? 'auto' : 'none',
+    <motion.article
+      initial={
+        reduceMotion
+          ? false
+          : {
+              opacity: 0.96,
+              y: 18,
+              rotate: -0.7,
+            }
+      }
+      whileInView={
+        reduceMotion
+          ? undefined
+          : {
+              opacity: 1,
+              y: 0,
+              rotate: 0,
+            }
+      }
+      viewport={{
+        once: true,
+        amount: 0.1,
+      }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.85,
+        ease: [0.22, 1, 0.36, 1],
       }}
       className="
-        pointer-events-none
-        absolute inset-0 z-30
+        relative isolate
+        w-full
         overflow-hidden
+        rounded-[22px]
+        border border-[#5A3B8C]/20
+        bg-[#FFF8F3]
+        shadow-[0_22px_65px_rgba(50,32,63,0.13)]
       "
     >
-      {/* Background atmosphere */}
+      {/* INNER STATIONERY BORDER */}
 
-      <motion.div
+      <div
         aria-hidden="true"
-        style={{
-          opacity: reduceMotion ? 1 : ambientOpacity,
-        }}
         className="
-          pointer-events-none absolute inset-0
-          bg-[radial-gradient(ellipse_at_center,rgba(90,59,140,0.36),transparent_63%)]
+          pointer-events-none
+          absolute inset-[9px]
+          rounded-[15px]
+          border border-[#D8C7A1]/55
         "
       />
 
-      {/* Consistent canvas-aligned placement */}
+      {/* DECORATIVE POSTAL MARK */}
+
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute right-6 top-6
+          flex h-[57px] w-[57px]
+          rotate-12
+          items-center justify-center
+          rounded-full
+          border border-dashed
+          border-[#A64C61]/40
+          text-[#A64C61]/70
+          sm:right-8 sm:top-8
+        "
+      >
+        <span className="font-belyga text-[28px]">
+          ✧
+        </span>
+      </div>
 
       <div
         className="
-          absolute inset-0
-          flex items-center justify-center
-          px-3
+          relative z-10
+          px-6 pb-7 pt-9
+          sm:px-9 sm:pb-9 sm:pt-11
+          xl:px-11
         "
       >
-        <motion.article
-          style={
-            reduceMotion
-              ? undefined
-              : {
-                  opacity: paperOpacity,
-                  backgroundColor: paperColor,
-                  borderColor: paperBorder,
-                  boxShadow: paperShadow,
-                  y: paperY,
-                }
-          }
-          className="
-            relative isolate
-            w-[min(94vw,600px)]
-            overflow-hidden
-            rounded-[14px]
-            border
-            bg-[#32203F]
-            text-[#F1DDE0]
-            sm:w-[min(55.1vw,97.9svh)]
-            sm:aspect-[606/490]
-            sm:max-w-none
-          "
-        >
-{/* One quiet engraved inner border */}
+        {/* LETTER IDENTITY */}
 
-<div
-  aria-hidden="true"
-  className="
-    pointer-events-none
-    absolute inset-[8px]
-    rounded-[9px]
-    border border-[#D8C7A1]/35
-  "
-/>
-
-          {/* Ivory parchment disappears as
-              the purple correspondence material
-              takes over. */}
-
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: ivoryOpacity }}
+        <div className="flex items-center gap-3">
+          <span
             className="
-              pointer-events-none
-              absolute inset-0
-              bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.24),transparent_80%)]
-            "
-          />
-
-          {/* Upper celestial glow */}
-
-          <div
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute left-1/2 top-[-85px]
-              h-[180px] w-[240px]
-              -translate-x-1/2
+              h-[6px] w-[6px]
               rounded-full
-              bg-[#C9C2E3]/20
-              blur-[70px]
+              bg-[#A64C61]
             "
           />
 
-          {/* Central readable content */}
-
-          <div
+          <span
             className="
-              relative z-10
-              flex flex-col
-              px-5 py-5
-              sm:h-full
-              sm:px-[clamp(16px,2.1vw,32px)]
-              sm:py-[clamp(15px,2vw,29px)]
+              font-pogonia text-[10px]
+              uppercase tracking-[0.19em]
+              text-[#5A3B8C]/75
             "
           >
-            {/* Letter identity */}
+            The final correspondence
+          </span>
+        </div>
 
-            <motion.div
-              style={
-                reduceMotion
-                  ? undefined
-                  : { opacity: ornamentOpacity }
-              }
+        {/* MAIN LETTER HEADING */}
+
+        <div className="mb-8 mt-8 max-w-[430px]">
+          <p
+            className="
+              font-pogonia
+              text-[11px]
+              tracking-[0.04em]
+              text-[#A64C61]
+            "
+          >
+            To whoever made it this far,
+          </p>
+
+          <h3
+            className="
+              mt-4 font-belyga
+              text-[clamp(2.8rem,4.6vw,5rem)]
+              leading-[0.95]
+              tracking-[-0.035em]
+              text-[#32203F]
+            "
+          >
+            Let&apos;s make
+            <span
               className="
-                flex flex-col
-                items-center text-center
+                mt-1 block italic
+                text-[#5A3B8C]
               "
             >
-              <div className="mb-1">
-                <Sparkles
-                  size={17}
-                  strokeWidth={1.1}
-                  className="text-[#D8C7A1]"
-                />
-              </div>
+              something happen.
+            </span>
+          </h3>
 
-              <p
-                className="
-                  font-pogonia
-                  text-[9px] uppercase
-                  tracking-[0.16em]
-                  text-[#D8C7A1]/80
-                "
-              >
-                The final correspondence
-              </p>
-            </motion.div>
+          <p
+            className="
+              mt-5 max-w-[350px]
+              font-pogonia text-[13px]
+              leading-[1.7]
+              text-[#32203F]/65
+            "
+          >
+            A project, an opportunity, a conversation,
+            or simply a hello. My inbox is open.
+          </p>
+        </div>
 
-            {/* Main invitation */}
+        {/* CONTACT CHANNELS */}
 
-            <motion.div
-              style={
-                reduceMotion
-                  ? undefined
-                  : {
-                      opacity: headingOpacity,
-                      y: headingY,
-                    }
-              }
-              className="
-                mt-2 flex flex-col
-                items-center text-center
-              "
-            >
-              <h2
-                className="
-                  font-belyga
-                  text-[clamp(2.1rem,3vw,3.3rem)]
-                  leading-[1.03]
-                  text-[#F1DDE0]
-                "
-              >
-                Let&apos;s Connect
-              </h2>
-
-              <p
-                className="
-                  mt-2 font-pogonia
-                  text-[11px]
-                  italic
-                  text-[#C9C2E3]/90
-                  sm:text-[12px]
-                "
-              >
-                I&apos;d love to hear from you.
-              </p>
-
-              <div className="mt-1">
-                <InvitationOrnament />
-              </div>
-            </motion.div>
-
-            {/* ============================================== */}
-            {/* CONTACT — THREE EDITORIAL LINKS                 */}
-            {/* ============================================== */}
-
-            <motion.div
-              style={
-                reduceMotion
-                  ? undefined
-                  : {
-                      opacity: channelsOpacity,
-                      y: channelsY,
-                    }
-              }
-              className="
-                mx-auto mt-4 w-full
-                max-w-[610px]
-              "
-            >
-              <div
-                className="
-                  border-t border-[#D8C7A1]/20
-                "
-              >
-                <ContactChannel
-                  label="Email"
-                  subtitle={siteConfig.email}
-                  href={`mailto:${siteConfig.email}`}
-                  icon={
-                    <Mail
-                      size={19}
-                      strokeWidth={1.5}
-                    />
-                  }
-                  interactive={interactive}
-                />
-
-                <ContactChannel
-                  label="LinkedIn"
-                  subtitle="Connect professionally"
-                  href={siteConfig.links.linkedin}
-                  icon={<FaLinkedinIn size={18} />}
-                  external
-                  interactive={interactive}
-                />
-
-                <ContactChannel
-                  label="GitHub"
-                  subtitle="Explore my work"
-                  href={siteConfig.links.github}
-                  icon={<SiGithub size={19} />}
-                  external
-                  interactive={interactive}
-                />
-              </div>
-            </motion.div>
-
-
-
-            {/* ================================================= */}
-            {/* MULTILINGUAL THANK-YOU — HOVER TO AWAKEN           */}
-            {/* ================================================= */}
-
-            <motion.div
-              style={
-                reduceMotion
-                  ? undefined
-                  : { opacity: channelsOpacity }
-              }
-              className="
-                relative flex min-h-0 flex-1
-                items-center justify-center
-                pt-3
-              "
-            >
-              <MultilingualThankYou />
-            </motion.div>
-
-
-
-            {/* ================================================= */}
-            {/* QUIET CLOSING SIGNATURE                            */}
-            {/* ================================================= */}
-
-            <motion.div
-              style={
-                reduceMotion
-                  ? undefined
-                  : { opacity: channelsOpacity }
-              }
-              className="
-                flex shrink-0 flex-col
-                items-center justify-end
-                gap-1 pt-4 text-center
-                sm:pt-3
-              "
-            >
-              <span
-                className="
-                  h-px w-[66%]
-                  bg-gradient-to-r
-                  from-transparent
-                  via-[#D8C7A1]/50
-                  to-transparent
-                "
+        <div className="border-t border-[#5A3B8C]/15">
+          <ContactChannel
+            number="01"
+            title="Write to me"
+            detail={siteConfig.email}
+            href={`mailto:${siteConfig.email}`}
+            icon={
+              <Mail
+                size={19}
+                strokeWidth={1.5}
               />
+            }
+          />
 
-              <p
-                className="
-                  mt-2 font-belyga
-                  text-[clamp(1rem,1.5vw,1.5rem)]
-                  text-[#D8C7A1]
-                "
-              >
-                Perhaps the next story begins here.
-              </p>
+          <ContactChannel
+            number="02"
+            title="Find me on LinkedIn"
+            detail="Let's connect professionally"
+            href={siteConfig.links.linkedin}
+            external
+            icon={<FaLinkedinIn size={18} />}
+          />
 
-              <p
-                className="
-                  font-pogonia text-[9px]
-                  uppercase tracking-[0.12em]
-                  text-[#C9C2E3]/65
-                "
-              >
-                {siteConfig.location} · Nocturne Bloom
-              </p>
-            </motion.div>
+          <ContactChannel
+            number="03"
+            title="Explore my GitHub"
+            detail="The things I've been building"
+            href={siteConfig.links.github}
+            external
+            icon={<SiGithub size={19} />}
+          />
+        </div>
 
+        {/* MULTILINGUAL SIGN-OFF */}
+
+        <div className="mt-8">
+          <MultilingualThankYou />
+        </div>
+
+        {/* SIGNATURE */}
+
+        <div
+          className="
+            mt-7 flex flex-col
+            gap-2 border-t
+            border-[#5A3B8C]/15
+            pt-5
+            sm:flex-row
+            sm:items-end
+            sm:justify-between
+          "
+        >
+          <div>
+            <p
+              className="
+                font-pogonia
+                text-[10px]
+                text-[#5A3B8C]/65
+              "
+            >
+              With a little bit of heart,
+            </p>
+
+            <p
+              className="
+                mt-1 font-belyga
+                text-[clamp(1.6rem,2.3vw,2.2rem)]
+                italic leading-none
+                text-[#5A3B8C]
+              "
+            >
+              Naily Ashvitha
+            </p>
           </div>
-        </motion.article>
+
+          <span
+            className="
+              font-pogonia text-[10px]
+              tracking-[0.04em]
+              text-[#5A3B8C]/50
+            "
+          >
+            {siteConfig.location}
+          </span>
+        </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }
