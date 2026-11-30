@@ -276,7 +276,7 @@ export function SignalVaultFinale() {
       {/* 03 — INTERACTIVE LIVING INVITATION           */}
       {/* ============================================= */}
 
-      <LivingInvitation progress={progress} />
+      <LivingInvitation />
     </section>
   );
 }

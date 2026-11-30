@@ -704,7 +704,7 @@ export function SignalVaultLiteFinale() {
       {/* ORIGINAL INTERACTIVE HTML INVITATION           */}
       {/* ============================================== */}
 
-      <LivingInvitation progress={progress} />
+      <LivingInvitation />
     </section>
   );
 }
