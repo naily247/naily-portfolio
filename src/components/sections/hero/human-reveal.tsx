@@ -4,15 +4,18 @@
 import Image from 'next/image';
 import { useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
+
 import {
   motion,
   useAnimationFrame,
   useMotionValue,
+  useMotionValueEvent,
   useSpring,
   useTransform,
-  useMotionValueEvent,
 } from 'motion/react';
+
 import type { MotionValue } from 'motion/react';
+
 import {
   BriefcaseBusiness,
   CalendarDays,
@@ -25,6 +28,14 @@ type HumanRevealProps = {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+const COLORS = {
+  midnight: '#0E0B1D',
+  orchid: '#5A3B8C',
+  rose: '#A64C61',
+  lilac: '#C9C2E3',
+  ivory: '#F1DDE0',
+} as const;
+
 const facts = [
   {
     id: 'education',
@@ -34,6 +45,7 @@ const facts = [
     detail: 'BSc (Hons) IT · SLIIT',
     icon: GraduationCap,
     phase: Math.PI,
+    surface:'linear-gradient(145deg, rgba(248,245,255,0.98) 0%, rgba(228,218,245,0.94) 100%)',
   },
   {
     id: 'internship',
@@ -43,6 +55,7 @@ const facts = [
     detail: 'Source Code Limited',
     icon: BriefcaseBusiness,
     phase: Math.PI / 3,
+    surface:'linear-gradient(145deg, rgba(255,246,247,0.98) 0%, rgba(241,219,228,0.94) 100%)',
   },
   {
     id: 'graduation',
@@ -52,10 +65,15 @@ const facts = [
     detail: 'Expected graduation',
     icon: CalendarDays,
     phase: (Math.PI * 5) / 3,
+    surface:'linear-gradient(145deg, rgba(245,242,255,0.98) 0%, rgba(217,210,242,0.94) 100%)',
   },
-];
+] as const;
 
 type Fact = (typeof facts)[number];
+
+/* ================================================================
+   ORBIT CARD
+   ================================================================ */
 
 function OrbitCard({
   fact,
@@ -68,72 +86,107 @@ function OrbitCard({
 }) {
   const [hovered, setHovered] = useState(false);
 
-const initialAngle = fact.phase;
 
-const x = useMotionValue(Math.cos(initialAngle) * 170);
-const y = useMotionValue(
-  Math.sin(initialAngle) * 62 -
-    Math.cos(initialAngle) * 15,
-);
 
-const initialDepth = (Math.sin(initialAngle) + 1) / 2;
+  const cardPositions: Record<
+    'education' | 'internship' | 'graduation',
+    { x: number; y: number }
+  > = {
+    education: {
+      x: -190,
+      y: -5,
+    },
+    internship: {
+      x: 0,
+      y: -105,
+    },
+    graduation: {
+      x: 190,
+      y: -135,
+    },
+  };
 
-const depthScale = useMotionValue(
-  0.86 + initialDepth * 0.16,
-);
 
-const depthOpacity = useMotionValue(
-  0.88 + initialDepth * 0.12,
-);
+  const position = cardPositions[fact.id];
+
+  const initialX = position.x;
+  const initialY = position.y;
+
+
+  const x = useMotionValue(initialX);
+  const y = useMotionValue(initialY);
+
+  const depthScale = useMotionValue(1);
+  const depthOpacity = useMotionValue(1);
 
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
 
   const smoothX = useSpring(pointerX, {
-    stiffness: 170,
-    damping: 22,
+    stiffness: 150,
+    damping: 24,
   });
 
   const smoothY = useSpring(pointerY, {
-    stiffness: 170,
-    damping: 22,
+    stiffness: 150,
+    damping: 24,
   });
 
-  const rotateY = useTransform(smoothX, [-1, 1], [-8, 8]);
-  const rotateX = useTransform(smoothY, [-1, 1], [7, -7]);
+  const rotateY = useTransform(
+    smoothX,
+    [-1, 1],
+    [-4, 4],
+  );
 
-useMotionValueEvent(orbitTime, 'change', (time) => {
-  const angle = fact.phase + (time / 38) * Math.PI * 2;
+  const rotateX = useTransform(
+    smoothY,
+    [-1, 1],
+    [4, -4],
+  );
 
-const radiusX = 170;
-const radiusY = 62;
 
-  const orbitX = Math.cos(angle) * radiusX;
-  const orbitY =
-    Math.sin(angle) * radiusY -
-    Math.cos(angle) * 15;
-
-  const depth = (Math.sin(angle) + 1) / 2;
-
-  x.set(orbitX);
-  y.set(orbitY);
-depthScale.set(0.86 + depth * 0.16);
-depthOpacity.set(0.88 + depth * 0.12);
-});
-
-  const Icon = fact.icon;
-
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+  useMotionValueEvent(orbitTime, 'change', (time) => {
     if (reduceMotion) return;
 
-    const bounds = event.currentTarget.getBoundingClientRect();
+    const phase = fact.phase;
+
+    const driftX =
+      Math.sin(time * 0.38 + phase) * 7;
+
+    const driftY =
+      Math.cos(time * 0.32 + phase) * 5;
+
+    x.set(position.x + driftX);
+    y.set(position.y + driftY);
+
+    const depth =
+      (Math.sin(time * 0.28 + phase) + 1) / 2;
+
+    depthScale.set(0.985 + depth * 0.015);
+    depthOpacity.set(0.97 + depth * 0.03);
+  });
+
+
+  function handlePointerMove(
+    event: PointerEvent<HTMLDivElement>,
+  ) {
+    if (reduceMotion) return;
+
+    const bounds =
+      event.currentTarget.getBoundingClientRect();
 
     pointerX.set(
-      ((event.clientX - bounds.left) / bounds.width - 0.5) * 2,
+      ((event.clientX - bounds.left) /
+        bounds.width -
+        0.5) *
+        2,
     );
 
     pointerY.set(
-      ((event.clientY - bounds.top) / bounds.height - 0.5) * 2,
+      ((event.clientY - bounds.top) /
+        bounds.height -
+        0.5) *
+        2,
     );
   }
 
@@ -143,6 +196,8 @@ depthOpacity.set(0.88 + depth * 0.12);
     pointerY.set(0);
   }
 
+  const Icon = fact.icon;
+
   return (
     <motion.div
       style={{
@@ -150,230 +205,539 @@ depthOpacity.set(0.88 + depth * 0.12);
         y,
         scale: depthScale,
         opacity: depthOpacity,
-        perspective: 900,
       }}
       className="
         absolute
         left-1/2
         top-1/2
-w-[158px]
--translate-x-1/2
--translate-y-1/2
-sm:w-[174px]
+        z-10
+        w-[180px]
+        sm:w-[192px]
       "
     >
-      <motion.div
-        initial={
-          reduceMotion
-            ? false
-            : { opacity: 0, scale: 0.8, y: 25 }
-        }
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.9, y: 12 }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.65,
-          delay:
-            reduceMotion
-              ? 0
-              : 0.2 + Number(fact.number) * 0.12,
-          ease: EASE,
-        }}
+      <div
+        className="
+          -translate-x-1/2
+          -translate-y-1/2
+        "
       >
-        <motion.div
-          onPointerEnter={() => setHovered(true)}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={resetPointer}
-          style={{
-            rotateX: reduceMotion ? 0 : rotateX,
-            rotateY: reduceMotion ? 0 : rotateY,
-            transformStyle: 'preserve-3d',
-          }}
-          animate={{
-            y: hovered && !reduceMotion ? -5 : 0,
-          }}
-          transition={{
-            type: 'spring',
-            stiffness: 190,
-            damping: 24,
-          }}
-          className="
-            relative
-            rounded-[18px]
-            border
-            border-soft-violet/25
-            bg-background/85
-            px-3
-            py-3
-            shadow-[0_14px_34px_rgba(55,38,110,0.12)]
-            backdrop-blur-xl
-            transition-[box-shadow,border-color]
-            duration-300
-            hover:border-soft-violet/50
-            hover:shadow-[0_22px_45px_rgba(55,38,110,0.19)]
-            sm:px-4
-            sm:py-3.5
-          "
-        >
+
+<motion.div
+  initial={
+    reduceMotion
+      ? false
+      : {
+          opacity: 0,
+          y: 16,
+          scale: 0.94,
+        }
+  }
+  animate={{
+    opacity: 1,
+    y: hovered && !reduceMotion ? -4 : 0,
+    scale: 1,
+  }}
+  transition={{
+    duration: reduceMotion ? 0 : 0.6,
+    ease: EASE,
+  }}
+  onPointerEnter={() => {
+    setHovered(true);
+  }}
+  onPointerMove={handlePointerMove}
+  onPointerLeave={resetPointer}
+  style={{
+    rotateX: reduceMotion ? 0 : rotateX,
+    rotateY: reduceMotion ? 0 : rotateY,
+    transformStyle: 'preserve-3d',
+    background: fact.surface,
+  }}
+  className="
+    relative
+    isolate
+    overflow-hidden
+    rounded-[19px]
+    border
+    border-[#5A3B8C]/25
+    px-4
+    py-3.5
+    shadow-[0_12px_30px_rgba(48,30,85,0.11)]
+    backdrop-blur-lg
+    transition-[border-color,box-shadow]
+    duration-300
+    hover:border-[#5A3B8C]/50
+    hover:shadow-[0_18px_38px_rgba(48,30,85,0.17)]
+  "
+>
+
+{/* ================================================== */}
+{/* SOFT CHAMPAGNE + LILAC CORNER LIGHTING            */}
+{/* ================================================== */}
+
+<div
+  aria-hidden="true"
+  className="
+    pointer-events-none
+    absolute
+    inset-0
+    z-0
+    overflow-hidden
+    rounded-[inherit]
+  "
+>
+  {/* Upper-right champagne illumination */}
+  <div
+    className="
+      absolute
+      -right-5
+      -top-6
+      h-[90px]
+      w-[90px]
+      rounded-full
+      bg-[#E8D4A5]/55
+      blur-[25px]
+    "
+  />
+
+  {/* Lower-left lilac illumination */}
+  <div
+    className="
+      absolute
+      -bottom-8
+      -left-7
+      h-[90px]
+      w-[90px]
+      rounded-full
+      bg-[#B7A1DD]/35
+      blur-[27px]
+    "
+  />
+
+  {/* Small reflective corner highlight */}
+  <div
+    className="
+      absolute
+      right-[13px]
+      top-[11px]
+      h-[18px]
+      w-[18px]
+      rounded-full
+      bg-[#F5E9C8]/45
+      blur-[10px]
+    "
+  />
+
+  {/* Very fine inner border */}
+  <div
+    className="
+      absolute
+      inset-[4px]
+      rounded-[15px]
+      border
+      border-white/45
+    "
+  />
+</div>
+
+          {/* Fine accent across the top */}
+
           <div
             aria-hidden="true"
             className="
-              pointer-events-none
               absolute
-              inset-[5px]
-              rounded-[13px]
-              border
-              border-white/25
+              left-4
+              right-4
+              top-0
+              h-px
+              bg-gradient-to-r
+              from-transparent
+              via-[#5A3B8C]/35
+              to-transparent
             "
           />
 
+          {/* Card label */}
+
           <div
-            className="relative"
-            style={{ transform: 'translateZ(18px)' }}
+            className="
+              flex
+              items-center
+              justify-between
+              gap-2
+            "
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-soft-violet">
-                {fact.number} · {fact.label}
-              </span>
+            <span
+              className="
+                font-pogonia
+                text-[10px]
+                uppercase
+                leading-[1.35]
+                tracking-[0.06em]
+                text-[#5A3B8C]
+              "
+            >
+              {fact.number} · {fact.label}
+            </span>
 
-              <Icon
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-soft-violet/75"
-                strokeWidth={1.5}
-              />
-            </div>
-
-            <p className="mt-2.5 font-serif text-[16px] leading-[1.1] tracking-[-0.035em] text-foreground">
-              {fact.title}
-            </p>
-
-            <p className="mt-1.5 text-[11px] leading-relaxed text-foreground/65">
-              {fact.detail}
-            </p>
+            <Icon
+              aria-hidden="true"
+              size={16}
+              strokeWidth={1.6}
+              className="
+                shrink-0
+                text-[#A64C61]
+              "
+            />
           </div>
+
+          {/* Card title */}
+
+          <p
+            className="
+              mt-2.5
+              font-qadone
+              text-[18px]
+              leading-[1.12]
+              tracking-[-0.02em]
+              text-[#0E0B1D]
+              sm:text-[19px]
+            "
+          >
+            {fact.title}
+          </p>
+
+          {/* Card supporting information */}
+
+          <p
+            className="
+              mt-2
+              font-pogonia
+              text-[12px]
+              leading-[1.45]
+              text-[#0E0B1D]/75
+              sm:text-[13px]
+            "
+          >
+            {fact.detail}
+          </p>
         </motion.div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
+
+/* ================================================================
+   REFINED ORBIT SYSTEM
+   ================================================================ */
 
 function OrbitSystem({
   reduceMotion,
 }: {
   reduceMotion: boolean;
 }) {
-const orbitTime = useMotionValue(0);
-const elapsed = useRef(0);
-const pausedRef = useRef(false);
+  const orbitTime = useMotionValue(0);
+  const elapsed = useRef(0);
+  const pausedRef = useRef(false);
 
-useAnimationFrame((_time, delta) => {
-  if (!pausedRef.current && !reduceMotion) {
+  useAnimationFrame((_time, delta) => {
+    if (reduceMotion || pausedRef.current) return;
+
     elapsed.current += Math.min(delta, 50) / 1000;
     orbitTime.set(elapsed.current);
-  }
-});
-function setOrbitPaused(value: boolean) {
-  pausedRef.current = value;
-}
+  });
 
-return (
+  return (
     <motion.div
       initial={
         reduceMotion
           ? false
-          : { opacity: 0, y: -14 }
+          : {
+              opacity: 0,
+              y: -15,
+            }
       }
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
+      animate={{
+        opacity: 1,
+        y: 0,
+      }}
+      exit={{
+        opacity: 0,
+        y: -10,
+      }}
       transition={{
-        duration: reduceMotion ? 0 : 0.65,
+        duration: reduceMotion ? 0 : 0.7,
         ease: EASE,
       }}
-      onPointerEnter={() => setOrbitPaused(true)}
-onPointerLeave={() => setOrbitPaused(false)}
+      onPointerEnter={() => {
+        pausedRef.current = true;
+      }}
+      onPointerLeave={() => {
+        pausedRef.current = false;
+      }}
       className="
-  absolute
-  left-[52%]
-  top-[7%]
-  z-30
-  h-[240px]
-  w-[540px]
-  -translate-x-1/2
-  -translate-y-1/2
-  max-sm:scale-[0.72]
-  max-sm:origin-center
-"
+        absolute
+        left-1/2
+        top-[5%]
+        z-30
+        h-[260px]
+        w-[620px]
+        -translate-x-1/2
+        -translate-y-1/2
+        origin-center
+        scale-[0.72]
+        sm:scale-[0.88]
+        lg:scale-[0.94]
+        xl:scale-100
+      "
+      aria-label="Animated highlights of Naily's education and professional journey"
     >
-      {/* THE ORBITAL PATH */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 540 240"
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          h-full
-          w-full
-          overflow-visible
-        "
-        fill="none"
+
+{/* Orbit paths — delicate celestial detailing */}
+
+<svg
+  aria-hidden="true"
+  viewBox="0 0 620 260"
+  fill="none"
+  className="
+    pointer-events-none
+    absolute
+    inset-0
+    h-full
+    w-full
+    overflow-visible
+  "
+>
+  <defs>
+    <linearGradient
+      id="naily-orbit-gradient"
+      x1="0%"
+      y1="0%"
+      x2="100%"
+      y2="35%"
+    >
+      <stop
+        offset="0%"
+        stopColor="#5A3B8C"
+        stopOpacity="0.12"
+      />
+      <stop
+        offset="35%"
+        stopColor="#9D71E8"
+        stopOpacity="0.58"
+      />
+      <stop
+        offset="72%"
+        stopColor="#A64C61"
+        stopOpacity="0.33"
+      />
+      <stop
+        offset="100%"
+        stopColor="#5A3B8C"
+        stopOpacity="0.18"
+      />
+    </linearGradient>
+
+    <linearGradient
+      id="naily-orbit-glint"
+      x1="0%"
+      y1="0%"
+      x2="100%"
+      y2="0%"
+    >
+      <stop offset="0%" stopColor="#C9C2E3" stopOpacity="0" />
+      <stop offset="50%" stopColor="#E7D6AD" stopOpacity="0.9" />
+      <stop offset="100%" stopColor="#C9C2E3" stopOpacity="0" />
+    </linearGradient>
+
+    <filter
+      id="naily-orbit-glow"
+      x="-100%"
+      y="-100%"
+      width="300%"
+      height="300%"
+    >
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+  </defs>
+
+  {/* Main elliptical path */}
+
+  <motion.ellipse
+    cx="310"
+    cy="130"
+    rx="190"
+    ry="57"
+    transform="rotate(-3 310 130)"
+    stroke="url(#naily-orbit-gradient)"
+    strokeWidth="1.6"
+    initial={reduceMotion ? false : { pathLength: 0 }}
+    animate={{ pathLength: 1 }}
+    transition={{
+      duration: reduceMotion ? 0 : 1.6,
+      ease: EASE,
+    }}
+  />
+
+  {/* Secondary hairline orbit */}
+
+  <motion.ellipse
+    cx="310"
+    cy="130"
+    rx="205"
+    ry="69"
+    transform="rotate(-3 310 130)"
+    stroke="#5A3B8C"
+    strokeOpacity="0.18"
+    strokeWidth="0.75"
+    initial={reduceMotion ? false : { pathLength: 0 }}
+    animate={{ pathLength: 1 }}
+    transition={{
+      delay: reduceMotion ? 0 : 0.15,
+      duration: reduceMotion ? 0 : 1.9,
+      ease: EASE,
+    }}
+  />
+
+  {/* Broken decorative arc:
+      sits over the main orbit without forming another ring */}
+
+  <motion.ellipse
+    cx="310"
+    cy="130"
+    rx="190"
+    ry="57"
+    transform="rotate(-3 310 130)"
+    stroke="#A64C61"
+    strokeOpacity="0.48"
+    strokeWidth="1.1"
+    strokeDasharray="37 1200"
+    strokeLinecap="round"
+    initial={reduceMotion ? false : { opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{
+      delay: reduceMotion ? 0 : 0.9,
+      duration: reduceMotion ? 0 : 0.7,
+    }}
+  />
+
+  {/* Fine intermittent star-dust accents */}
+
+  {[
+    [117, 126, 1.6],
+    [145, 102, 1.1],
+    [218, 76, 1.3],
+    [390, 77, 1.4],
+    [481, 103, 1.1],
+    [501, 146, 1.6],
+    [401, 182, 1.2],
+    [232, 184, 1.1],
+  ].map(([cx, cy, radius], index) => (
+    <motion.circle
+      key={index}
+      cx={cx}
+      cy={cy}
+      r={radius}
+      fill={
+        index % 3 === 0
+          ? '#D5B986'
+          : index % 3 === 1
+            ? '#A64C61'
+            : '#9D71E8'
+      }
+      initial={
+        reduceMotion
+          ? false
+          : { opacity: 0 }
+      }
+      animate={{
+        opacity: reduceMotion
+          ? 0.55
+          : [0.15, 0.7, 0.25],
+      }}
+      transition={{
+        duration: reduceMotion ? 0 : 4 + index * 0.3,
+        delay: reduceMotion ? 0 : index * 0.2,
+        repeat: reduceMotion ? 0 : Infinity,
+        repeatType: 'mirror',
+        ease: 'easeInOut',
+      }}
+    />
+  ))}
+
+  {/* Tiny moving glint on the main orbit */}
+
+  {!reduceMotion && (
+    <>
+      <ellipse
+        cx="310"
+        cy="130"
+        rx="190"
+        ry="57"
+        transform="rotate(-3 310 130)"
+        stroke="url(#naily-orbit-glint)"
+        strokeWidth="3.5"
+        strokeDasharray="22 1200"
+        strokeLinecap="round"
+        opacity="0.35"
+        filter="url(#naily-orbit-glow)"
       >
-        <motion.ellipse
-cx="270"
-cy="120"
-rx="170"
-ry="62"
-transform="rotate(-5 270 120)"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeDasharray="4 7"
-          className="text-soft-violet/35"
-          initial={{ pathLength: reduceMotion ? 1 : 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{
-            duration: reduceMotion ? 0 : 1.8,
-            ease: 'easeInOut',
-          }}
+        <animate
+          attributeName="stroke-dashoffset"
+          from="0"
+          to="-1194"
+          dur="22s"
+          repeatCount="indefinite"
         />
+      </ellipse>
 
-        <motion.ellipse
-cx="270"
-cy="120"
-rx="186"
-ry="73"
-transform="rotate(-5 270 120)"
-          stroke="currentColor"
-          strokeWidth="0.8"
-          className="text-soft-violet/20"
-          initial={{ pathLength: reduceMotion ? 1 : 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{
-            delay: reduceMotion ? 0 : 0.3,
-            duration: reduceMotion ? 0 : 2,
-          }}
+      <ellipse
+        cx="310"
+        cy="130"
+        rx="190"
+        ry="57"
+        transform="rotate(-3 310 130)"
+        stroke="#E7D6AD"
+        strokeWidth="1.6"
+        strokeDasharray="12 1200"
+        strokeLinecap="round"
+        opacity="0.75"
+      >
+        <animate
+          attributeName="stroke-dashoffset"
+          from="0"
+          to="-1194"
+          dur="22s"
+          repeatCount="indefinite"
         />
+      </ellipse>
+    </>
+  )}
 
-        <circle
-          cx="270"
-          cy="120"
-          r="3"
-          className="fill-soft-violet/50"
+  {/* A few quiet anchor points */}
+
+  <circle cx="310" cy="130" r="2" fill="#A64C61" opacity="0.4" />
+  <circle cx="108" cy="130" r="2" fill="#5A3B8C" opacity="0.45" />
+  <circle cx="511" cy="130" r="1.5" fill="#5A3B8C" opacity="0.4" />
+</svg>
+
+
+      {facts.map((fact) => (
+        <OrbitCard
+          key={fact.id}
+          fact={fact}
+          reduceMotion={reduceMotion}
+          orbitTime={orbitTime}
         />
-      </svg>
-
-{facts.map((fact) => (
-<OrbitCard
-  key={fact.id}
-  fact={fact}
-  reduceMotion={reduceMotion}
-  orbitTime={orbitTime}
-/>
-))}
-
+      ))}
     </motion.div>
   );
 }
 
-function HandwrittenMessage({
+/* ================================================================
+   PERSONAL CAPTION
+   ================================================================ */
+
+function PersonalCaption({
   reduceMotion,
 }: {
   reduceMotion: boolean;
@@ -383,80 +747,67 @@ function HandwrittenMessage({
       initial={
         reduceMotion
           ? false
-          : { opacity: 0, y: 10, rotate: -2 }
+          : {
+              opacity: 0,
+              y: 12,
+            }
       }
       animate={{
         opacity: 1,
         y: 0,
-        rotate: -2,
       }}
-      exit={{ opacity: 0, y: 8 }}
+      exit={{
+        opacity: 0,
+        y: 8,
+      }}
       transition={{
-        delay: reduceMotion ? 0 : 0.7,
-        duration: reduceMotion ? 0 : 0.5,
+        duration: reduceMotion ? 0 : 0.6,
+        delay: reduceMotion ? 0 : 0.55,
         ease: EASE,
       }}
       className="
         absolute
-        bottom-[1%]
-        right-[3%]
+        bottom-[-1%]
+        right-[2%]
         z-40
-        w-[62%]
+        w-[66%]
         text-center
       "
     >
+
+
       <motion.div
+        aria-hidden="true"
         initial={
           reduceMotion
             ? false
-            : { clipPath: 'inset(0 100% 0 0)' }
+            : { scaleX: 0 }
         }
         animate={{
-          clipPath: 'inset(0 0% 0 0)',
+          scaleX: 1,
         }}
         transition={{
-          delay: reduceMotion ? 0 : 0.95,
-          duration: reduceMotion ? 0 : 2,
-          ease: 'linear',
+          delay: reduceMotion ? 0 : 1.15,
+          duration: reduceMotion ? 0 : 0.65,
+          ease: EASE,
         }}
-      >
-        <p className="font-serif text-[15px] italic leading-[1.25] tracking-[-0.025em] text-foreground sm:text-[19px] lg:text-[21px]">
-          You&apos;ve met the engineer.
-          <br />
-          Now meet the{' '}
-          <span className="relative inline-block text-soft-violet">
-            daydreamer.
-            <motion.span
-              aria-hidden="true"
-              initial={
-                reduceMotion
-                  ? false
-                  : { scaleX: 0 }
-              }
-              animate={{ scaleX: 1 }}
-              transition={{
-                delay: reduceMotion ? 0 : 2.65,
-                duration: reduceMotion ? 0 : 0.65,
-                ease: EASE,
-              }}
-              className="
-                absolute
-                -bottom-1
-                left-0
-                h-[2px]
-                w-full
-                origin-left
-                -rotate-2
-                rounded-full
-                bg-soft-violet/60
-              "
-            />
-          </span>
-        </p>
-      </motion.div>
+        className="
+          mx-auto
+          mt-2.5
+          h-[1.5px]
+          w-[78px]
+          origin-left
+          rounded-full
+          bg-[#A64C61]/65
+        "
+      />
     </motion.div>
   );
 }
+
+/* ================================================================
+   HUMAN REVEAL
+   ================================================================ */
 
 export function HumanReveal({
   reduceMotion,
@@ -486,17 +837,22 @@ export function HumanReveal({
     [-4, 4],
   );
 
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+  function handlePointerMove(
+    event: PointerEvent<HTMLDivElement>,
+  ) {
     if (reduceMotion) return;
 
-    const bounds = event.currentTarget.getBoundingClientRect();
+    const bounds =
+      event.currentTarget.getBoundingClientRect();
 
     pointerX.set(
       (event.clientX - bounds.left) / bounds.width - 0.5,
     );
 
     pointerY.set(
-      (event.clientY - bounds.top) / bounds.height - 0.5,
+      (event.clientY - bounds.top) /
+        bounds.height -
+        0.5,
     );
   }
 
@@ -509,18 +865,23 @@ export function HumanReveal({
     <div
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointer}
-      className="
-        relative
-        mx-auto
-        h-[450px]
-        w-full
-        max-w-[640px]
-        overflow-visible
-        sm:h-[510px]
-        lg:h-[540px]
-      "
+
+className="
+  relative
+  h-full
+  min-h-[460px]
+  w-full
+  overflow-visible
+  sm:min-h-[520px]
+  lg:min-h-0
+"
+
     >
-      {/* PORTRAIT */}
+
+      {/* ==================================================== */}
+      {/* WINKING PORTRAIT — MATCHED TO SALUTE STAGE            */}
+      {/* ==================================================== */}
+
       <motion.div
         initial={
           reduceMotion
@@ -528,7 +889,7 @@ export function HumanReveal({
             : {
                 opacity: 0,
                 y: 70,
-                scale: 0.92,
+                scale: 0.96,
               }
         }
         animate={{
@@ -548,16 +909,18 @@ export function HumanReveal({
         className="
           pointer-events-none
           absolute
-          bottom-[15%]
-          right-[-4%]
+          bottom-0
+          right-[-7%]
           z-10
-          h-[78%]
-          w-[73%]
+          h-[96%]
+          w-[96%]
           origin-bottom
-          sm:h-[82%]
-          sm:w-[74%]
-          lg:h-[85%]
-          lg:w-[76%]
+          sm:right-[-9%]
+          sm:h-[105%]
+          sm:w-[100%]
+          lg:right-[-12%]
+          lg:h-[112%]
+          lg:w-[108%]
         "
       >
         <motion.div
@@ -569,44 +932,24 @@ export function HumanReveal({
         >
           <Image
             src="/images/naily-signature-peek.png"
-            alt="Naily Ashvitha"
+            alt="Naily Ashvitha winking playfully"
             fill
             priority
-            sizes="(max-width: 768px) 80vw, 520px"
+            sizes="(max-width: 640px) 96vw, (max-width: 1024px) 80vw, 620px"
             className="
               object-contain
               object-bottom
-              drop-shadow-[0_25px_35px_rgba(48,30,85,0.12)]
+              drop-shadow-[0_16px_30px_rgba(48,30,85,0.07)]
             "
           />
         </motion.div>
       </motion.div>
 
-      {/* ORBIT ABOVE THE PORTRAIT */}
+
+
+      {/* REFINED ORBIT */}
       <OrbitSystem reduceMotion={reduceMotion} />
 
-      {/* HANDWRITTEN MESSAGE */}
-      <HandwrittenMessage reduceMotion={reduceMotion} />
-
-      <motion.span
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{
-          delay: reduceMotion ? 0 : 1.4,
-          duration: reduceMotion ? 0 : 0.5,
-        }}
-        className="
-          absolute
-          -bottom-[5%]
-          right-[2%]
-          text-[8px]
-          uppercase
-          tracking-[0.18em]
-          text-foreground/35
-        "
-      >
-        Still learning · Always building
-      </motion.span>
     </div>
   );
 }

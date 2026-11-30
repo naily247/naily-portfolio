@@ -1,6 +1,8 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import {
   Canvas,
   useFrame,
@@ -15,13 +17,13 @@ import {
   useState,
 } from 'react';
 import * as THREE from 'three';
-
+import { HeroHeaderHandoff } from '@/components/layout/hero-header-handoff';
 import { Container } from '@/components/ui/container';
 import {
   navigation,
   siteConfig,
 } from '@/data/site';
-
+import { MorphingHeaderNavigation } from '@/components/layout/morphing-header-navigation';
 /* -------------------------------------------------------------------------- */
 /* TYPES                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -784,6 +786,76 @@ export function SiteHeader() {
       );
   }, []);
 
+  /* ============================================================ */
+  /* SIGNATURE HANDOFF — HERO TO HEADER                            */
+  /* ============================================================ */
+
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+
+      const hero = document.querySelector<HTMLElement>(
+        '[data-portfolio-hero]',
+      );
+
+      if (!hero) return;
+
+const heroRect = hero.getBoundingClientRect();
+
+const desktopHandoff =
+  window.innerWidth >= 1024 &&
+  !window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+
+if (desktopHandoff) {
+  const scrollDistance = Math.max(
+    1,
+    hero.offsetHeight - window.innerHeight,
+  );
+
+  const progress =
+    -heroRect.top / scrollDistance;
+
+  setPastHero(progress >= 0.78);
+} else {
+  setPastHero(heroRect.bottom <= 110);
+}
+    };
+
+    const schedule = () => {
+      if (!frame) {
+        frame = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+
+    window.addEventListener('scroll', schedule, {
+      passive: true,
+    });
+
+    window.addEventListener('resize', schedule);
+
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
+    };
+  }, []);
+
+  /* ============================================================ */
+  /* END SIGNATURE HANDOFF                                         */
+  /* ============================================================ */
+
+
   const handleSectionNavigation = (
     event: React.MouseEvent<HTMLAnchorElement>,
     href: string,
@@ -893,36 +965,85 @@ export function SiteHeader() {
       onPointerLeave={
         resetHeader
       }
-      className="fixed inset-x-0 top-0 z-50 h-[72px] overflow-hidden border-b border-foreground/[0.07] bg-soft-lavender/78 backdrop-blur-2xl"
+
+
+className={`
+  fixed inset-x-0 top-0 z-50
+  h-[94px] overflow-visible
+  border-b
+  backdrop-blur-2xl
+  transition-[background-color,border-color,box-shadow]
+  duration-700
+  ${
+    pastHero
+      ? `
+        border-[#B77D92]/20
+        bg-[#D6B9CF]
+        shadow-[0_12px_36px_rgba(14,11,29,0.22)]
+      `
+      : `
+        border-[#B77D92]/20
+        bg-[#D6B9CF]
+        shadow-[0_9px_30px_rgba(50,32,63,0.15)]
+      `
+  }
+`}
+
     >
-      {/* ================================================================ */}
-      {/* ATMOSPHERIC OPTICAL BASE                                         */}
-      {/* ================================================================ */}
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-      >
-        {/* LEFT VIOLET LIGHT */}
+{/* ============================================================ */}
+{/* EDITORIAL PEARL GLASS ATMOSPHERE                              */}
+{/* ============================================================ */}
 
-        <div className="absolute -left-12 top-1/2 h-[90px] w-[330px] -translate-y-1/2 rounded-full bg-soft-violet/[0.095] blur-[38px]" />
+<div
+  aria-hidden="true"
+  className="pointer-events-none absolute inset-0"
+>
+  {/* NOCTURNE BLOOM — LIGHT EDGES / DARK CENTER */}
 
-        {/* CENTRAL LAVENDER LIGHT */}
+  <div
+    className="absolute inset-0"
+    style={{
+      background: `
+        radial-gradient(
+          ellipse 48% 160% at 0% 35%,
+          rgba(241,221,224,0.26) 0%,
+          transparent 78%
+        ),
+        radial-gradient(
+          ellipse 48% 160% at 100% 35%,
+          rgba(214,175,195,0.22) 0%,
+          transparent 78%
+        ),
+        radial-gradient(
+          ellipse 42% 140% at 50% 60%,
+          rgba(28,16,42,0.35) 0%,
+          transparent 82%
+        ),
+        linear-gradient(
+          90deg,
+          #D6B9CF 0%,
+          #A584AE 13%,
+          #624467 31%,
+          #34243F 50%,
+          #624467 69%,
+          #A584AE 87%,
+          #D6B9CF 100%
+        )
+      `,
+    }}
+  />
 
-        <div className="absolute left-1/2 top-1/2 h-[66px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.13] blur-[26px]" />
+  {/* Delicate top reflection */}
+  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
 
-        {/* RIGHT BLUE LIGHT */}
+  {/* Refined lower edge */}
+  <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-[#5A3B8C]/[0.05] via-[#A64C61]/25 to-[#5A3B8C]/[0.05]" />
 
-        <div className="absolute -right-8 top-1/2 h-[86px] w-[310px] -translate-y-1/2 rounded-full bg-cool-blue/[0.07] blur-[40px]" />
+  {/* Extremely subtle lower shadow */}
+  <div className="absolute inset-x-[8%] bottom-[-5px] h-[7px] rounded-full bg-[#5A3B8C]/[0.045] blur-md" />
+</div>
 
-        {/* TOP GLASS EDGE */}
-
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-
-        {/* BOTTOM SPECTRAL EDGE */}
-
-        <div className="absolute inset-x-[4%] bottom-0 h-px bg-gradient-to-r from-transparent via-soft-violet/[0.28] via-55% to-transparent" />
-      </div>
 
       {/* ================================================================ */}
       {/* LIVE THREE.JS FIELD                                              */}
@@ -996,410 +1117,24 @@ export function SiteHeader() {
       {/* DOM INTERFACE                                                    */}
       {/* ================================================================ */}
 
-      <Container className="relative z-10 flex h-[72px] items-center justify-between">
-        {/* -------------------------------------------------------------- */}
-        {/* ENTRY                                                          */}
-        {/* -------------------------------------------------------------- */}
-
-        <div className="relative flex items-center">
-          {/* HELLO TRIGGER */}
-
-          <motion.button
-            type="button"
-            aria-label="Back to the beginning"
-            onPointerEnter={() =>
-              setActiveTarget(0)
-            }
-            onClick={() => {
-              window.scrollTo({
-                top: 0,
-                behavior: 'smooth',
-              });
-
-              window.history.replaceState(
-                null,
-                '',
-                '/',
-              );
-            }}
-            initial="idle"
-            whileHover="hover"
-            className="group relative z-20 flex h-9 w-[118px] items-center"
-          >
-            {/* SIGNAL DOT */}
-
-            <span className="relative ml-[3px] flex h-5 w-5 shrink-0 items-center justify-center">
-              <motion.span
-                variants={{
-                  idle: {
-                    scale: 1,
-                  },
-                  hover: {
-                    scale: 1.28,
-                  },
-                }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 260,
-                  damping: 18,
-                }}
-                className="absolute h-[5px] w-[5px] rounded-full bg-soft-violet shadow-[0_0_9px_rgba(143,124,247,0.48)]"
-              />
-
-              <motion.span
-                variants={{
-                  idle: {
-                    scale: 0.7,
-                    opacity: 0,
-                  },
-                  hover: {
-                    scale: 1.55,
-                    opacity: 1,
-                  },
-                }}
-                transition={{
-                  duration: 0.45,
-                  ease: [
-                    0.22,
-                    1,
-                    0.36,
-                    1,
-                  ],
-                }}
-                className="absolute h-[13px] w-[13px] rounded-full border border-soft-violet/25"
-              />
-
-              <motion.span
-                variants={{
-                  idle: {
-                    scale: 0.5,
-                    opacity: 0,
-                  },
-                  hover: {
-                    scale: 1,
-                    opacity: 1,
-                  },
-                }}
-                transition={{
-                  duration: 0.5,
-                }}
-                className="absolute h-7 w-7 rounded-full bg-soft-violet/[0.07] blur-[7px]"
-              />
-            </span>
-
-            {/* HAND-DRAWN HELLO */}
-
-            <motion.svg
-              viewBox="0 0 94 34"
-              fill="none"
-              aria-hidden="true"
-              className="pointer-events-none absolute left-[24px] top-1/2 h-[32px] w-[88px] -translate-y-1/2 overflow-visible"
-            >
-              {/* h */}
-
-              <motion.path
-                d="M3 24 C7 18 10 10 11 4 C11.5 2 11 2 10.5 5 C9.5 11 8.5 18 9 24 C10.5 18 13 14 16 14 C18.5 14 18.5 17 18 20 C17.5 23 18.5 25 21 24"
-                stroke="currentColor"
-                strokeWidth="1.35"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-foreground/70"
-                variants={{
-                  idle: {
-                    pathLength: 0,
-                    opacity: 0,
-                  },
-                  hover: {
-                    pathLength: 1,
-                    opacity: 1,
-                  },
-                }}
-                transition={{
-                  pathLength: {
-                    duration: 0.62,
-                    ease: [
-                      0.65,
-                      0,
-                      0.35,
-                      1,
-                    ],
-                  },
-                  opacity: {
-                    duration: 0.12,
-                  },
-                }}
-              />
-
-              {/* e */}
-
-              <motion.path
-                d="M21 20 C25 17 29 17.5 29 20 C29 22 26 23 22 22 C23 26 28 26 32 22"
-                stroke="currentColor"
-                strokeWidth="1.35"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-foreground/70"
-                variants={{
-                  idle: {
-                    pathLength: 0,
-                    opacity: 0,
-                  },
-                  hover: {
-                    pathLength: 1,
-                    opacity: 1,
-                  },
-                }}
-                transition={{
-                  pathLength: {
-                    duration: 0.32,
-                    delay: 0.42,
-                  },
-                  opacity: {
-                    duration: 0.1,
-                    delay: 0.4,
-                  },
-                }}
-              />
-
-              {/* l l */}
-
-              <motion.path
-                d="M32 22 C36 17 38 8 38 4 C38 2 37 3 37 6 C37 13 37 21 40 24 C43 21 45 11 45 5 C45 2.5 44 3 44 6 C44 14 44 22 48 24"
-                stroke="currentColor"
-                strokeWidth="1.35"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-foreground/70"
-                variants={{
-                  idle: {
-                    pathLength: 0,
-                    opacity: 0,
-                  },
-                  hover: {
-                    pathLength: 1,
-                    opacity: 1,
-                  },
-                }}
-                transition={{
-                  pathLength: {
-                    duration: 0.48,
-                    delay: 0.63,
-                  },
-                  opacity: {
-                    duration: 0.1,
-                    delay: 0.61,
-                  },
-                }}
-              />
-
-              {/* o + exit flourish */}
-
-              <motion.path
-                d="M49 20 C51 16 57 16 59 19 C61 22 58 25 54 25 C50 25 49 22 50 20 C52 17 57 18 60 21 C65 26 73 25 82 21 C86 19 89 18 92 19"
-                stroke="currentColor"
-                strokeWidth="1.35"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-soft-violet"
-                variants={{
-                  idle: {
-                    pathLength: 0,
-                    opacity: 0,
-                  },
-                  hover: {
-                    pathLength: 1,
-                    opacity: 0.9,
-                  },
-                }}
-                transition={{
-                  pathLength: {
-                    duration: 0.58,
-                    delay: 0.94,
-                    ease: [
-                      0.22,
-                      1,
-                      0.36,
-                      1,
-                    ],
-                  },
-                  opacity: {
-                    duration: 0.12,
-                    delay: 0.92,
-                  },
-                }}
-              />
-            </motion.svg>
-          </motion.button>
-
-          {/* ENTRY LABEL */}
-
-          <Link
-            href="/"
-            onClick={(event) => {
-              if (
-                window.location.pathname ===
-                '/'
-              ) {
-                event.preventDefault();
-
-                window.scrollTo({
-                  top: 0,
-                  behavior: 'smooth',
-                });
-
-                window.history.replaceState(
-                  null,
-                  '',
-                  '/',
-                );
-              }
-            }}
-            className="group relative -ml-1 flex flex-col"
-          >
-            <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/75 transition-all duration-500 group-hover:tracking-[0.185em] group-hover:text-foreground">
-              MY SIDE OF THE WEB.
-            </span>
-
-            <span className="mt-[5px] h-px w-full origin-left scale-x-[0.32] bg-gradient-to-r from-soft-violet/70 via-soft-violet/20 to-transparent transition-transform duration-700 ease-out group-hover:scale-x-100" />
-          </Link>
-        </div>
+{/* ============================================================ */}
+{/* NOCTURNE BLOOM — LIVING HEADER                               */}
+{/* ============================================================ */}
 
 
-        {/* -------------------------------------------------------------- */}
-        {/* NAVIGATION                                                     */}
-        {/* -------------------------------------------------------------- */}
+{/* ============================================================ */}
+{/* THE EDITORIAL CONTROL DESK                                    */}
+{/* ============================================================ */}
 
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center md:flex"
-        >
-          <motion.div
-            whileHover={{
-              y: -1,
-              scale: 1.004,
-            }}
-            transition={{
-              duration: 0.3,
-              ease: [
-                0.22,
-                1,
-                0.36,
-                1,
-              ],
-            }}
-            className="relative flex items-center gap-1 overflow-hidden rounded-full border border-foreground/[0.07] bg-white/[0.15] p-1 shadow-[0_10px_35px_rgba(69,54,120,0.04)] backdrop-blur-xl"
-          >
-            {/* MOVING GLASS REFLECTION */}
+<Container className="relative z-10">
+  <MorphingHeaderNavigation />
+</Container>
 
-            <motion.span
-              aria-hidden="true"
-              animate={{
-                x:
-                  pointer.x *
-                  42,
-              }}
-              transition={{
-                type: 'spring',
-                stiffness: 70,
-                damping: 22,
-              }}
-              className="pointer-events-none absolute -top-8 left-1/2 h-16 w-32 -translate-x-1/2 rotate-[-12deg] rounded-full bg-white/[0.17] blur-xl"
-            />
+{/* ============================================================ */}
+{/* RETAIN THE EXISTING HERO → HEADER TRAVELING ARTWORK            */}
+{/* ============================================================ */}
 
-            {/* VIOLET OPTICAL FIELD */}
-
-            <motion.span
-              aria-hidden="true"
-              animate={{
-                x:
-                  pointer.x *
-                  28,
-              }}
-              transition={{
-                type: 'spring',
-                stiffness: 75,
-                damping: 24,
-              }}
-              className="pointer-events-none absolute -bottom-6 left-1/2 h-10 w-24 -translate-x-1/2 rounded-full bg-soft-violet/[0.12] blur-xl"
-            />
-
-            {navigation.map(
-              (item, index) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onPointerEnter={() =>
-                    setActiveTarget(
-                      index + 1,
-                    )
-                  }
-                  onPointerLeave={() =>
-                    setActiveTarget(0)
-                  }
-                  onClick={(event) =>
-                    handleSectionNavigation(
-                      event,
-                      item.href,
-                    )
-                  }
-                  className="group relative rounded-full px-3.5 py-2 text-[12px] text-muted-foreground transition-colors duration-300 hover:text-foreground"
-                >
-                  {/* PHYSICAL HOVER PLATE */}
-
-                  <span className="absolute inset-0 scale-[0.91] rounded-full border border-transparent bg-white/0 opacity-0 shadow-none transition-all duration-400 group-hover:scale-100 group-hover:border-soft-violet/[0.11] group-hover:bg-white/[0.18] group-hover:opacity-100 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_6px_18px_rgba(119,94,220,0.06)]" />
-
-                  {/* LOCAL ENERGY POOL */}
-
-                  <span className="absolute bottom-0 left-1/2 h-3 w-[70%] -translate-x-1/2 translate-y-1/2 scale-x-0 rounded-full bg-soft-violet/[0.16] opacity-0 blur-[7px] transition-all duration-400 group-hover:scale-x-100 group-hover:opacity-100" />
-
-                  <span className="relative z-10 block transition-transform duration-300 group-hover:-translate-y-[1px]">
-                    {item.label}
-                  </span>
-
-                  {/* TINY SIGNAL MARK */}
-
-                  <span className="absolute bottom-[3px] left-1/2 h-[2px] w-[2px] -translate-x-1/2 scale-0 rounded-full bg-soft-violet shadow-[0_0_7px_rgba(143,124,247,0.7)] transition-transform duration-300 group-hover:scale-100" />
-                </Link>
-              ),
-            )}
-          </motion.div>
-        </nav>
-
-        {/* -------------------------------------------------------------- */}
-        {/* CONTACT RECEIVER                                               */}
-        {/* -------------------------------------------------------------- */}
-
-        <a
-          href={`mailto:${siteConfig.email}`}
-          onPointerEnter={() =>
-            setActiveTarget(5)
-          }
-          onPointerLeave={() =>
-            setActiveTarget(0)
-          }
-          className="group relative flex items-center gap-3 overflow-hidden rounded-full border border-foreground/[0.115] bg-white/[0.12] py-2 pl-4 pr-2.5 text-[12px] font-medium text-foreground shadow-[0_8px_28px_rgba(69,54,120,0.035)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-[1px] hover:border-soft-violet/35 hover:bg-white/[0.21] hover:shadow-[0_10px_28px_rgba(109,84,205,0.07)]"
-        >
-          {/* VIOLET RECEIVER GLOW */}
-
-          <span className="pointer-events-none absolute -right-4 top-1/2 h-14 w-20 -translate-y-1/2 rounded-full bg-soft-violet/[0.09] blur-xl transition-all duration-500 group-hover:scale-125 group-hover:bg-soft-violet/[0.18]" />
-
-          {/* COOL BLUE RESPONSE */}
-
-          <span className="pointer-events-none absolute right-3 top-1/2 h-8 w-8 -translate-y-1/2 scale-75 rounded-full bg-cool-blue/[0.08] opacity-0 blur-lg transition-all duration-500 group-hover:scale-125 group-hover:opacity-100" />
-
-          <span className="relative z-10">
-            Let&apos;s talk
-          </span>
-
-          <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full border border-soft-violet/25 bg-soft-violet/[0.07] transition-all duration-500 group-hover:rotate-[12deg] group-hover:border-soft-violet/45 group-hover:bg-soft-violet/[0.14]">
-            <span className="absolute h-[16px] w-[16px] rounded-full border border-soft-violet/[0.12] transition-all duration-500 group-hover:scale-125 group-hover:border-soft-violet/25" />
-
-            <span className="absolute h-[9px] w-[9px] rounded-full border border-cool-blue/[0.1] transition-all duration-700 group-hover:-rotate-45 group-hover:scale-150 group-hover:border-cool-blue/25" />
-
-            <span className="h-[4px] w-[4px] rounded-full bg-soft-violet shadow-[0_0_10px_rgba(143,124,247,0.5)] transition-all duration-300 group-hover:scale-150 group-hover:shadow-[0_0_16px_rgba(143,124,247,0.85)]" />
-          </span>
-        </a>
-      </Container>
+      <HeroHeaderHandoff />
     </motion.header>
   );
 }

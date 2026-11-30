@@ -1,12 +1,25 @@
+
 'use client';
 
+import { useRef } from 'react';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 
-import { Container } from '@/components/ui/container';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 
-const experience = [
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/* ============================================================ */
+/* EXPERIENCE DATA — ORIGINAL DETAILS PRESERVED                 */
+/* ============================================================ */
+
+const experiences = [
   {
     period: 'Aug 2026 — Present',
     type: 'Work',
@@ -16,7 +29,6 @@ const experience = [
       'Working with real project requirements through implementation, development workflows, collaboration, and iterative software development.',
     logo: '/images/experience/source-code-logo.png',
     logoAlt: 'Source Code Limited logo',
-    logoClassName: 'h-11 w-[76px]',
     active: true,
   },
   {
@@ -28,7 +40,6 @@ const experience = [
       'Building experience across software engineering, databases, web and mobile development, UX, testing, and collaborative software projects.',
     logo: '/images/experience/sliit-logo.png',
     logoAlt: 'SLIIT logo',
-    logoClassName: 'h-12 w-12',
     active: false,
   },
   {
@@ -40,10 +51,9 @@ const experience = [
       'Completed my secondary education before beginning my path into software engineering.',
     logo: '/images/experience/baduriya-central-college-logo.png',
     logoAlt: 'Baduriya Central College logo',
-    logoClassName: 'h-12 w-12',
     active: false,
   },
-];
+] as const;
 
 const credentials = [
   {
@@ -53,330 +63,482 @@ const credentials = [
     credentialUrl:
       'https://www.credly.com/badges/bf2e9830-db08-4f0e-9c2a-25e23a485b11',
   },
-];
+] as const;
 
-export function Experience() {
-  const reduceMotion = useReducedMotion();
+/* ============================================================ */
+/* SCROLL-REVEALED EXPERIENCE ENTRY                              */
+/* ============================================================ */
+
+function ExperienceEntry({
+  item,
+  index,
+  reduceMotion,
+}: {
+  item: (typeof experiences)[number];
+  index: number;
+  reduceMotion: boolean;
+}) {
+  const number = String(index + 1).padStart(2, '0');
+
+  const accent =
+    index === 1 ? '#A64C61' : '#5A3B8C';
+
+  const reveal = {
+    initial: reduceMotion
+      ? false
+      : { opacity: 0, y: 26 },
+    whileInView: {
+      opacity: 1,
+      y: 0,
+    },
+    viewport: {
+      once: true,
+      amount: 0.15,
+    },
+    transition: {
+      duration: reduceMotion ? 0 : 0.75,
+      ease: EASE,
+    },
+  };
 
   return (
-    <section
-      id="experience"
-      className="relative overflow-hidden bg-soft-lavender pb-12 pt-8 sm:pb-14 sm:pt-10 lg:pb-16 lg:pt-12"
+    <motion.article
+      {...reveal}
+      className="
+        group/experience
+        relative
+        border-b
+        border-nocturne-orchid/20
+        py-9
+        sm:py-12
+        lg:py-14
+      "
     >
-{/* ====================================================== */}
-{/* SECTION ATMOSPHERE                                     */}
-{/* ====================================================== */}
+      {/* TIMELINE NODE — ALIGNED WITH THE RAIL */}
 
-<div
-  aria-hidden="true"
-  className="pointer-events-none absolute inset-0 overflow-hidden"
->
-  {/* localized violet light behind the editorial heading */}
-  <div className="absolute -left-40 top-[14%] h-[24rem] w-[28rem] rounded-full bg-soft-violet/[0.055] blur-[130px]" />
+      <span
+        aria-hidden="true"
+        className="
+          absolute
+          -left-[35px]
+          top-[39px]
+          z-10
+          flex
+          h-4
+          w-4
+          items-center
+          justify-center
+          rounded-full
+          border-[1.5px]
+          border-nocturne-orchid
+          bg-nocturne-ivory
+          transition-transform
+          duration-500
+          group-hover/experience:scale-125
+          sm:-left-[51px]
+          sm:top-[55px]
+          lg:top-[63px]
+        "
+      >
+        <span
+          className="h-[5px] w-[5px] rounded-full"
+          style={{ backgroundColor: accent }}
+        />
+      </span>
 
-  {/* quiet technical light around the timeline */}
-  <div className="absolute right-[4%] top-[30%] h-[24rem] w-[28rem] rounded-full bg-cool-blue/[0.035] blur-[135px]" />
+      {/* QUIET HOVER SURFACE */}
 
-  {/* restrained lower atmosphere */}
-  <div className="absolute bottom-[8%] left-[42%] h-[22rem] w-[30rem] rounded-full bg-soft-violet/[0.04] blur-[140px]" />
-</div>
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute
+          -inset-x-4
+          inset-y-2
+          -z-10
+          rounded-[20px]
+          bg-[#C9C2E3]/0
+          transition-colors
+          duration-500
+          group-hover/experience:bg-[#C9C2E3]/15
+        "
+      />
 
-      <Container className="relative">
-        <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
-          {/* ================================================== */}
-          {/* SECTION INTRO                                      */}
-          {/* ================================================== */}
+      {/* DATE, NUMBER, AND CATEGORY */}
 
-          <motion.div
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, x: -14 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.5 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.6,
+          delay: reduceMotion ? 0 : 0.08,
+          ease: EASE,
+        }}
+        className="flex flex-wrap items-center gap-x-4 gap-y-2"
+      >
+        <span
+          className="
+            font-qadone
+            text-[clamp(1.4rem,2vw,2rem)]
+            leading-none
+          "
+          style={{ color: accent }}
+        >
+          {number}
+        </span>
+
+        <span
+          className="
+            font-pogonia
+            text-[13px]
+            tracking-[0.035em]
+            text-nocturne-midnight/85
+            sm:text-[14px]
+          "
+        >
+          {item.period}
+        </span>
+
+        <span
+          className="
+            rounded-full
+            border
+            border-nocturne-orchid/25
+            bg-white/40
+            px-3
+            py-1.5
+            font-pogonia
+            text-[12px]
+            text-nocturne-orchid
+          "
+        >
+          {item.type}
+        </span>
+      </motion.div>
+
+      {/* LOGO AND EXPERIENCE CONTENT */}
+
+      <div
+        className="
+          mt-6
+          grid
+          gap-5
+          sm:grid-cols-[100px_minmax(0,1fr)]
+          sm:gap-6
+          lg:grid-cols-[118px_minmax(0,1fr)]
+          lg:gap-8
+        "
+      >
+        {/* ORGANISATION LOGO REVEAL */}
+
+        <motion.div
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, scale: 0.88, y: 15 }
+          }
+          whileInView={{
+            opacity: 1,
+            scale: 1,
+            y: 0,
+          }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.7,
+            delay: reduceMotion ? 0 : 0.12,
+            ease: EASE,
+          }}
+          className="
+            relative
+            flex
+            h-[94px]
+            w-[100px]
+            items-center
+            justify-center
+            overflow-hidden
+            rounded-[18px]
+            border
+            border-nocturne-orchid/20
+            bg-white/55
+            shadow-[0_8px_28px_rgba(90,59,140,0.06)]
+            transition-[border-color,transform,box-shadow]
+            duration-500
+            group-hover/experience:-translate-y-1
+            group-hover/experience:border-nocturne-orchid/45
+            group-hover/experience:shadow-[0_15px_36px_rgba(90,59,140,0.11)]
+            lg:h-[105px]
+            lg:w-[118px]
+          "
+        >
+          <Image
+            src={item.logo}
+            alt={item.logoAlt}
+            fill
+            sizes="(max-width: 1024px) 100px, 118px"
+            className="object-contain p-4"
+          />
+
+          <span
+            aria-hidden="true"
+            className="
+              absolute
+              inset-x-5
+              bottom-0
+              h-px
+              bg-gradient-to-r
+              from-transparent
+              via-[#D8C7A1]/70
+              to-transparent
+            "
+          />
+        </motion.div>
+
+        {/* EDITORIAL TEXT REVEAL */}
+
+        <div className="min-w-0">
+          <motion.h3
             initial={
               reduceMotion
                 ? false
-                : {
-                    opacity: 0,
-                    y: 24,
-                  }
+                : { opacity: 0, y: 22 }
             }
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-              amount: 0.25,
-            }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
             transition={{
-              duration: 0.7,
-              ease: [0.22, 1, 0.36, 1],
+              duration: reduceMotion ? 0 : 0.75,
+              delay: reduceMotion ? 0 : 0.15,
+              ease: EASE,
             }}
-            className="relative"
+            className="
+              font-pogonia
+              text-[clamp(1.55rem,2.3vw,2.65rem)]
+              leading-[1.16]
+              tracking-[-0.035em]
+              text-nocturne-midnight
+            "
           >
-            {/* section signal */}
-            <div className="flex items-center gap-3">
-              <span className="relative flex h-1.5 w-1.5">
-                <motion.span
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-soft-violet"
-                  animate={
-                    reduceMotion
-                      ? undefined
-                      : {
-                          scale: [1, 2.4, 1],
-                          opacity: [0.35, 0, 0.35],
-                        }
-                  }
-                  transition={{
-                    duration: 2.8,
-                    repeat: Infinity,
-                    ease: 'easeOut',
-                  }}
-                />
+            {item.role}
+          </motion.h3>
 
-                <span className="relative h-1.5 w-1.5 rounded-full bg-soft-violet shadow-[0_0_9px_rgba(124,108,242,0.35)]" />
-              </span>
+          <motion.p
+            initial={
+              reduceMotion
+                ? false
+                : { opacity: 0, y: 12 }
+            }
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.7,
+              delay: reduceMotion ? 0 : 0.25,
+              ease: EASE,
+            }}
+            className="
+              mt-3
+              font-pogonia
+              text-[clamp(16px,1.3vw,19px)]
+              leading-[1.5]
+              text-nocturne-orchid
+            "
+          >
+            {item.organisation}
+          </motion.p>
 
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-soft-violet">
-                Experience / 04
-              </p>
+          <motion.p
+            initial={
+              reduceMotion
+                ? false
+                : { opacity: 0, y: 15 }
+            }
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.7,
+              delay: reduceMotion ? 0 : 0.32,
+              ease: EASE,
+            }}
+            className="
+              mt-5
+              max-w-[690px]
+              font-pogonia
+              text-[clamp(15px,1.2vw,18px)]
+              leading-[1.75]
+              text-nocturne-midnight/80
+            "
+          >
+            {item.description}
+          </motion.p>
+        </div>
+      </div>
 
-              <span className="h-px w-9 bg-gradient-to-r from-soft-violet/55 to-transparent" />
-            </div>
+      {/* SUBTLE BOTTOM TRACE */}
 
-            {/* heading */}
-            <div className="relative mt-5">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-16 top-[28%] -z-10 h-32 w-72 rounded-full bg-soft-violet/[0.055] blur-[55px]"
-              />
+      <span
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute
+          bottom-0
+          left-0
+          h-[2px]
+          w-full
+          origin-left
+          scale-x-0
+          bg-gradient-to-r
+          from-nocturne-orchid
+          via-nocturne-rose
+          to-transparent
+          transition-transform
+          duration-700
+          group-hover/experience:scale-x-100
+        "
+      />
+    </motion.article>
+  );
+}
 
-              <h2 className="max-w-md font-serif text-[clamp(2.6rem,4.5vw,4.5rem)] leading-[0.95] tracking-[-0.045em] text-foreground">
-                Experience that shapes
+/* ============================================================ */
+/* EXPERIENCE — ONE CONTINUOUS SCROLLING COMPOSITION             */
+/* ============================================================ */
 
-                <span className="relative block text-muted-foreground">
-                   how I build.
+export function Experience() {
+  const reduceMotion = Boolean(useReducedMotion());
 
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-3 left-0 h-px w-[42%] bg-gradient-to-r from-soft-violet/65 via-soft-violet/25 to-transparent"
-                  />
-                </span>
-              </h2>
-            </div>
+  const sectionRef = useRef<HTMLElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
 
-            <p className="mt-8 max-w-sm text-sm leading-7 text-muted-foreground">
-              Professional experience, education, and continued learning —
-              each contributing to how I approach products, implementation,
-              and collaborative development.
-            </p>
+  /* Scroll progress across the section, for a subtle
+     editorial movement of the left-hand heading. */
 
-            {/* quiet philosophy marker */}
-            <div className="mt-10 hidden items-center gap-3 lg:flex">
-              <span className="h-px w-8 bg-soft-violet/25" />
+  const { scrollYProgress: sectionScroll } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
 
-              <span className="text-[8px] font-semibold uppercase tracking-[0.2em] text-soft-violet/55">
-                Learn · Apply · Refine
-              </span>
-            </div>
-          </motion.div>
+  const smoothSectionProgress = useSpring(sectionScroll, {
+    stiffness: 100,
+    damping: 30,
+    mass: 0.65,
+  });
 
+  const headingY = useTransform(
+    smoothSectionProgress,
+    [0, 0.25, 0.65, 1],
+    [28, 0, 0, -16],
+  );
+
+  const headingScale = useTransform(
+    smoothSectionProgress,
+    [0, 0.3, 1],
+    [0.975, 1, 0.985],
+  );
+
+  /* The timeline line is driven by the position of
+     its own content, not by a fixed-duration animation. */
+
+  const { scrollYProgress: timelineScroll } = useScroll({
+    target: timelineRef,
+    offset: ['start 78%', 'end 65%'],
+  });
+
+  const smoothTimelineProgress = useSpring(timelineScroll, {
+    stiffness: 90,
+    damping: 27,
+    mass: 0.65,
+  });
+
+  return (
+    <section
+      ref={sectionRef}
+      id="experience"
+      className="
+        relative
+        isolate
+        overflow-hidden
+        bg-nocturne-ivory
+        pb-24
+        pt-20
+        text-nocturne-midnight
+        sm:pb-32
+        sm:pt-24
+        lg:pt-28
+      "
+    >
+      {/* ====================================================== */}
+      {/* SHARED NOCTURNE BLOOM ATMOSPHERE                        */}
+      {/* ====================================================== */}
+
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute
+          inset-0
+          -z-10
+          overflow-hidden
+        "
+      >
+        <div
+          className="
+            absolute
+            -left-[12%]
+            top-[5%]
+            h-[35rem]
+            w-[35rem]
+            rounded-full
+            bg-[#C9C2E3]/25
+            blur-[145px]
+          "
+        />
+
+        <div
+          className="
+            absolute
+            -right-[12%]
+            top-[46%]
+            h-[30rem]
+            w-[30rem]
+            rounded-full
+            bg-[#A64C61]/[0.055]
+            blur-[140px]
+          "
+        />
+      </div>
+
+      {/* ====================================================== */}
+      {/* SINGLE EDITORIAL COMPOSITION                            */}
+      {/* ====================================================== */}
+
+      <div
+        className="
+          relative
+          mx-auto
+          w-[92%]
+          max-w-[1650px]
+          2xl:w-[90%]
+        "
+      >
+        <div
+          className="
+            grid
+            items-start
+            gap-12
+            lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)]
+            lg:gap-16
+            xl:gap-24
+          "
+        >
           {/* ================================================== */}
-          {/* EXPERIENCE + CREDENTIALS                           */}
+          {/* LEFT — STICKY EDITORIAL IDENTITY                    */}
           {/* ================================================== */}
 
-          <div>
-            {/* ================================================= */}
-            {/* EXPERIENCE TIMELINE                               */}
-            {/* ================================================= */}
-
-            <div className="relative border-t border-soft-violet/[0.13]">
-              {/* permanent timeline rail */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 left-[132px] top-0 hidden w-px bg-gradient-to-b from-soft-violet/35 via-soft-violet/16 to-transparent sm:block"
-              />
-
-              {experience.map((item, index) => {
-                const itemNumber = String(index + 1).padStart(2, '0');
-
-                return (
-                  <motion.article
-                    key={`${item.role}-${item.organisation}`}
-                    initial={
-                      reduceMotion
-                        ? false
-                        : {
-                            opacity: 0,
-                            y: 18,
-                          }
-                    }
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    viewport={{
-                      once: true,
-                      amount: 0.3,
-                    }}
-                    transition={{
-                      delay: index * 0.07,
-                      duration: 0.6,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="group/experience relative grid gap-5 overflow-hidden border-b border-soft-violet/[0.11] py-7 sm:grid-cols-[120px_1fr]"
-                  >
-                    {/* ----------------------------------------- */}
-                    {/* ROW ATMOSPHERE                            */}
-                    {/* ----------------------------------------- */}
-
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-soft-violet/[0.012] via-transparent to-cool-blue/[0.008] transition-colors duration-700 group-hover/experience:from-soft-violet/[0.065] group-hover/experience:via-soft-violet/[0.022] group-hover/experience:to-cool-blue/[0.035]"
-                    />
-
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-24 top-1/2 -z-10 h-28 w-72 -translate-y-1/2 rounded-full bg-soft-violet/0 blur-[55px] transition-colors duration-700 group-hover/experience:bg-soft-violet/[0.055]"
-                    />
-
-                    {/* travelling signal */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-0 top-0 h-px w-20 -translate-x-full bg-gradient-to-r from-transparent via-soft-violet to-cool-blue opacity-0 transition-[transform,opacity] duration-1000 ease-out group-hover/experience:translate-x-[850%] group-hover/experience:opacity-70"
-                    />
-
-                    {/* ----------------------------------------- */}
-                    {/* PERIOD                                    */}
-                    {/* ----------------------------------------- */}
-
-                    <div className="relative">
-                      <span className="block text-[10px] uppercase tracking-[0.16em] text-muted-foreground/65 transition-colors duration-500 group-hover/experience:text-foreground/65">
-                        {item.period}
-                      </span>
-
-                      <div className="mt-2 flex items-center gap-2">
-                        {item.active ? (
-                          <span className="relative flex h-1.5 w-1.5">
-                            <motion.span
-                              aria-hidden="true"
-                              className="absolute inset-0 rounded-full bg-soft-violet"
-                              animate={
-                                reduceMotion
-                                  ? undefined
-                                  : {
-                                      scale: [1, 2.5, 1],
-                                      opacity: [0.5, 0, 0.5],
-                                    }
-                              }
-                              transition={{
-                                duration: 2.3,
-                                repeat: Infinity,
-                                ease: 'easeOut',
-                              }}
-                            />
-
-                            <span className="relative h-1.5 w-1.5 rounded-full bg-soft-violet shadow-[0_0_8px_rgba(124,108,242,0.50)]" />
-                          </span>
-                        ) : (
-                          <span className="h-1 w-1 rounded-full bg-soft-violet/40 transition-[background-color,box-shadow] duration-500 group-hover/experience:bg-soft-violet group-hover/experience:shadow-[0_0_7px_rgba(124,108,242,0.35)]" />
-                        )}
-
-                        <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-soft-violet/75 transition-colors duration-500 group-hover/experience:text-soft-violet">
-                          {item.type}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* ----------------------------------------- */}
-                    {/* ENTRY                                     */}
-                    {/* ----------------------------------------- */}
-
-                    <div className="relative flex items-start gap-4">
-                      {/* timeline node */}
-                      <div className="relative z-10 mt-1 hidden w-3 shrink-0 items-center justify-center sm:flex">
-                        <span className="absolute h-5 w-5 rounded-full bg-soft-lavender" />
-
-                        <span
-                          className={`relative h-1.5 w-1.5 rounded-full transition-[background-color,box-shadow,transform] duration-500 group-hover/experience:scale-125 ${
-                            item.active
-                              ? 'bg-soft-violet shadow-[0_0_9px_rgba(124,108,242,0.55)]'
-                              : 'bg-soft-violet/45 group-hover/experience:bg-soft-violet group-hover/experience:shadow-[0_0_8px_rgba(124,108,242,0.38)]'
-                          }`}
-                        />
-                      </div>
-
-                      {/* entry number */}
-                      <span className="mt-1 shrink-0 text-[10px] font-semibold text-soft-violet/70 transition-[color,transform] duration-500 group-hover/experience:translate-x-0.5 group-hover/experience:text-soft-violet">
-                        {itemNumber}
-                      </span>
-
-                      {/* logo */}
-                      <div className="group/logo relative flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-soft-violet/[0.10] bg-white/20 transition-[border-color,background-color,box-shadow,transform] duration-500 group-hover/experience:-translate-y-0.5 group-hover/experience:border-soft-violet/25 group-hover/experience:bg-white/35 group-hover/experience:shadow-[0_8px_28px_rgba(124,108,242,0.08)]">
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-soft-violet/[0.035] via-transparent to-cool-blue/[0.025] opacity-70 transition-opacity duration-500 group-hover/experience:opacity-100"
-                        />
-
-                        <div
-                          className={`relative ${item.logoClassName} transition-transform duration-500 ease-out group-hover/experience:scale-[1.04]`}
-                        >
-                          <Image
-                            src={item.logo}
-                            alt={item.logoAlt}
-                            fill
-                            sizes="96px"
-                            className="object-contain"
-                          />
-                        </div>
-
-                        <span
-                          aria-hidden="true"
-                          className="absolute bottom-0 left-1/2 h-px w-8 -translate-x-1/2 bg-gradient-to-r from-transparent via-soft-violet/45 to-transparent transition-[width,opacity] duration-500 group-hover/experience:w-14 group-hover/experience:opacity-100"
-                        />
-                      </div>
-
-                      {/* content */}
-                      <div className="min-w-0 flex-1">
-                        <div className="relative w-fit">
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -inset-x-3 -inset-y-2 -z-10 rounded-full bg-soft-violet/[0.025] blur-xl transition-[background-color,transform] duration-500 group-hover/experience:scale-110 group-hover/experience:bg-soft-violet/[0.08]"
-                          />
-
-                          <h3 className="text-base font-semibold text-foreground transition-[color,transform] duration-500 group-hover/experience:translate-x-0.5 group-hover/experience:text-[#5949d2]">
-                            {item.role}
-                          </h3>
-
-                          <span
-                            aria-hidden="true"
-                            className="absolute -bottom-1 left-0 h-px w-8 bg-gradient-to-r from-soft-violet/45 to-transparent transition-[width,opacity] duration-500 group-hover/experience:w-16 group-hover/experience:opacity-100"
-                          />
-                        </div>
-
-                        <p className="mt-2 text-sm text-muted-foreground transition-colors duration-500 group-hover/experience:text-foreground/70">
-                          {item.organisation}
-                        </p>
-
-                        <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground transition-colors duration-500 group-hover/experience:text-foreground/65">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </div>
-
-            {/* ================================================= */}
-            {/* CREDENTIALS                                       */}
-            {/* ================================================= */}
-
+          <div className="relative min-w-0">
             <motion.div
               initial={
                 reduceMotion
                   ? false
-                  : {
-                      opacity: 0,
-                      y: 18,
-                    }
+                  : { opacity: 0, y: 30 }
               }
               whileInView={{
                 opacity: 1,
@@ -384,85 +546,401 @@ export function Experience() {
               }}
               viewport={{
                 once: true,
-                amount: 0.3,
+                amount: 0.2,
               }}
               transition={{
-                duration: 0.6,
-                ease: [0.22, 1, 0.36, 1],
+                duration: reduceMotion ? 0 : 0.8,
+                ease: EASE,
               }}
-              className="mt-10"
+              className="
+                relative
+                lg:sticky
+                lg:top-[170px]
+              "
             >
-              <div className="flex items-end justify-between border-b border-soft-violet/[0.13] pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="h-1 w-1 rounded-full bg-soft-violet/65 shadow-[0_0_5px_rgba(124,108,242,0.25)]" />
+              <motion.div
+                style={
+                  reduceMotion
+                    ? undefined
+                    : {
+                        y: headingY,
+                        scale: headingScale,
+                      }
+                }
+                className="origin-left"
+              >
+                {/* EDITORIAL SECTION LABEL */}
 
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-soft-violet">
-                      Credentials
-                    </p>
+                <div className="flex items-center gap-4">
+                  <span
+                    className="
+                      font-pogonia
+                      text-[13px]
+                      uppercase
+                      tracking-[0.1em]
+                      text-nocturne-orchid
+                    "
+                  >
+                    04 / The journey so far
+                  </span>
 
-                    <span className="h-px w-6 bg-gradient-to-r from-soft-violet/40 to-transparent" />
-                  </div>
-
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Continued learning beyond the core curriculum.
-                  </p>
+                  <span
+                    aria-hidden="true"
+                    className="
+                      h-px
+                      w-12
+                      bg-gradient-to-r
+                      from-nocturne-rose/70
+                      to-transparent
+                    "
+                  />
                 </div>
 
-                <span className="rounded-full border border-soft-violet/[0.12] bg-soft-violet/[0.025] px-2 py-1 text-[9px] font-medium tracking-[0.14em] text-soft-violet/60">
-                  {String(credentials.length).padStart(2, '0')}
+                {/* LARGE HEADING — MASKED TEXT ENTRANCE */}
+
+                <h2
+                  className="
+                    mt-7
+                    font-belyga
+                    text-[clamp(3.7rem,5.3vw,7rem)]
+                    font-normal
+                    leading-[1.07]
+                    tracking-[-0.045em]
+                    text-nocturne-midnight
+                  "
+                >
+                  <span className="block overflow-hidden pb-1">
+                    <motion.span
+                      initial={
+                        reduceMotion
+                          ? false
+                          : { y: '105%', opacity: 0 }
+                      }
+                      whileInView={{
+                        y: '0%',
+                        opacity: 1,
+                      }}
+                      viewport={{
+                        once: true,
+                        amount: 0.2,
+                      }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.9,
+                        ease: EASE,
+                      }}
+                      className="block"
+                    >
+                      A little
+                    </motion.span>
+                  </span>
+
+                  <span className="block overflow-hidden pb-2">
+                    <motion.span
+                      initial={
+                        reduceMotion
+                          ? false
+                          : { y: '105%', opacity: 0 }
+                      }
+                      whileInView={{
+                        y: '0%',
+                        opacity: 1,
+                      }}
+                      viewport={{
+                        once: true,
+                        amount: 0.2,
+                      }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.95,
+                        delay: reduceMotion ? 0 : 0.12,
+                        ease: EASE,
+                      }}
+                      className="
+                        block
+                        text-nocturne-orchid
+                      "
+                    >
+                      backstory.
+                    </motion.span>
+                  </span>
+                </h2>
+
+                {/* SUPPORTING INTRODUCTION */}
+
+                <motion.p
+                  initial={
+                    reduceMotion
+                      ? false
+                      : { opacity: 0, y: 18 }
+                  }
+                  whileInView={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  viewport={{
+                    once: true,
+                    amount: 0.2,
+                  }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.75,
+                    delay: reduceMotion ? 0 : 0.24,
+                    ease: EASE,
+                  }}
+                  className="
+                    mt-6
+                    max-w-[390px]
+                    font-pogonia
+                    text-[clamp(17px,1.35vw,20px)]
+                    leading-[1.7]
+                    text-nocturne-midnight/80
+                  "
+                >
+                  A few places, plenty of learning,
+                  and a lot still ahead.
+                </motion.p>
+
+                {/* DECORATIVE LINE — NOT A SECOND TIMELINE */}
+
+                <motion.div
+                  initial={
+                    reduceMotion
+                      ? false
+                      : { scaleX: 0 }
+                  }
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 1,
+                    delay: reduceMotion ? 0 : 0.4,
+                    ease: EASE,
+                  }}
+                  aria-hidden="true"
+                  className="
+                    mt-9
+                    h-px
+                    w-[65%]
+                    origin-left
+                    bg-gradient-to-r
+                    from-nocturne-orchid/65
+                    via-nocturne-rose/40
+                    to-transparent
+                  "
+                />
+              </motion.div>
+            </motion.div>
+          </div>
+
+          {/* ================================================== */}
+          {/* RIGHT — ACTUAL EXPERIENCE TIMELINE                  */}
+          {/* ================================================== */}
+
+          <div className="relative min-w-0">
+            <div
+              ref={timelineRef}
+              className="
+                relative
+                pl-10
+                sm:pl-14
+              "
+            >
+              {/* FAINT PERMANENT TIMELINE RAIL */}
+
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  bottom-0
+                  left-[12px]
+                  top-0
+                  w-px
+                  bg-nocturne-orchid/20
+                "
+              />
+
+              {/* SCROLL-DRIVEN TIMELINE PROGRESS */}
+
+              <motion.div
+                aria-hidden="true"
+                style={{
+                  scaleY: reduceMotion
+                    ? 1
+                    : smoothTimelineProgress,
+                }}
+                className="
+                  pointer-events-none
+                  absolute
+                  bottom-0
+                  left-[11px]
+                  top-0
+                  w-[3px]
+                  origin-top
+                  rounded-full
+                  bg-gradient-to-b
+                  from-[#5A3B8C]
+                  via-[#A64C61]
+                  to-[#C9C2E3]
+                "
+              />
+
+              {/* EXPERIENCE ENTRIES */}
+
+              {experiences.map((item, index) => (
+                <ExperienceEntry
+                  key={`${item.role}-${item.organisation}`}
+                  item={item}
+                  index={index}
+                  reduceMotion={reduceMotion}
+                />
+              ))}
+            </div>
+
+            {/* ================================================= */}
+            {/* CREDENTIAL — NATURAL TIMELINE CONTINUATION        */}
+            {/* ================================================= */}
+
+            <motion.div
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0, y: 28 }
+              }
+              whileInView={{
+                opacity: 1,
+                y: 0,
+              }}
+              viewport={{
+                once: true,
+                amount: 0.15,
+              }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.8,
+                ease: EASE,
+              }}
+              className="
+                mt-12
+                pl-10
+                sm:mt-16
+                sm:pl-14
+              "
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  className="
+                    font-pogonia
+                    text-[13px]
+                    uppercase
+                    tracking-[0.09em]
+                    text-nocturne-orchid
+                  "
+                >
+                  A little extra learning
                 </span>
+
+                <span
+                  aria-hidden="true"
+                  className="
+                    h-px
+                    w-12
+                    bg-gradient-to-r
+                    from-nocturne-rose/60
+                    to-transparent
+                  "
+                />
               </div>
 
-              {credentials.map((credential) => (
-                <a
-                  key={`${credential.title}-${credential.issuer}`}
-                  href={credential.credentialUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group/credential relative grid gap-4 overflow-hidden border-b border-soft-violet/[0.11] py-5 sm:grid-cols-[1fr_auto] sm:items-center"
-                >
-                  {/* credential atmosphere */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-soft-violet/[0.012] via-transparent to-cool-blue/[0.008] transition-colors duration-500 group-hover/credential:from-soft-violet/[0.06] group-hover/credential:to-cool-blue/[0.025]"
-                  />
+              <h3
+                className="
+                  mt-4
+                  font-belyga
+                  text-[clamp(2.5rem,3.5vw,4.5rem)]
+                  leading-[1.12]
+                  text-nocturne-midnight
+                "
+              >
+                Credentials.
+              </h3>
 
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 left-0 h-px w-0 bg-gradient-to-r from-soft-violet via-[#a99cff] to-cool-blue transition-[width] duration-700 ease-out group-hover/credential:w-full"
-                  />
-
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="h-1 w-1 rounded-full bg-soft-violet/45 transition-[background-color,box-shadow,transform] duration-500 group-hover/credential:scale-125 group-hover/credential:bg-soft-violet group-hover/credential:shadow-[0_0_7px_rgba(124,108,242,0.45)]" />
-
-                      <h3 className="text-sm font-semibold text-foreground transition-[color,transform] duration-500 group-hover/credential:translate-x-0.5 group-hover/credential:text-[#5949d2]">
+              <div className="mt-7">
+                {credentials.map((credential) => (
+                  <a
+                    key={`${credential.title}-${credential.issuer}`}
+                    href={credential.credentialUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="
+                      group/credential
+                      flex
+                      flex-wrap
+                      items-center
+                      justify-between
+                      gap-5
+                      border-y
+                      border-nocturne-orchid/20
+                      py-7
+                      transition-[border-color,background-color]
+                      duration-300
+                      hover:border-nocturne-orchid/50
+                      focus-visible:outline-2
+                      focus-visible:outline-offset-4
+                      focus-visible:outline-nocturne-orchid
+                    "
+                  >
+                    <div>
+                      <h4
+                        className="
+                          font-pogonia
+                          text-[clamp(19px,1.7vw,25px)]
+                          leading-[1.35]
+                          text-nocturne-midnight
+                        "
+                      >
                         {credential.title}
-                      </h3>
+                      </h4>
+
+                      <p
+                        className="
+                          mt-2
+                          font-pogonia
+                          text-[15px]
+                          text-nocturne-midnight/75
+                        "
+                      >
+                        {credential.issuer}
+                        {' · '}
+                        {credential.issued}
+                      </p>
                     </div>
 
-                    <p className="ml-3 mt-1 text-xs text-muted-foreground">
-                      {credential.issuer} · {credential.issued}
-                    </p>
-                  </div>
+                    <span
+                      className="
+                        flex
+                        items-center
+                        gap-3
+                        font-pogonia
+                        text-[15px]
+                        text-nocturne-orchid
+                      "
+                    >
+                      View credential
 
-                  <span className="flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors duration-500 group-hover/credential:text-[#5949d2]">
-                    View credential
-
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-soft-violet/[0.15] bg-white/15 transition-[border-color,background-color,box-shadow,transform] duration-500 group-hover/credential:-translate-y-0.5 group-hover/credential:translate-x-0.5 group-hover/credential:border-soft-violet/35 group-hover/credential:bg-soft-violet/[0.08] group-hover/credential:shadow-[0_0_18px_rgba(124,108,242,0.10)]">
                       <ArrowUpRight
-                        size={12}
-                        className="transition-transform duration-500 group-hover/credential:-translate-y-0.5 group-hover/credential:translate-x-0.5"
+                        size={20}
+                        aria-hidden="true"
+                        className="
+                          transition-transform
+                          duration-300
+                          group-hover/credential:-translate-y-1
+                          group-hover/credential:translate-x-1
+                        "
                       />
                     </span>
-                  </span>
-                </a>
-              ))}
+                  </a>
+                ))}
+              </div>
             </motion.div>
           </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

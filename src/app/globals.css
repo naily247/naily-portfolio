@@ -1,29 +1,81 @@
+
 @import "tailwindcss";
+
+
+/* ================================================================
+   CUSTOM LOCAL FONTS — NAILY PORTFOLIO
+   ================================================================ */
+
+/* POGONIA */
+
+@font-face {
+  font-family: "Pogonia";
+  src: url("/fonts/pogonia/Pogonia-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* QADONE */
+
+@font-face {
+  font-family: "Qadone";
+  src: url("/fonts/qodone/qadone.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* BELYGA */
+
+@font-face {
+  font-family: "Belyga";
+  src: url("/fonts/belyga/BelygaRegular-BLwDl.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* CRANES */
+
+@font-face {
+  font-family: "Cranes";
+  src: url("/fonts/Cranes/cranes.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* MOLING */
+
+@font-face {
+  font-family: "Moling";
+  src: url("/fonts/Moling/Moling-ARDlp.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ================================================================
+   GLOBAL DESIGN TOKENS
+   ================================================================ */
 
 :root {
   /* ================================================================
-     CORE CANVAS
+     EXISTING PORTFOLIO COLORS
+     Temporarily retained for compatibility with current sections.
      ================================================================ */
 
-  --background: #e6e0f2;
+  --background: #ded6ee;
   --foreground: #101116;
 
-  /*
-    The main portfolio canvas.
-
-    background, surface and soft-lavender intentionally share
-    one base so light sections read as one continuous environment.
-  */
---background: #ded6ee;
---surface: #ded6ee;
---soft-lavender: #ded6ee;
+  --surface: #ded6ee;
+  --soft-lavender: #ded6ee;
 
   --muted-foreground: #656574;
   --ink: #090a0e;
 
-  /* ================================================================
-     IDENTITY / SIGNAL SYSTEM
-     ================================================================ */
+  /* Existing identity and signal colors */
 
   --accent: #6f5df4;
 
@@ -37,18 +89,44 @@
 
   --soft-pink: #e86fa8;
 
-  /* ================================================================
-     DEPTH SURFACES
+  /* Existing depth surfaces */
 
-     These are no longer alternate page backgrounds.
-     Use them only for cards, glass layers and local depth.
+  --lavender-surface: #d3c8e6;
+  --lavender-deep: #c3b5dc;
+
+  /* ================================================================
+     NOCTURNE BLOOM — PORTFOLIO REDESIGN V2
+
+     The selected palette.
+     These tokens will gradually replace the older color system.
      ================================================================ */
 
---lavender-surface: #d3c8e6;
---lavender-deep: #c3b5dc;
+  /* Main dark foundation */
+  --nocturne-midnight: #0e0b1d;
+
+  /* Primary identity purple */
+  --nocturne-orchid: #5a3b8c;
+
+  /* Secondary rose accent */
+  --nocturne-rose: #a64c61;
+
+  /* Soft lavender */
+  --nocturne-lilac: #c9c2e3;
+
+  /* Light foreground and warm highlights */
+  --nocturne-ivory: #f1dde0;
+
+  /* Selective interactive violet */
+  --nocturne-electric: #9d71e8;
 }
 
+/* ================================================================
+   TAILWIND CSS 4 THEME MAPPING
+   ================================================================ */
+
 @theme inline {
+  /* Existing semantic colors */
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -71,13 +149,24 @@
   --color-lavender-surface: var(--lavender-surface);
   --color-lavender-deep: var(--lavender-deep);
 
+  /* Nocturne Bloom */
+
+  --color-nocturne-midnight: var(--nocturne-midnight);
+  --color-nocturne-orchid: var(--nocturne-orchid);
+  --color-nocturne-rose: var(--nocturne-rose);
+  --color-nocturne-lilac: var(--nocturne-lilac);
+  --color-nocturne-ivory: var(--nocturne-ivory);
+  --color-nocturne-electric: var(--nocturne-electric);
+
+  /* Typography — existing defaults until font integration */
+
   --font-sans: Arial, Helvetica, sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
 }
 
-/* ==================================================================
+/* ================================================================
    BASE
-   ================================================================== */
+   ================================================================ */
 
 * {
   box-sizing: border-box;
@@ -104,9 +193,9 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ==================================================================
+/* ================================================================
    SELECTION + FOCUS
-   ================================================================== */
+   ================================================================ */
 
 ::selection {
   background: rgba(111, 93, 244, 0.22);
@@ -117,9 +206,9 @@ a {
   outline-offset: 4px;
 }
 
-/* ==================================================================
+/* ================================================================
    ACCESSIBILITY
-   ================================================================== */
+   ================================================================ */
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -134,4 +223,69 @@ a {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ================================================================
+   PORTFOLIO TYPOGRAPHY UTILITIES
+   ================================================================ */
+
+.font-pogonia {
+  font-family: "Pogonia", Arial, sans-serif;
+}
+
+.font-qadone {
+  font-family: "Qadone", Arial, sans-serif;
+}
+
+.font-cranes {
+  font-family: "Cranes", Georgia, serif;
+}
+
+.font-belyga {
+  font-family: "Belyga", Georgia, serif;
+}
+
+.font-moling {
+  font-family: "Moling", Georgia, serif;
+}
+
+
+/* ============================================================
+   NAILY — SHARED ABOUT / FEATURED WORK CANVAS
+
+   Uses the exact background from WorkThemeTransition.
+
+   The fixed background attachment keeps the gradient
+   aligned across the About → Featured Work boundary.
+   ============================================================ */
+
+.portfolio-rose-canvas {
+  background-color: #D5B6C9;
+
+  background-image:
+    radial-gradient(
+      ellipse 64% 68% at 8% 15%,
+      rgba(241, 221, 224, 0.38) 0%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 65% 80% at 92% 42%,
+      rgba(90, 59, 140, 0.15) 0%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 62% 60% at 14% 90%,
+      rgba(166, 76, 97, 0.14) 0%,
+      transparent 76%
+    ),
+    linear-gradient(
+      115deg,
+      #E1C2CE 0%,
+      #D5B6C9 42%,
+      #C2A8C9 75%,
+      #BBA4C8 100%
+    );
+
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }

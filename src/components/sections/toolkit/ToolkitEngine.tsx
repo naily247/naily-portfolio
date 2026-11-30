@@ -12,8 +12,8 @@ import {
 } from './ToolkitEngineScene';
 
 import { ToolkitTechGroups } from './ToolkitTechGroups';
-import { getTechnologyVisual } from './toolkit.visuals';
-
+import { ToolkitToolGlyph } from './ToolkitToolGlyph';
+import type { ArcaneCategory } from './ArcaneToolkitCard';
 /* ================================================== */
 /* TECHNOLOGY DEPLOYMENT DATA                         */
 /* ================================================== */
@@ -364,8 +364,9 @@ const layerDeployments: Record<
   },
 };
 
+
 /* ================================================== */
-/* TECHNOLOGY CARD                                    */
+/* ENCHANTED TECHNOLOGY DEPLOYMENT                    */
 /* ================================================== */
 
 function TechnologyCard({
@@ -373,263 +374,77 @@ function TechnologyCard({
   index,
   position,
   active,
+  layer,
 }: {
   technology: EngineTechnology;
   index: number;
   position: DeploymentPosition;
   active: boolean;
+  layer: ArcaneCategory;
 }) {
-  const visual =
-    getTechnologyVisual(
-      technology.name,
-    );
+  const restingX = position.x * 0.16;
+  const restingY = position.y * 0.14;
 
-  const TechnologyIcon =
-    visual.icon;
+  const restScale = technology.primary ? 0.55 : 0.45;
 
-  /*
-   * RESTING STATE
-   *
-   * Keep the card close to the parent architecture.
-   * It should be visible enough to tempt interaction,
-   * but not compete with the four capability labels.
-   */
-
-  const restingX =
-    position.x * 0.17;
-
-  const restingY =
-    position.y * 0.14;
-
-  const restingScale =
-    technology.primary
-      ? 0.72
-      : 0.66;
-
-  const restingOpacity =
-    technology.primary
-      ? 0.25
-      : 0.13;
-
-  /*
-   * ACTIVE STATE
-   *
-   * Every card becomes clearly readable.
-   * Primary tools remain slightly stronger, but
-   * supporting technologies no longer disappear.
-   */
-
-  const activeOpacity =
-    technology.primary
-      ? 1
-      : 0.94;
+  const opacity = active
+    ? 1
+    : technology.primary
+      ? 0.22
+      : 0.09;
 
   return (
     <div
-      className={[
-  'pointer-events-none absolute',
-  'left-0 top-0',
-  '-translate-x-1/2 -translate-y-1/2',
-  'transition-[transform,opacity,filter]',
-  'ease-[cubic-bezier(0.22,1,0.36,1)]',
-  active
-    ? 'z-[70] duration-700'
-    : technology.primary
-      ? 'z-30 duration-500'
-      : 'z-20 duration-500',
-].join(' ')}
+      className="
+        pointer-events-none
+        absolute
+        left-0
+        top-0
+        z-30
+        transition-[transform,opacity,filter]
+        ease-[cubic-bezier(0.22,1,0.36,1)]
+        will-change-transform
+      "
       style={{
         transform: active
           ? [
-              'translate(-50%, -50%)',
-              `translate3d(${position.x}px, ${position.y}px, 0)`,
+              'translate(-50%,-50%)',
+              `translate3d(${position.x}px,${position.y}px,0)`,
               `rotate(${position.rotate}deg)`,
               'scale(1)',
             ].join(' ')
           : [
-              'translate(-50%, -50%)',
-              `translate3d(${restingX}px, ${restingY}px, 0)`,
-              `rotate(${position.rotate * 0.12}deg)`,
-              `scale(${restingScale})`,
+              'translate(-50%,-50%)',
+              `translate3d(${restingX}px,${restingY}px,0)`,
+              `rotate(${position.rotate * 0.15}deg)`,
+              `scale(${restScale})`,
             ].join(' '),
 
-        opacity: active
-          ? activeOpacity
-          : restingOpacity,
+        opacity,
 
         filter: active
           ? 'blur(0px)'
-          : 'blur(0px)',
+          : 'blur(1px)',
+
+        transitionDuration: active
+          ? '750ms'
+          : '430ms',
 
         transitionDelay: active
-          ? `${index * 55}ms`
-          : `${index * 18}ms`,
+          ? `${index * 75}ms`
+          : `${index * 25}ms`,
       }}
     >
-      <div
-className={[
-  'group/card relative isolate overflow-hidden',
-  'flex h-[62px] min-w-[154px] items-center gap-3',
-  'border border-soft-violet/[0.22]',
-  'px-3.5',
-  'transition-[transform,box-shadow,backdrop-filter]',
-  'duration-300',
-  active
-  ? [
-      'pointer-events-auto',
-      'bg-background',
-      'backdrop-blur-[22px]',
-      'shadow-[0_18px_46px_rgba(65,48,120,0.16)]',
-      'hover:-translate-y-1.5',
-      'hover:shadow-[0_22px_54px_rgba(65,48,120,0.19)]',
-    ].join(' ')
-  : [
-      'bg-background/72',
-      'backdrop-blur-[10px]',
-      'shadow-[0_8px_24px_rgba(65,48,120,0.05)]',
-    ].join(' '),
-].join(' ')}
-      >
-
-        {/* ACTIVE GLASS DEPTH */}
-<span
-  aria-hidden="true"
-  className={[
-    'pointer-events-none absolute inset-[1px]',
-    'transition-opacity duration-500',
-    active
-      ? 'opacity-100'
-      : 'opacity-0',
-  ].join(' ')}
->
-  <span className="absolute inset-x-3 top-0 h-px bg-white/55" />
-
-  <span className="absolute bottom-2 right-2 h-5 w-5 border-b border-r border-soft-violet/[0.16]" />
-</span>
-
-        {/* -------------------------------------------- */}
-        {/* SYSTEM INDEX                                 */}
-        {/* -------------------------------------------- */}
-
-        <span
-          className={[
-            'absolute right-2.5 top-1.5',
-            'font-mono text-[5px]',
-            'tracking-[0.16em]',
-            'text-muted-foreground/30',
-          ].join(' ')}
-        >
-          {String(index + 1).padStart(
-            2,
-            '0',
-          )}
-        </span>
-
-        {/* -------------------------------------------- */}
-        {/* ICON                                         */}
-        {/* -------------------------------------------- */}
-
-        <div
-          className={[
-            'relative flex h-9 w-9 shrink-0',
-            'items-center justify-center',
-            'rounded-lg',
-            'border border-soft-violet/[0.16]',
-            'bg-white/20',
-            'transition-transform duration-300',
-            active
-              ? 'group-hover/card:scale-[1.08]'
-              : '',
-          ].join(' ')}
-        >
-<TechnologyIcon
-  className={[
-    'relative transition-[width,height,transform] duration-300',
-    active
-      ? 'h-[21px] w-[21px]'
-      : 'h-[19px] w-[19px]',
-  ].join(' ')}
-            style={{
-              color: visual.color,
-
-              filter: active
-                ? `drop-shadow(0 0 6px ${visual.color}40)`
-                : undefined,
-            }}
-          />
-        </div>
-
-        {/* -------------------------------------------- */}
-        {/* TECHNOLOGY IDENTITY                          */}
-        {/* -------------------------------------------- */}
-
-        <div className="min-w-0 pr-3">
-          <p
-            className={[
-              'whitespace-nowrap',
-              active
-  ? 'text-[11px] font-semibold'
-  : 'text-[10px] font-semibold',
-              'tracking-[-0.01em]',
-              'text-foreground/90',
-            ].join(' ')}
-          >
-            {technology.name}
-          </p>
-
-          <div className="mt-1 flex items-center gap-1.5">
-            <span className="h-1 w-1 rounded-full bg-soft-violet/65" />
-
-            <span
-              className={[
-                'font-mono text-[5px]',
-                'uppercase tracking-[0.16em]',
-                'text-muted-foreground/45',
-              ].join(' ')}
-            >
-              {technology.primary
-                ? 'active tool'
-                : 'supporting'}
-            </span>
-          </div>
-        </div>
-
-        {/* -------------------------------------------- */}
-        {/* ACTIVE SYSTEM EDGE                           */}
-        {/* -------------------------------------------- */}
-
-        <span
-          className={[
-            'absolute bottom-0 left-0 h-px',
-            'bg-soft-violet/55',
-            'transition-[width,opacity]',
-            'duration-500',
-            active
-              ? 'w-full opacity-100'
-              : 'w-8 opacity-30',
-          ].join(' ')}
-        />
-
-        {/* -------------------------------------------- */}
-        {/* CONNECTION TERMINAL                          */}
-        {/* -------------------------------------------- */}
-
-        <span
-          className={[
-            'absolute -left-[3px] top-1/2',
-            'h-[5px] w-[5px]',
-            '-translate-y-1/2',
-            'rounded-full bg-soft-violet',
-            'transition-opacity duration-300',
-            active
-              ? 'opacity-65'
-              : 'opacity-15',
-          ].join(' ')}
-        />
-      </div>
+      <ToolkitToolGlyph
+        name={technology.name}
+        category={layer}
+        primary={technology.primary}
+        compact
+      />
     </div>
   );
 }
+
 
 /* ================================================== */
 /* LOCAL LAYER DEPLOYMENT                             */
@@ -697,13 +512,14 @@ function LayerTechnologyDeployment({
           }
 
           return (
-            <TechnologyCard
-              key={`${layer}-${technology.name}`}
-              technology={technology}
-              index={index}
-              position={position}
-              active={active}
-            />
+<TechnologyCard
+  key={`${layer}-${technology.name}`}
+  technology={technology}
+  index={index}
+  position={position}
+  active={active}
+  layer={layer}
+/>
           );
         },
       )}

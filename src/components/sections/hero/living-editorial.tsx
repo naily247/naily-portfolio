@@ -1,268 +1,311 @@
 
-"use client";
+'use client';
 
-import { motion } from "motion/react";
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 
-type ArchitectureLayer = "interface" | "backend" | "systems" | null;
+type ArchitectureLayer =
+  | 'interface'
+  | 'backend'
+  | 'systems'
+  | null;
 
 type LivingEditorialProps = {
   activeLayer: ArchitectureLayer;
   reduceMotion: boolean;
 };
 
-const layers = [
-  {
-    id: "interface",
-    number: "01",
-    name: "Interface",
-    subtitle: "What people experience",
-    position: "left-[4%] top-[17%] sm:left-[7%]",
-    accent: "bg-soft-violet",
-  },
-  {
-    id: "backend",
-    number: "02",
-    name: "Backend",
-    subtitle: "What makes it work",
-    position: "right-[3%] top-[43%] sm:right-[5%]",
-    accent: "bg-cool-blue",
-  },
-  {
-    id: "systems",
-    number: "03",
-    name: "Systems",
-    subtitle: "How everything connects",
-    position: "left-[9%] bottom-[10%] sm:left-[13%]",
-    accent: "bg-soft-violet",
-  },
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const dust = [
+  { x: 0, y: 0, size: 2.2, delay: 0 },
+  { x: 24, y: -16, size: 1.5, delay: 0.09 },
+  { x: 43, y: 8, size: 1.2, delay: 0.17 },
+  { x: -19, y: -26, size: 1.4, delay: 0.13 },
+  { x: 62, y: -25, size: 1.8, delay: 0.24 },
+  { x: 10, y: 28, size: 1.1, delay: 0.19 },
+  { x: -33, y: 11, size: 1.5, delay: 0.28 },
+  { x: 37, y: -43, size: 1.2, delay: 0.32 },
 ] as const;
 
 export function LivingEditorial({
-  activeLayer,
   reduceMotion,
 }: LivingEditorialProps) {
-  const connected = activeLayer === "systems";
+  const [greetingStep, setGreetingStep] = useState(0);
 
+useEffect(() => {
+  if (reduceMotion) return;
+
+  const second = window.setTimeout(() => {
+    setGreetingStep(1);
+  }, 3400);
+
+  const third = window.setTimeout(() => {
+    setGreetingStep(2);
+  }, 5900);
+
+  return () => {
+    window.clearTimeout(second);
+    window.clearTimeout(third);
+  };
+}, [reduceMotion]);
+
+const greetingScenes = [
+  {
+    title: 'Oh, hello!',
+    subtitle: 'Fancy finding you here.',
+  },
+  {
+    title: "Didn't see you there.",
+    subtitle: 'Or did I?',
+  },
+  {
+    title: 'Okay, maybe I did.',
+    subtitle: 'Welcome to my little corner.',
+  },
+] as const;
+
+const currentGreeting = greetingScenes[greetingStep];
   return (
     <div
-      className="relative h-[460px] w-full sm:h-[550px] lg:h-[680px]"
-      aria-label="Interactive illustration of interface, backend, and systems architecture"
+      className="
+        relative
+        h-full
+        min-h-[460px]
+        w-full
+        overflow-visible
+        sm:min-h-[520px]
+        lg:min-h-0
+      "
+      aria-label="Naily giving a playful two-finger salute"
     >
-      {/* Quiet editorial framing */}
-      <div className="pointer-events-none absolute inset-x-[5%] top-[5%] flex items-center gap-3">
-        <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-soft-violet/70">
-          An anatomy of building
-        </span>
-        <span className="h-px flex-1 bg-gradient-to-r from-soft-violet/25 to-transparent" />
-        <span className="font-serif text-sm italic text-foreground/35">
-          01—03
-        </span>
-      </div>
+      {/* ================================================== */}
+      {/* SALUTING NAILY — BOTTOM-ANCHORED VISUAL             */}
+      {/* ================================================== */}
 
-      {/* The structural drawing */}
-      <svg
-        viewBox="0 0 600 680"
-        preserveAspectRatio="xMidYMid meet"
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-        aria-hidden="true"
+      <motion.div
+        initial={
+          reduceMotion
+            ? false
+            : {
+                opacity: 0,
+                y: 90,
+                scale: 0.96,
+              }
+        }
+        animate={{
+          opacity: 1,
+          y: 0,
+          scale: 1,
+        }}
+        transition={{
+          duration: reduceMotion ? 0 : 1.15,
+          delay: reduceMotion ? 0 : 0.35,
+          ease: EASE,
+        }}
+        className="
+          pointer-events-none
+          absolute
+          bottom-0
+          right-[-7%]
+          z-10
+          h-[96%]
+          w-[96%]
+          sm:right-[-9%]
+          sm:h-[105%]
+          sm:w-[100%]
+          lg:right-[-12%]
+          lg:h-[112%]
+          lg:w-[108%]
+        "
       >
-        <motion.path
-          d="M 130 175 C 265 115, 405 185, 455 335"
-          fill="none"
-          stroke="#7c6cf2"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeDasharray="5 9"
-          initial={reduceMotion ? false : { pathLength: 0 }}
-          animate={{
-            pathLength: 1,
-            opacity:
-              activeLayer === "interface" || connected ? 0.75 : 0.22,
-          }}
-          transition={{
-            pathLength: { duration: reduceMotion ? 0 : 1.8 },
-            opacity: { duration: 0.45 },
-          }}
+        <Image
+          src="/images/naily-signature-salute.png"
+          alt="Naily with a cheeky expression, greeting visitors with a two-finger salute"
+          fill
+          priority
+          sizes="(max-width: 640px) 96vw, (max-width: 1024px) 80vw, 620px"
+          className="
+            object-contain
+            object-bottom
+            drop-shadow-[0_16px_30px_rgba(48,30,85,0.07)]
+          "
         />
+      </motion.div>
 
-        <motion.path
-          d="M 455 335 C 485 455, 310 575, 165 555"
-          fill="none"
-          stroke="#6d9ee8"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeDasharray="5 9"
-          initial={reduceMotion ? false : { pathLength: 0 }}
-          animate={{
-            pathLength: 1,
-            opacity:
-              activeLayer === "backend" || connected ? 0.75 : 0.22,
-          }}
-          transition={{
-            pathLength: {
-              duration: reduceMotion ? 0 : 1.8,
-              delay: reduceMotion ? 0 : 0.35,
-            },
-            opacity: { duration: 0.45 },
-          }}
-        />
 
-        <motion.path
-          d="M 165 555 C 80 455, 65 280, 130 175"
-          fill="none"
-          stroke="#7c6cf2"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeDasharray="5 9"
-          initial={reduceMotion ? false : { pathLength: 0 }}
-          animate={{
-            pathLength: 1,
-            opacity: connected ? 0.85 : 0.17,
-          }}
-          transition={{
-            pathLength: {
-              duration: reduceMotion ? 0 : 1.8,
-              delay: reduceMotion ? 0 : 0.7,
-            },
-            opacity: { duration: 0.45 },
-          }}
-        />
+{/* ================================================== */}
+{/* CINEMATIC GREETING — ABOVE THE SALUTING PORTRAIT    */}
+{/* ================================================== */}
 
-        {/* A single central architectural form */}
-        <motion.ellipse
-          cx="300"
-          cy="340"
-          rx="120"
-          ry="170"
-          fill="none"
-          stroke="#7c6cf2"
-          strokeWidth="0.8"
-          animate={{
-            opacity: connected ? 0.4 : 0.13,
-            rotate: connected && !reduceMotion ? 8 : 0,
-          }}
-          style={{ transformOrigin: "300px 340px" }}
-          transition={{ duration: 0.9 }}
-        />
-
-        <motion.ellipse
-          cx="300"
-          cy="340"
-          rx="170"
-          ry="100"
-          fill="none"
-          stroke="#6d9ee8"
-          strokeWidth="0.8"
-          animate={{
-            opacity: connected ? 0.38 : 0.12,
-            rotate: connected && !reduceMotion ? -12 : -25,
-          }}
-          style={{ transformOrigin: "300px 340px" }}
-          transition={{ duration: 0.9 }}
-        />
-
-        <motion.circle
-          cx="300"
-          cy="340"
-          r="6"
-          fill="#7c6cf2"
-          animate={{
-            opacity: connected ? 0.8 : 0.3,
-            scale: connected ? 1.25 : 1,
-          }}
-          style={{ transformOrigin: "300px 340px" }}
-          transition={{ duration: 0.45 }}
-        />
-      </svg>
-
-      {/* Central editorial statement */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 w-[70%] -translate-x-1/2 -translate-y-1/2 text-center">
-        <motion.div
-          animate={{
-            opacity: activeLayer ? 0.9 : 0.65,
-            y: activeLayer && !reduceMotion ? -4 : 0,
-          }}
-          transition={{ duration: 0.5 }}
-        >
-          <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-soft-violet/70">
-            Thoughtfully connected
-          </span>
-          <p className="mt-3 font-serif text-[clamp(1.8rem,3vw,3.3rem)] italic leading-[1.05] tracking-[-0.045em] text-foreground/75">
-            Form meets
-            <span className="block">function.</span>
-          </p>
-        </motion.div>
-      </div>
-
-      {/* Three connected architectural layers */}
-      {layers.map((layer, index) => {
-        const selected = activeLayer === layer.id;
-        const emphasized = selected || (connected && layer.id !== "systems");
-
-        return (
-          <motion.div
-            key={layer.id}
-            initial={
-              reduceMotion
-                ? false
-                : { opacity: 0, y: 18, scale: 0.97 }
+<div
+  className="
+    pointer-events-none
+    absolute
+    left-[2%]
+    top-[0%]
+    z-20
+    w-[94%]
+    max-w-[440px]
+    sm:left-[4%]
+    sm:-top-[55px]
+    lg:left-[4%]
+    lg:-top-[125px]
+  "
+  aria-live="polite"
+  aria-atomic="true"
+>
+  <AnimatePresence mode="wait" initial={false}>
+    <motion.div
+      key={greetingStep}
+      initial={
+        reduceMotion
+          ? false
+          : {
+              opacity: 0,
+              y: 22,
+              rotate: -2,
+              scale: 0.94,
             }
-            animate={{
-              opacity: 1,
-              y: emphasized && !reduceMotion ? -5 : 0,
-              scale: emphasized && !reduceMotion ? 1.035 : 1,
-            }}
-            transition={{
-              delay: reduceMotion ? 0 : 0.55 + index * 0.18,
-              duration: 0.6,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className={`absolute ${layer.position} w-[185px] sm:w-[205px]`}
-          >
-            <div
-              className={[
-                "rounded-[1.3rem] border px-4 py-4",
-                "bg-background/65 backdrop-blur-md",
-                "transition-[border-color,box-shadow] duration-500",
-                emphasized
-                  ? "border-soft-violet/40 shadow-[0_14px_45px_rgba(74,58,160,0.10)]"
-                  : "border-foreground/10 shadow-[0_12px_35px_rgba(43,35,90,0.035)]",
-              ].join(" ")}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-semibold tracking-[0.16em] text-soft-violet/70">
-                  {layer.number}
-                </span>
-                <span className={`h-1.5 w-1.5 rounded-full ${layer.accent}`} />
-              </div>
+      }
+      animate={{
+        opacity: 1,
+        y: 0,
+        rotate: 0,
+        scale: 1,
+      }}
+      exit={
+        reduceMotion
+          ? undefined
+          : {
+              opacity: 0,
+              y: -16,
+              rotate: 1,
+              scale: 0.97,
+            }
+      }
+      transition={{
+        duration: reduceMotion ? 0 : 0.52,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      <h2
+        className="
+          max-w-[440px]
+          font-belyga
+          text-[clamp(2.6rem,3.8vw,4.25rem)]
+          leading-[1.03]
+          tracking-[-0.045em]
+          text-[#5A3B8C]
+        "
+      >
+        {currentGreeting.title}
+      </h2>
 
-              <p className="mt-4 font-serif text-[1.55rem] leading-none tracking-[-0.04em] text-foreground/85">
-                {layer.name}
-              </p>
+      <p
+        className="
+          mt-3
+          font-pogonia
+          text-[clamp(16px,1.3vw,19px)]
+          leading-[1.5]
+          tracking-[-0.01em]
+          text-[#0E0B1D]/85
+        "
+      >
+        {currentGreeting.subtitle}
+      </p>
+    </motion.div>
+  </AnimatePresence>
 
-              <p className="mt-2 text-[10px] leading-relaxed text-foreground/50">
-                {layer.subtitle}
-              </p>
+  {/* Delicate editorial underline */}
 
-              <motion.div
-                className="mt-4 h-px origin-left bg-soft-violet/50"
-                animate={{
-                  scaleX: emphasized ? 1 : 0.22,
-                  opacity: emphasized ? 1 : 0.4,
-                }}
-                transition={{ duration: 0.45 }}
-              />
-            </div>
-          </motion.div>
-        );
-      })}
+  <motion.div
+    aria-hidden="true"
+    className="
+      mt-5
+      h-px
+      w-[125px]
+      origin-left
+      bg-[#A64C61]/60
+    "
+    initial={
+      reduceMotion
+        ? false
+        : { scaleX: 0, opacity: 0 }
+    }
+    animate={{
+      scaleX: 1,
+      opacity: 1,
+    }}
+    transition={{
+      duration: reduceMotion ? 0 : 0.7,
+      delay: reduceMotion ? 0 : 0.6,
+    }}
+  />
+</div>
 
-      {/* Small closing annotation */}
-      <div className="pointer-events-none absolute bottom-[1%] right-[5%] text-right">
-        <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-foreground/30">
-          Design · Logic · Architecture
-        </span>
-      </div>
+
+      {/* ================================================== */}
+      {/* FINE GLITTER POWDER — ONE BRIEF REVEAL             */}
+      {/* ================================================== */}
+
+      {!reduceMotion && (
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            left-[32%]
+            top-[15%]
+            z-30
+            h-1
+            w-1
+            sm:left-[33%]
+            lg:left-[27%]
+          "
+        >
+          {dust.map((particle, index) => (
+            <motion.span
+              key={index}
+              className="
+                absolute
+                rounded-full
+              "
+              style={{
+                width: particle.size,
+                height: particle.size,
+                backgroundColor:
+                  index % 3 === 0
+                    ? '#E6D6AB'
+                    : index % 3 === 1
+                      ? '#D8C8ED'
+                      : '#FFFFFF',
+                boxShadow:
+                  '0 0 4px rgba(216,200,237,0.55)',
+              }}
+              initial={{
+                opacity: 0,
+                x: 0,
+                y: 0,
+                scale: 0.4,
+              }}
+              animate={{
+                opacity: [0, 0.8, 0.5, 0],
+                x: particle.x,
+                y: particle.y,
+                scale: [0.4, 1.1, 0.8, 0],
+              }}
+              transition={{
+                duration: 0.95,
+                delay: 1.65 + particle.delay,
+                ease: 'easeOut',
+                times: [0, 0.3, 0.7, 1],
+              }}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

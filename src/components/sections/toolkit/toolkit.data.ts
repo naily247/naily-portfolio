@@ -6,6 +6,7 @@ import type {
   ToolkitTechnology,
 } from './toolkit.types';
 
+
 export const toolkitCategories: ToolkitCategory[] = [
   {
     id: 'interface',
@@ -29,7 +30,7 @@ export const toolkitCategories: ToolkitCategory[] = [
     label: 'Data & Services',
     shortLabel: 'Data',
     description:
-      'Persistence, data modelling, external services, and application infrastructure.',
+      'Databases, persistence, data access, modelling, and integrated external services.',
   },
   {
     id: 'workflow',
@@ -37,9 +38,10 @@ export const toolkitCategories: ToolkitCategory[] = [
     label: 'Tools & Workflow',
     shortLabel: 'Workflow',
     description:
-      'Development workflow, collaboration, delivery, debugging, and product design.',
+      'Development tooling, testing, version control, build systems, and deployment.',
   },
 ];
+
 
 export const toolkitProjects: ToolkitProject[] = [
   {
@@ -238,6 +240,52 @@ export const toolkitTechnologies: ToolkitTechnology[] = [
       'TypeScript',
     ],
     projects: ['eventure'],
+  },
+
+  {
+    id: 'figma',
+    name: 'Figma',
+    category: 'interface',
+    description:
+      'Interface design, prototyping, workflow exploration, and visual product thinking before implementation.',
+    nodeSize: 'primary',
+    position: [-4.55, 2.75, 0.18],
+    accent: 'violet',
+    related: [
+      'react',
+      'react-native',
+      'tailwind',
+    ],
+    usedWith: [
+      'React',
+      'React Native',
+      'Tailwind CSS',
+    ],
+    projects: [
+      'eventure',
+      'eatme',
+    ],
+    featured: true,
+  },
+
+  {
+    id: 'vite',
+    name: 'Vite',
+    category: 'interface',
+    description:
+      'Fast frontend development tooling used for modern React application workflows.',
+    nodeSize: 'supporting',
+    position: [-1.65, 3.25, -0.12],
+    accent: 'violet',
+    related: [
+      'react',
+      'typescript',
+    ],
+    usedWith: [
+      'React',
+      'TypeScript',
+    ],
+    projects: ['library-hub'],
   },
 
   // -----------------------------------------------------
@@ -1128,67 +1176,196 @@ export const getToolkitPrimaryArchitecturePath = (
     technologyId,
   )[0] ?? null;
 
+
 /*
- * Secondary capability index.
+ * ============================================================
+ * COMPLETE TOOLKIT CATEGORY INVENTORY
+ * ============================================================
  *
- * These technologies remain visible in the portfolio without
- * pretending they all occupy the same level of day-to-day use
- * as the primary interactive system.
+ * All 52 unique technologies and technical concepts are
+ * classified into the four main Toolkit cards.
+ *
+ * This list is separate from the curated 3D architecture.
+ *
+ * Not every technology needs to become a 3D node.
+ * The architecture retains its existing 27 primary and
+ * supporting nodes, their positions, and their connections.
+ *
+ * This inventory will later power the complete magical
+ * icon collection revealed by each tarot card.
+ * ============================================================
  */
+
+export const toolkitCategoryInventory: Record<
+  ToolkitTechnology['category'],
+  readonly string[]
+> = {
+  // ==========================================================
+  // 01 — INTERFACE
+  // Frontend, mobile interfaces, UI design and interaction
+  // ==========================================================
+
+  interface: [
+    'HTML',
+    'CSS',
+    'JavaScript',
+    'TypeScript',
+    'React',
+    'Next.js',
+    'Tailwind CSS',
+    'React Router',
+    'React Hook Form',
+    'TanStack Query',
+    'Axios',
+    'Vite',
+    'React Native',
+    'Expo',
+    'Android SDK',
+    'Kotlin',
+    'Material Design',
+    'XML',
+    'Figma',
+  ],
+
+  // ==========================================================
+  // 02 — APPLICATION
+  // Programming, backend logic, APIs and communication
+  // ==========================================================
+
+  application: [
+    'Java',
+    'C',
+    'C++',
+    'PHP',
+    'Node.js',
+    'Express',
+    'NestJS',
+    'Java Servlets',
+    'REST APIs',
+    'JWT',
+    'Zod',
+    'RabbitMQ',
+    'JSP',
+  ],
+
+  // ==========================================================
+  // 03 — DATA & SERVICES
+  // Databases, ORMs, database access and integrations
+  // ==========================================================
+
+  data: [
+    'PostgreSQL',
+    'MySQL',
+    'Oracle Database',
+    'MongoDB',
+    'SQL',
+    'JDBC',
+    'Prisma',
+    'TypeORM',
+    'Mongoose',
+    'Cloudinary',
+    'Stripe',
+  ],
+
+  // ==========================================================
+  // 04 — TOOLS & WORKFLOW
+  // Testing, version control, build and deployment
+  // ==========================================================
+
+  workflow: [
+    'Git',
+    'GitHub',
+    'Postman',
+    'Jest',
+    'Supertest',
+    'Gradle',
+    'Docker',
+    'Kubernetes',
+    'Vercel',
+  ],
+};
+
+/*
+ * ============================================================
+ * SECONDARY CAPABILITY INDEX
+ * ============================================================
+ *
+ * Only technologies not already represented as curated
+ * architecture nodes appear in these secondary groups.
+ *
+ * The complete inventory above remains the source for
+ * displaying every technology under the four cards.
+ * ============================================================
+ */
+
+
 export const toolkitSecondaryGroups: ToolkitSecondaryGroup[] = [
+  // ==========================================================
+  // 01 — ADDITIONAL INTERFACE TECHNOLOGIES
+  // ==========================================================
+
   {
-    id: 'languages',
-    label: 'Languages & foundations',
+    id: 'interface-additional',
+    label: 'Interface · additional',
     technologies: [
-      'JavaScript',
       'HTML',
       'CSS',
+      'JavaScript',
+      'React Router',
+      'TanStack Query',
+      'Axios',
+      'Android SDK',
       'Kotlin',
+      'Material Design',
+      'XML',
+    ],
+  },
+
+  // ==========================================================
+  // 02 — ADDITIONAL APPLICATION TECHNOLOGIES
+  // ==========================================================
+
+  {
+    id: 'application-additional',
+    label: 'Application · additional',
+    technologies: [
       'C',
       'C++',
       'PHP',
-    ],
-  },
-  {
-    id: 'frameworks',
-    label: 'Frameworks & libraries',
-    technologies: [
       'NestJS',
-      'TypeORM',
-      'Mongoose',
-      'Axios',
-      'React Router',
-      'TanStack Query',
-      'React Hook Form',
-      'JSP',
       'Java Servlets',
-      'JDBC',
+      'RabbitMQ',
+      'JSP',
     ],
   },
+
+  // ==========================================================
+  // 03 — ADDITIONAL DATA & SERVICES TECHNOLOGIES
+  // ==========================================================
+
   {
-    id: 'platforms',
-    label: 'Platforms & infrastructure',
+    id: 'data-additional',
+    label: 'Data & Services · additional',
     technologies: [
-      'Android SDK',
-      'XML',
-      'Material Design',
-      'Gradle',
-      'RabbitMQ',
-      'Kubernetes',
       'MySQL',
       'Oracle Database',
+      'JDBC',
+      'TypeORM',
     ],
   },
+
+  // ==========================================================
+  // 04 — ADDITIONAL TOOLS & WORKFLOW
+  // ==========================================================
+
   {
-    id: 'quality',
-    label: 'Testing & development',
+    id: 'workflow-additional',
+    label: 'Tools & Workflow · additional',
     technologies: [
       'Jest',
       'Supertest',
-      'Postman',
-      'Git',
-      'GitHub',
-      'Docker',
+      'Gradle',
+      'Kubernetes',
     ],
   },
 ];

@@ -1,6 +1,8 @@
+
 'use client';
 
 import { useRef } from 'react';
+
 import {
   motion,
   useMotionValueEvent,
@@ -11,16 +13,30 @@ import {
 
 import { FeaturedWork } from '@/components/sections/featured-work';
 
+/* ============================================================
+   WORK THEME TRANSITION — STABLE BASELINE
+
+   Original Light → Dark → Light transition.
+
+   No synchronization with the horizontal project stage.
+   No additional scroll controllers or event bridges.
+
+   Preserves:
+   - Original Work entrance
+   - Original dark overlay
+   - Original text color interpolation
+   - Portfolio telemetry theme event
+   - Existing Experience handoff
+   ============================================================ */
+
 export function WorkThemeTransition() {
   const workRef = useRef<HTMLDivElement>(null);
 
-  /*
-   * Keep track of the last visual theme we published.
-   * This prevents us from dispatching the same event
-   * continuously while scrolling.
-   */
-  const publishedDarkStateRef =
-    useRef(false);
+  const publishedDarkStateRef = useRef(false);
+
+  /* ============================================================
+     WORK SCROLL PROGRESS
+     ============================================================ */
 
   const { scrollYProgress } = useScroll({
     target: workRef,
@@ -37,12 +53,14 @@ export function WorkThemeTransition() {
     },
   );
 
-  /*
-   * The actual site canvas always remains soft-lavender.
-   *
-   * We only fade a dark layer over it while scrolling
-   * through Featured Work.
-   */
+  /* ============================================================
+     DARK OVERLAY — ORIGINAL TIMING
+
+     0.10 → 0.25 : Light to dark
+     0.25 → 0.75 : Full dark
+     0.75 → 0.92 : Dark to light
+     ============================================================ */
+
   const darkOverlayOpacity = useTransform(
     smoothProgress,
     [
@@ -51,12 +69,28 @@ export function WorkThemeTransition() {
       0.14,
       0.19,
       0.25,
-      0.75,
-      0.92,
+      0.83,
+      0.95,
       1,
     ],
-    [0, 0, 0.14, 0.58, 1, 1, 0, 0],
+    [
+      0,
+      0,
+      0.14,
+      0.58,
+      1,
+      1,
+      0,
+      0,
+    ],
   );
+
+  /* ============================================================
+     TEXT COLOR — MATCHED TO OVERLAY
+
+     The project text remains readable as the
+     background changes between light and dark.
+     ============================================================ */
 
   const textColor = useTransform(
     smoothProgress,
@@ -82,21 +116,18 @@ export function WorkThemeTransition() {
     ],
   );
 
-  /*
-   * PortfolioTelemetry is fixed outside this component,
-   * so let it know whether the REAL Work overlay is
-   * currently visually dark.
-   *
-   * This uses the exact MotionValue that renders the
-   * background instead of independently estimating
-   * section position.
-   */
+  /* ============================================================
+     PORTFOLIO TELEMETRY THEME EVENT
+
+     Published only when the visible overlay crosses
+     the dark/light threshold.
+     ============================================================ */
+
   useMotionValueEvent(
     darkOverlayOpacity,
     'change',
     (opacity) => {
-      const nextIsDark =
-        opacity >= 0.5;
+      const nextIsDark = opacity >= 0.5;
 
       if (
         publishedDarkStateRef.current ===
@@ -121,8 +152,12 @@ export function WorkThemeTransition() {
     },
   );
 
+  /* ============================================================
+     ORIGINAL SECTION STRUCTURE
+     ============================================================ */
+
   return (
-    <div className="relative bg-soft-lavender">
+    <div className="portfolio-rose-canvas relative">
       {/* Scroll-controlled darkening layer */}
 
       <motion.div
@@ -130,7 +165,12 @@ export function WorkThemeTransition() {
         style={{
           opacity: darkOverlayOpacity,
         }}
-        className="pointer-events-none fixed inset-0 z-[30] bg-[#0d1113]"
+        className="
+          pointer-events-none
+          fixed inset-0
+          z-[30]
+          bg-[#0d1113]
+        "
       />
 
       {/* Featured Work */}

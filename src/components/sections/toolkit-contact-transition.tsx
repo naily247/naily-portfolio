@@ -1,200 +1,88 @@
+
 'use client';
 
-import {
-  useLayoutEffect,
-  useRef,
+import type {
+  ReactNode,
+  Ref,
 } from 'react';
 
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type { MotionValue } from 'motion/react';
 
-import {
-  motion,
-  useMotionValue,
-  useTransform,
-} from 'motion/react';
-
-import { Contact } from '@/components/sections/contact';
 import { Toolkit } from '@/components/sections/toolkit';
 
-gsap.registerPlugin(ScrollTrigger);
+import { SignalVaultCinematicFinale } from '@/components/sections/contact/SignalVaultCinematicFinale';
 
-export function ToolkitContactTransition() {
-  const wrapperRef =
-    useRef<HTMLDivElement>(null);
+type ToolkitContactTransitionProps = {
+  openingShellRef?: Ref<HTMLDivElement>;
+  openingOverlay?: ReactNode;
+  openingProgress?: MotionValue<number>;
+};
 
-  const toolkitRef =
-    useRef<HTMLDivElement>(null);
+/* ============================================================
+   TOOLKIT → CONTACT
 
-  const contactRef =
-    useRef<HTMLDivElement>(null);
+   ONE SHARED BACKGROUND
 
-  const takeoverProgress =
-    useMotionValue(0);
+   Toolkit and Contact sit on the exact same
+   continuous atmospheric surface.
 
-  /*
-   * Toolkit stays completely sharp while
-   * Contact begins entering.
-   *
-   * Blur starts only once Contact has covered
-   * roughly half of the frozen Toolkit.
-   */
-  const toolkitBlur =
-    useTransform(
-      takeoverProgress,
-      [0, 0.48, 0.72, 1],
-      [
-        'blur(0px)',
-        'blur(0px)',
-        'blur(3px)',
-        'blur(7px)',
-      ],
-    );
+   Contact's own color transformation takes
+   over as it enters the viewport.
 
-  const toolkitOpacity =
-    useTransform(
-      takeoverProgress,
-      [0, 0.48, 0.75, 1],
-      [
-        1,
-        1,
-        0.92,
-        0.76,
-      ],
-    );
+   No additional scroll area.
+   No gradient reset between sections.
+   ============================================================ */
 
-  useLayoutEffect(() => {
-    const wrapper =
-      wrapperRef.current;
+const SHARED_BACKGROUND = `
+  radial-gradient(
+    ellipse 70% 75% at 3% 28%,
+    rgba(166,76,97,0.19),
+    transparent 78%
+  ),
+  radial-gradient(
+    ellipse 65% 85% at 95% 62%,
+    rgba(90,59,140,0.15),
+    transparent 80%
+  ),
+  linear-gradient(
+    115deg,
+    #D5A6B4 0%,
+    #CC9FB4 27%,
+    #BFA0BD 62%,
+    #AA91B9 100%
+  )
+`;
 
-    const toolkit =
-      toolkitRef.current;
-
-    const contact =
-      contactRef.current;
-
-    if (
-      !wrapper ||
-      !toolkit ||
-      !contact
-    ) {
-      return;
-    }
-
-    const media = gsap.matchMedia();
-
-    media.add(
-      '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
-      () => {
-        const context = gsap.context(
-          () => {
-            const trigger =
-              ScrollTrigger.create({
-                /*
-                 * Toolkit reaches its REAL end first.
-                 */
-                trigger: toolkit,
-
-                start: 'bottom bottom',
-
-                /*
-                 * Stop pinning when Contact has risen
-                 * to approximately the middle of the
-                 * viewport.
-                 *
-                 * Contact itself remains normal-flow.
-                 */
-                endTrigger: contact,
-
-                end: 'top 48%',
-
-                pin: toolkit,
-
-                /*
-                 * Absolutely critical:
-                 * don't create extra page height.
-                 */
-                pinSpacing: false,
-
-                anticipatePin: 1,
-
-                invalidateOnRefresh: true,
-
-                onUpdate: (self) => {
-                  takeoverProgress.set(
-                    self.progress,
-                  );
-                },
-
-                onLeave: () => {
-                  takeoverProgress.set(1);
-                },
-
-                onEnterBack: (self) => {
-                  takeoverProgress.set(
-                    self.progress,
-                  );
-                },
-
-                onLeaveBack: () => {
-                  takeoverProgress.set(0);
-                },
-              });
-
-            requestAnimationFrame(() => {
-              ScrollTrigger.refresh();
-            });
-
-            return () => {
-              trigger.kill();
-
-              takeoverProgress.set(0);
-            };
-          },
-          wrapper,
-        );
-
-        return () => {
-          context.revert();
-        };
-      },
-    );
-
-    return () => {
-      media.revert();
-    };
-  }, [takeoverProgress]);
-
+export function ToolkitContactTransition({
+  openingShellRef,
+  openingOverlay,
+  openingProgress,
+}: ToolkitContactTransitionProps = {}) {
   return (
     <div
-      ref={wrapperRef}
-      className="relative bg-soft-lavender"
+      className="relative w-full"
+      style={{
+        background: SHARED_BACKGROUND,
+      }}
     >
-      {/* ================================================================ */}
-      {/* TOOLKIT — COMPLETES NORMALLY, THEN FREEZES                       */}
-      {/* ================================================================ */}
-
-      <motion.div
-        ref={toolkitRef}
-        style={{
-          filter: toolkitBlur,
-          opacity: toolkitOpacity,
-        }}
-        className="relative z-0"
-      >
-        <Toolkit />
-      </motion.div>
-
-      {/* ================================================================ */}
-      {/* CONTACT — ONE REAL SECTION, NATURAL DOCUMENT FLOW                */}
-      {/* ================================================================ */}
+      {/* ORIGINAL TOOLKIT OPENING SHELL */}
 
       <div
-        ref={contactRef}
-        className="relative z-20"
+        ref={openingShellRef}
+        className="relative z-0"
       >
-        <Contact />
+        <div className="relative z-0">
+          <Toolkit
+            openingProgress={openingProgress}
+          />
+        </div>
+
+        {openingOverlay}
       </div>
+
+      {/* CONTACT USES THE SAME BACKGROUND */}
+
+      <SignalVaultCinematicFinale />
     </div>
   );
 }
