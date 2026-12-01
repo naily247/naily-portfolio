@@ -4,6 +4,10 @@
 import { useRef } from 'react';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
+import {
+  ShieldCheck,
+  Database,
+} from '@phosphor-icons/react';
 
 import {
   motion,
@@ -14,7 +18,7 @@ import {
 } from 'motion/react';
 
 import type { MotionValue } from 'motion/react';
-
+import PlexusNetworkSpin from '@/components/effects/plexus-network-spin';
 /* ============================================================ */
 /* EXPERIENCE DATA — ORIGINAL CONTENT                           */
 /* ============================================================ */
@@ -55,15 +59,34 @@ const experiences = [
   },
 ] as const;
 
+
 const credentials = [
   {
+    number: '01',
     title: 'Introduction to Cybersecurity',
     issuer: 'Cisco',
     issued: 'Jun 2026',
+    category: 'Cybersecurity',
+    kind: 'badge',
+    description:
+      'Foundations of cybersecurity, digital threats, and protecting connected systems.',
     credentialUrl:
       'https://www.credly.com/badges/bf2e9830-db08-4f0e-9c2a-25e23a485b11',
   },
+  {
+    number: '02',
+    title: 'MongoDB Atlas Administrator Path',
+    issuer: 'MongoDB, Inc.',
+    issued: 'Oct 2026',
+    category: 'Database Administration',
+    kind: 'certificate',
+    description:
+      'Completed the MongoDB Atlas Administrator learning path.',
+    credentialUrl:
+      '/certificates/mongodb-atlas-administrator-path.pdf',
+  },
 ] as const;
+
 
 /* ============================================================ */
 /* SHARED TIMELINE CONSTANTS                                     */
@@ -93,17 +116,13 @@ const CREDENTIAL_RANGE = [
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 
-
 /* ============================================================
-   EXPERIENCE — NOCTURNE BLOOM ATMOSPHERE
+   EXPERIENCE ATMOSPHERE — ROSE NOCTURNE
+
+   Aubergine foundation, burgundy depth, dusty-rose light.
 
    Shared by all Experience chapters.
-
-   - Violet and aubergine foundation
-   - Burgundy and dusty-rose illumination
-   - Scroll-responsive ambient lighting
-   - Subdued background chapter number
-   - No additional interaction handlers
+   Preserves the existing scroll-driven atmospheric drift.
    ============================================================ */
 
 function PurpleAtmosphere({
@@ -111,38 +130,28 @@ function PurpleAtmosphere({
 }: {
   progress: MotionValue<number>;
 }) {
-  // Preserve the existing chapter-number movement.
   const numberX = useTransform(
     progress,
     [0, 1],
     [100, -120],
   );
 
-  // Slow-moving light fields.
-  const lilacDrift = useTransform(
-    progress,
-    [0, 1],
-    [-55, 75],
-  );
-
   const roseDrift = useTransform(
     progress,
     [0, 1],
-    [65, -55],
+    [45, -55],
   );
 
-  // Let the rose illumination gradually become more
-  // prominent as the Experience chapters progress.
+  const burgundyDrift = useTransform(
+    progress,
+    [0, 1],
+    [-45, 65],
+  );
+
   const roseOpacity = useTransform(
     progress,
     [0, 0.3, 0.65, 1],
-    [0.45, 0.62, 0.85, 1],
-  );
-
-  const lilacOpacity = useTransform(
-    progress,
-    [0, 0.35, 0.7, 1],
-    [0.88, 1, 0.75, 0.6],
+    [0.52, 0.65, 0.8, 0.9],
   );
 
   return (
@@ -154,43 +163,45 @@ function PurpleAtmosphere({
         isolate overflow-hidden
       "
     >
-      {/* ============================================
-          THE BASE PALETTE
-
-          Violet → aubergine → burgundy rose
-          ============================================ */}
+      {/* DEEP AUBERGINE FOUNDATION */}
 
       <div
         className="absolute inset-0"
         style={{
           background: `
+            radial-gradient(
+              ellipse 75% 95% at 93% 76%,
+              rgba(116, 46, 76, 0.65) 0%,
+              rgba(72, 28, 57, 0.31) 45%,
+              transparent 78%
+            ),
+            radial-gradient(
+              ellipse 75% 80% at 8% 10%,
+              rgba(93, 54, 113, 0.32) 0%,
+              transparent 73%
+            ),
             linear-gradient(
-              122deg,
-              #76558F 0%,
-              #664685 24%,
-              #5B3B78 48%,
-              #613C69 70%,
-              #84516F 100%
+              123deg,
+              #1B1029 0%,
+              #24142F 28%,
+              #30172F 58%,
+              #482039 83%,
+              #57263E 100%
             )
           `,
         }}
       />
 
-      {/* ============================================
-          SOFT LILAC STUDIO LIGHT — UPPER LEFT
-          ============================================ */}
+      {/* BURGUNDY LIGHT — TOP LEFT */}
 
       <motion.div
-        style={{
-          x: lilacDrift,
-          opacity: lilacOpacity,
-        }}
+        style={{ x: burgundyDrift }}
         className="
           absolute
-          -left-[20%] -top-[30%]
-          h-[100vh] w-[95vw]
+          -left-[35%] -top-[45%]
+          h-[110vh] w-[105vw]
           rounded-full
-          blur-[130px]
+          blur-[120px]
           will-change-transform
         "
       >
@@ -200,18 +211,16 @@ function PurpleAtmosphere({
             background: `
               radial-gradient(
                 ellipse at center,
-                rgba(201, 194, 227, 0.27) 0%,
-                rgba(157, 113, 232, 0.12) 36%,
-                transparent 73%
+                rgba(109, 44, 79, 0.35) 0%,
+                rgba(90, 59, 140, 0.12) 42%,
+                transparent 74%
               )
             `,
           }}
         />
       </motion.div>
 
-      {/* ============================================
-          DUSTY-ROSE ILLUMINATION — LOWER RIGHT
-          ============================================ */}
+      {/* DUSTY ROSE LIGHT — LOWER RIGHT */}
 
       <motion.div
         style={{
@@ -220,10 +229,10 @@ function PurpleAtmosphere({
         }}
         className="
           absolute
-          -bottom-[35%] -right-[18%]
-          h-[105vh] w-[90vw]
+          -bottom-[42%] -right-[28%]
+          h-[125vh] w-[110vw]
           rounded-full
-          blur-[125px]
+          blur-[110px]
           will-change-transform
         "
       >
@@ -233,72 +242,60 @@ function PurpleAtmosphere({
             background: `
               radial-gradient(
                 ellipse at center,
-                rgba(188, 137, 149, 0.43) 0%,
-                rgba(166, 76, 97, 0.22) 42%,
-                transparent 76%
+                rgba(196, 135, 149, 0.36) 0%,
+                rgba(166, 76, 97, 0.25) 40%,
+                transparent 75%
               )
             `,
           }}
         />
       </motion.div>
 
-      {/* ============================================
-          QUIET AUBERGINE DEPTH — CENTER
-          ============================================ */}
+      {/* DEEP CENTER TO ANCHOR THE PLEXUS */}
 
       <div
         className="
           absolute
-          left-[32%] top-[8%]
-          h-[80vh] w-[50vw]
-          rounded-full
-          blur-[145px]
+          left-[22%] top-[4%]
+          h-[90vh] w-[63vw]
+          rounded-full blur-[100px]
         "
         style={{
           background: `
             radial-gradient(
               ellipse at center,
-              rgba(43, 24, 40, 0.19) 0%,
-              rgba(74, 35, 65, 0.09) 45%,
-              transparent 78%
+              rgba(20, 12, 35, 0.44) 0%,
+              rgba(41, 20, 45, 0.18) 47%,
+              transparent 76%
             )
           `,
         }}
       />
 
-      {/* ============================================
-          SUBTLE PEARLESCENT LIGHT — CENTER LEFT
-          ============================================ */}
+      {/* SUBTLE BLUSH REFLECTION */}
 
       <div
         className="
           absolute
-          left-[8%] top-[18%]
-          h-[55vh] w-[38vw]
-          rounded-full
-          blur-[115px]
+          bottom-[7%] right-[8%]
+          h-[40vh] w-[40vw]
+          rounded-full blur-[105px]
         "
         style={{
           background: `
             radial-gradient(
               ellipse at center,
-              rgba(241, 221, 224, 0.085) 0%,
-              transparent 75%
+              rgba(241, 221, 224, 0.09) 0%,
+              transparent 74%
             )
           `,
         }}
       />
 
-      {/* ============================================
-          LARGE CHAPTER NUMBER — QUIETER
-
-          Preserves the original horizontal movement.
-          ============================================ */}
+      {/* BACKGROUND CHAPTER NUMBER */}
 
       <motion.div
-        style={{
-          x: numberX,
-        }}
+        style={{ x: numberX }}
         className="
           absolute
           right-[-3vw] top-1/2
@@ -314,20 +311,17 @@ function PurpleAtmosphere({
         04
       </motion.div>
 
-      {/* ============================================
-          SOFT DEPTH AT THE VIEWPORT EDGES
-          ============================================ */}
+      {/* EDGE DEPTH */}
 
       <div
         className="
           absolute inset-0
-          shadow-[inset_0_0_120px_rgba(32,17,46,0.11)]
+          shadow-[inset_0_0_120px_rgba(14,11,29,0.18)]
         "
       />
     </div>
   );
 }
-
 
 /*
  * A stable MotionValue for static / reduced-motion use.
@@ -340,9 +334,20 @@ const FALLBACK_PROGRESS = {
   onChange: () => () => {},
 } as unknown as MotionValue<number>;
 
-/* ============================================================ */
-/* EXPERIENCE CHAPTER                                           */
-/* ============================================================ */
+
+/* ============================================================
+   EXPERIENCE CHAPTER — ROSE NOCTURNE EXHIBITS
+
+   Three individual editorial identities:
+   01 — Source Code / Professional exhibit
+   02 — SLIIT / Academic crest
+   03 — Baduriya / Heritage archive
+
+   Original chapter ranges and scroll-driven movement
+   are preserved.
+
+   The shared Plexus is rendered by the parent stage.
+   ============================================================ */
 
 function ExperienceChapter({
   item,
@@ -390,338 +395,676 @@ function ExperienceChapter({
     '0',
   );
 
+  const isWork = index === 0;
+  const isUniversity = index === 1;
+  const isSchool = index === 2;
 
-const isSchool = index === 2;
+  const accent = isWork
+    ? '#E9B5C7'
+    : isUniversity
+      ? '#C9C2E3'
+      : '#DEA0B4';
 
+  const chapterLabel = isWork
+    ? 'PROFESSIONAL PRACTICE'
+    : isUniversity
+      ? 'ACADEMIC JOURNEY'
+      : 'EARLY FOUNDATIONS';
 
-
-const accent =
-  index === 0
-    ? '#E6B3C3'
-    : index === 1
-      ? '#EAC1D6'
-      : '#E9B5C7';
-
-
+  const exhibitLabel = isWork
+    ? 'THE PROFESSIONAL CHAPTER'
+    : isUniversity
+      ? 'THE ACADEMIC CHAPTER'
+      : 'THE FOUNDATION CHAPTER';
 
   return (
     <motion.article
-      style={{ x, opacity, scale }}
+      style={{
+        x,
+        opacity,
+        scale,
+        pointerEvents: 'none',
+      }}
       className="
-        absolute
-        inset-0
-        flex
-        items-center
+        absolute inset-0 z-10
+        flex items-center
         overflow-hidden
         px-[6%]
-        pt-[120px]
         pb-[100px]
+        pt-[120px]
         sm:px-[8%]
         lg:pt-[135px]
       "
     >
       <div
-        className="
-          mx-auto
-          grid
-          w-full
+        className={`
+          relative mx-auto grid w-full
           max-w-[1420px]
           items-center
           gap-8
-          lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]
-          lg:gap-14
-        "
+          lg:gap-[5%]
+          ${
+            isUniversity
+              ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
+              : 'lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]'
+          }
+        `}
       >
-        {/* ================================================== */}
-        {/* LEFT — CHAPTER STORY                                */}
-        {/* ================================================== */}
+        {/* ================================================
+            LEFT — EDITORIAL STORY
+            ================================================ */}
 
         <motion.div
           style={{ y: textY }}
-          className="relative z-10 min-w-0"
+          className="
+            relative z-20 min-w-0
+          "
         >
-          <div
-            className="
-              flex
-              flex-wrap
-              items-center
-              gap-x-5
-              gap-y-3
-            "
-          >
+          {/* Chapter identification */}
 
-<span
-  className={`
-    text-[clamp(2rem,4vw,4.2rem)]
-    leading-none
-    ${
-      index === 1
-        ? 'font-pogonia font-medium tracking-[-0.06em]'
-        : 'font-qadone'
-    }
-  `}
-  style={{ color: accent }}
->
-  {chapterNumber}
-</span>
-
-
+          <div className="flex items-center gap-5">
             <span
               className="
-                h-px
-                w-12
-                bg-[#D8C7A1]/60
+                font-qadone
+                text-[clamp(2.5rem,4.8vw,5rem)]
+                leading-none
               "
-            />
-
-            <span
-              className="
-                font-pogonia
-                text-[13px]
-                uppercase
-                tracking-[0.11em]
-                text-[#F1DDE0]/85
-                sm:text-[14px]
-              "
+              style={{
+                color: accent,
+                textShadow: `0 0 36px ${accent}35`,
+              }}
             >
-              {item.type}
+              {chapterNumber}
             </span>
+
+            <div className="flex flex-col gap-2">
+              <span
+                className="
+                  font-pogonia
+                  text-[10px]
+                  uppercase
+                  tracking-[0.2em]
+                  text-[#F1DDE0]/65
+                  sm:text-[11px]
+                "
+              >
+                {chapterLabel}
+              </span>
+
+              <span
+                className="
+                  h-px w-24
+                  bg-gradient-to-r
+                  from-[#E9B5C7]/85
+                  to-transparent
+                "
+              />
+            </div>
           </div>
 
+          {/* Period */}
+
           <div
             className="
-              mt-5
+              mt-7 flex items-center gap-3
               font-pogonia
-              text-[clamp(14px,1.3vw,18px)]
-              text-[#F1DDE0]/80
+              text-[clamp(14px,1.2vw,17px)]
+              tracking-[0.02em]
+              text-[#F1DDE0]/75
             "
           >
+            <span
+              className="
+                h-[5px] w-[5px]
+                rounded-full
+              "
+              style={{
+                backgroundColor: accent,
+                boxShadow: `0 0 13px ${accent}`,
+              }}
+            />
+
             {item.period}
           </div>
 
+          {/* Main editorial title */}
 
+          <h3
+            className={`
+              relative mt-5
+              max-w-[790px]
+              font-belyga
+              leading-[1.02]
+              tracking-[-0.048em]
+              text-[#F4E4E9]
+              ${
+                isUniversity
+                  ? 'text-[clamp(3rem,5.5vw,6.25rem)]'
+                  : isSchool
+                    ? 'text-[clamp(3.1rem,5.9vw,6.6rem)]'
+                    : 'text-[clamp(3.1rem,6vw,6.8rem)]'
+              }
+            `}
+            style={{
+              textShadow: `
+                0 4px 34px rgba(18,8,24,0.23),
+                0 0 65px ${accent}16
+              `,
+            }}
+          >
+            {item.role}
+          </h3>
 
-<h3
-  className={`
-    mt-5 max-w-[780px]
-    font-belyga
-    leading-[1.01]
-    tracking-[-0.048em]
-    ${
-      index === 1
-        ? `
-          text-[clamp(3rem,5.8vw,6.5rem)]
-          text-[#F4DEE5]
-          [text-shadow:0_8px_30px_rgba(43,24,40,0.15)]
-        `
-        : isSchool
-          ? `
-            text-[clamp(3.1rem,6.1vw,6.8rem)]
-            text-[#F1DDE0]
-            [text-shadow:0_8px_28px_rgba(43,24,40,0.15)]
-          `
-          : `
-            text-[clamp(3.1rem,6.2vw,6.9rem)]
-            text-[#F5DEE8]
-            [text-shadow:0_8px_30px_rgba(43,24,40,0.17)]
-          `
-    }
-  `}
->
-  {item.role}
-</h3>
-
-
-
-
-<p
-  className={`
-    mt-5
-    font-pogonia
-    leading-[1.4]
-    ${
-      index === 0
-        ? 'text-[clamp(19px,1.75vw,25px)] text-[#E9B5CA]'
-        : index === 1
-          ? 'text-[clamp(19px,1.8vw,25px)] text-[#E9B5CA]'
-          : 'text-[clamp(17px,1.65vw,23px)] text-[#E8D4E9]'
-    }
-  `}
->
-  {item.organisation}
-</p>
-
-
-
-<div
-  className={`
-    mt-7 h-px
-    w-[min(100%,520px)]
-    bg-gradient-to-r
-    to-transparent
-    ${
-      isSchool
-        ? 'from-[#E9B5C7]/85'
-        : 'from-[#D8C7A1]/70'
-    }
-  `}
-/>
-
+          {/* Organisation */}
 
           <p
             className="
-              mt-6
-              max-w-[640px]
+              mt-7
               font-pogonia
-              text-[clamp(15px,1.25vw,18px)]
-              leading-[1.7]
+              text-[clamp(19px,1.85vw,26px)]
+              leading-[1.3]
+            "
+            style={{
+              color: accent,
+              textShadow: `0 0 28px ${accent}2A`,
+            }}
+          >
+            {item.organisation}
+          </p>
+
+          {/* Glowing editorial rule */}
+
+          <div
+            className="
+              relative mt-7
+              h-px
+              w-[min(100%,540px)]
+              bg-gradient-to-r
+              from-[#E9B5C7]/80
+              via-[#C9C2E3]/30
+              to-transparent
+            "
+          >
+            <span
+              className="
+                absolute -top-[2px] left-0
+                h-[5px] w-12
+                rounded-full blur-[4px]
+              "
+              style={{
+                backgroundColor: accent,
+                opacity: 0.65,
+              }}
+            />
+          </div>
+
+          {/* Description */}
+
+          <p
+            className="
+              mt-6 max-w-[600px]
+              font-pogonia
+              text-[clamp(15px,1.23vw,18px)]
+              leading-[1.75]
               text-[#F1DDE0]/85
             "
           >
             {item.description}
           </p>
+
+          {/* Quiet editorial footnote */}
+
+          <div
+            className="
+              mt-9 hidden
+              items-center gap-3
+              lg:flex
+            "
+          >
+            <span
+              className="
+                h-px w-7
+              "
+              style={{
+                backgroundColor: accent,
+                opacity: 0.65,
+              }}
+            />
+
+            <span
+              className="
+                font-pogonia
+                text-[10px]
+                uppercase
+                tracking-[0.18em]
+                text-[#F1DDE0]/50
+              "
+            >
+              {exhibitLabel}
+            </span>
+          </div>
         </motion.div>
 
-        {/* ================================================== */}
-        {/* RIGHT — ORGANISATION LOGO EXHIBIT                    */}
-        {/* ================================================== */}
+        {/* ================================================
+            RIGHT — INDIVIDUAL ORGANISATION EXHIBIT
+            ================================================ */}
 
-{/* ==================================================
-    RIGHT — ORGANISATION LOGO EXHIBIT
+        <motion.div
+          style={{ x: imageX }}
+          className="
+            pointer-events-auto
+            group/exhibit
+            relative hidden
+            h-[min(62vh,610px)]
+            min-w-0
+            items-center
+            justify-center
+            lg:flex
+          "
+        >
+          {/* Shared soft light behind the exhibit */}
 
-    School receives a more considered emblem frame.
-    Work and university preserve their prior treatment.
-    ================================================== */}
+          <div
+            aria-hidden="true"
+            className="
+              pointer-events-none
+              absolute inset-[4%]
+              rounded-full
+              opacity-75
+              blur-[75px]
+              transition-[opacity,transform]
+              duration-700
+              group-hover/exhibit:scale-110
+              group-hover/exhibit:opacity-100
+              motion-reduce:transition-none
+            "
+            style={{
+              background: `
+                radial-gradient(
+                  circle at center,
+                  ${accent}4A 0%,
+                  ${accent}20 38%,
+                  transparent 75%
+                )
+              `,
+            }}
+          />
 
-<motion.div
-  style={{ x: imageX }}
-  className="
-    relative hidden
-    h-[min(45vh,450px)]
-    items-center justify-center
-    lg:flex
-  "
->
-  {/* Outer orbital outline */}
+          {/* ============================================
+              SOURCE CODE — PROFESSIONAL EXHIBIT
+              ============================================ */}
 
-  <div
-    aria-hidden="true"
-    className={`
-      absolute inset-[6%]
-      rounded-full border
-      ${
-        isSchool
-          ? 'border-[#E9B5C7]/25'
-          : 'border-[#C9C2E3]/20'
-      }
-    `}
-  />
+          {isWork && (
+            <div
+              className="
+                relative flex
+                h-full w-full
+                items-center justify-center
+              "
+            >
+              {/* Outer technical geometry */}
 
-  {/* Inner subtle outline */}
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  h-[min(46vh,450px)]
+                  w-[min(46vh,450px)]
+                  rotate-[-11deg]
+                  rounded-[45px]
+                  border border-[#E9B5C7]/30
+                  bg-gradient-to-br
+                  from-[#E9B5C7]/[0.06]
+                  via-transparent
+                  to-[#A64C61]/[0.09]
+                  transition-transform
+                  duration-700
+                  group-hover/exhibit:rotate-[-5deg]
+                  motion-reduce:transition-none
+                "
+              />
 
-  <div
-    aria-hidden="true"
-    className={`
-      absolute inset-[18%]
-      rounded-full border
-      ${
-        isSchool
-          ? 'border-[#F4DEE5]/20'
-          : 'border-[#D8C7A1]/20'
-      }
-    `}
-  />
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  h-[min(43vh,410px)]
+                  w-[min(43vh,410px)]
+                  rotate-[9deg]
+                  rounded-[38px]
+                  border border-[#F1DDE0]/15
+                  transition-transform
+                  duration-700
+                  group-hover/exhibit:rotate-[3deg]
+                  motion-reduce:transition-none
+                "
+              />
 
-  {/* Ambient glow */}
+              {/* Professional logo presentation */}
 
+              <div
+                className="
+                  relative z-10
+                  flex aspect-square
+                  w-[min(32vw,345px)]
+                  items-center justify-center
+                  overflow-hidden
+                  rounded-[31px]
+                  border border-[#F1DDE0]/60
+                  bg-[#F0DDE5]
+                  shadow-[0_30px_85px_rgba(12,5,20,0.38),0_0_65px_rgba(182,91,131,0.26)]
+                  transition-[transform,box-shadow]
+                  duration-700
+                  group-hover/exhibit:-translate-y-2
+                  group-hover/exhibit:shadow-[0_38px_105px_rgba(12,5,20,0.45),0_0_95px_rgba(225,143,172,0.46)]
+                  motion-reduce:transform-none
+                  motion-reduce:transition-none
+                "
+              >
+                <div
+                  className="
+                    pointer-events-none
+                    absolute inset-0
+                    bg-gradient-to-br
+                    from-white/45
+                    via-transparent
+                    to-[#B65B83]/10
+                  "
+                />
 
-<div
-  aria-hidden="true"
-  className={`
-    absolute inset-[23%]
-    rounded-full blur-[55px]
-    ${
-      index === 1
-        ? 'bg-[#C9C2E3]/30'
-        : isSchool
-          ? 'bg-[#A64C61]/25'
-          : 'bg-[#C9C2E3]/10'
-    }
-  `}
-/>
+                <Image
+                  src={item.logo}
+                  alt={item.logoAlt}
+                  fill
+                  sizes="345px"
+                  className="
+                    object-contain p-[10%]
+                    transition-transform
+                    duration-700
+                    group-hover/exhibit:scale-[1.045]
+                    motion-reduce:transition-none
+                  "
+                />
+              </div>
 
+              {/* Corner markers */}
 
-  {/* Emblem's physical frame */}
+              <span
+                aria-hidden="true"
+                className="
+                  absolute left-[12%] top-[16%]
+                  h-7 w-7
+                  border-l border-t
+                  border-[#E9B5C7]/70
+                "
+              />
 
+              <span
+                aria-hidden="true"
+                className="
+                  absolute bottom-[16%] right-[12%]
+                  h-7 w-7
+                  border-b border-r
+                  border-[#E9B5C7]/70
+                "
+              />
+            </div>
+          )}
 
-<div
-  className={`
-    relative flex
-    h-[clamp(180px,24vw,310px)]
-    w-[clamp(180px,24vw,310px)]
-    items-center justify-center
-    overflow-hidden border
+          {/* ============================================
+              SLIIT — ACADEMIC CREST
+              ============================================ */}
 
-${
-  index === 0
-    ? `
-        rounded-[30px]
-        border-[#E9B5CA]/45
-        bg-[#EAD8E5]
-        shadow-[0_28px_85px_rgba(43,24,40,0.28),0_0_38px_rgba(166,76,97,0.12)]
-      `
-    : index === 1
-      ? `
-          rounded-[32px]
-          border-[#EAC1D6]/55
-          bg-[#F1DFEA]
-          shadow-[0_28px_85px_rgba(43,24,40,0.27),0_0_44px_rgba(201,194,227,0.18)]
-        `
-      : `
-          rounded-[32px]
-          border-[#F4DEE5]/50
-          bg-[#F2E1E6]
-          shadow-[0_28px_85px_rgba(43,24,40,0.30),0_0_40px_rgba(233,181,199,0.13)]
-        `
-}
+          {isUniversity && (
+            <div
+              className="
+                relative flex
+                h-full w-full
+                items-center justify-center
+              "
+            >
+              {/* Vertical illuminated backdrop */}
 
-  `}
->
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  h-[min(56vh,530px)]
+                  w-[min(38vw,410px)]
+                  rounded-[48%_48%_32px_32px]
+                  border border-[#C9C2E3]/35
+                  bg-gradient-to-b
+                  from-[#C9C2E3]/[0.12]
+                  via-[#A64C61]/[0.04]
+                  to-transparent
+                  shadow-[0_0_70px_rgba(201,194,227,0.10)]
+                "
+              />
 
-    {/* Subtle inner border, school only */}
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  h-[min(49vh,465px)]
+                  w-[min(33vw,355px)]
+                  rounded-[46%_46%_27px_27px]
+                  border border-[#F1DDE0]/20
+                "
+              />
 
-    {isSchool && (
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none
-          absolute inset-[7px] z-10
-          rounded-[25px]
-          border border-[#874B67]/15
-        "
-      />
-    )}
+              {/* Academic crest surface */}
 
+              <div
+                className="
+                  relative z-10
+                  flex
+                  h-[min(42vh,385px)]
+                  w-[min(31vw,330px)]
+                  items-center justify-center
+                  overflow-hidden
+                  rounded-[40%_40%_27px_27px]
+                  border border-[#F1DDE0]/65
+                  bg-[#F1E2E9]
+                  shadow-[0_28px_80px_rgba(16,6,26,0.36),0_0_65px_rgba(201,194,227,0.28)]
+                  transition-[transform,box-shadow]
+                  duration-700
+                  group-hover/exhibit:-translate-y-2
+                  group-hover/exhibit:shadow-[0_38px_95px_rgba(16,6,26,0.42),0_0_100px_rgba(201,194,227,0.48)]
+                  motion-reduce:transform-none
+                  motion-reduce:transition-none
+                "
+              >
+                <div
+                  className="
+                    pointer-events-none
+                    absolute inset-0
+                    bg-gradient-to-b
+                    from-white/50
+                    via-transparent
+                    to-[#C9C2E3]/15
+                  "
+                />
 
-<Image
-  src={item.logo}
-  alt={item.logoAlt}
-  fill
-  sizes="310px"
-  className={
-    index === 0
-      ? 'object-contain p-[10%]'
-      : 'object-contain p-[16%]'
-  }
-/>
+                <Image
+                  src={item.logo}
+                  alt={item.logoAlt}
+                  fill
+                  sizes="330px"
+                  className="
+                    object-contain p-[15%]
+                    transition-transform
+                    duration-700
+                    group-hover/exhibit:scale-[1.045]
+                    motion-reduce:transition-none
+                  "
+                />
+              </div>
 
-  </div>
-</motion.div>
+              {/* Architectural detail */}
 
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute bottom-[9%]
+                  h-px w-[58%]
+                  bg-gradient-to-r
+                  from-transparent
+                  via-[#C9C2E3]/70
+                  to-transparent
+                "
+              />
+            </div>
+          )}
+
+          {/* ============================================
+              BADURIYA — HERITAGE EXHIBIT
+              ============================================ */}
+
+          {isSchool && (
+            <div
+              className="
+                relative flex
+                h-full w-full
+                items-center justify-center
+              "
+            >
+              {/* Warm archival light */}
+
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  h-[min(51vh,480px)]
+                  w-[min(41vw,450px)]
+                  rounded-[36px]
+                  border border-[#DEA0B4]/30
+                  bg-gradient-to-br
+                  from-[#A64C61]/[0.16]
+                  via-[#6D2C4F]/[0.10]
+                  to-transparent
+                "
+              />
+
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  h-[min(46vh,435px)]
+                  w-[min(36vw,390px)]
+                  rounded-[29px]
+                  border border-[#E9B5C7]/30
+                "
+              />
+
+              {/* Archival emblem surface */}
+
+              <div
+                className="
+                  relative z-10
+                  flex aspect-square
+                  w-[min(31vw,335px)]
+                  items-center justify-center
+                  overflow-hidden
+                  rounded-[26px]
+                  border border-[#F1DDE0]/65
+                  bg-[#F3E5E8]
+                  shadow-[0_30px_90px_rgba(15,5,20,0.40),0_0_65px_rgba(166,76,97,0.30)]
+                  transition-[transform,box-shadow]
+                  duration-700
+                  group-hover/exhibit:-translate-y-2
+                  group-hover/exhibit:shadow-[0_40px_100px_rgba(15,5,20,0.45),0_0_100px_rgba(225,143,172,0.48)]
+                  motion-reduce:transform-none
+                  motion-reduce:transition-none
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  className="
+                    pointer-events-none
+                    absolute inset-[9px] z-10
+                    rounded-[19px]
+                    border border-[#874B67]/15
+                  "
+                />
+
+                <div
+                  className="
+                    pointer-events-none
+                    absolute inset-0
+                    bg-gradient-to-br
+                    from-white/40
+                    via-transparent
+                    to-[#A64C61]/10
+                  "
+                />
+
+                <Image
+                  src={item.logo}
+                  alt={item.logoAlt}
+                  fill
+                  sizes="335px"
+                  className="
+                    object-contain p-[15%]
+                    transition-transform
+                    duration-700
+                    group-hover/exhibit:scale-[1.045]
+                    motion-reduce:transition-none
+                  "
+                />
+              </div>
+
+              {/* Archive rule */}
+
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute bottom-[8%]
+                  flex items-center gap-3
+                "
+              >
+                <span
+                  className="
+                    h-px w-12
+                    bg-gradient-to-r
+                    from-transparent
+                    to-[#E9B5C7]/65
+                  "
+                />
+
+                <span
+                  className="
+                    h-[5px] w-[5px]
+                    rounded-full
+                    bg-[#E9B5C7]
+                    shadow-[0_0_15px_rgba(233,181,199,0.8)]
+                  "
+                />
+
+                <span
+                  className="
+                    h-px w-12
+                    bg-gradient-to-l
+                    from-transparent
+                    to-[#E9B5C7]/65
+                  "
+                />
+              </div>
+            </div>
+          )}
+        </motion.div>
       </div>
     </motion.article>
   );
 }
+
 
 /* ============================================================ */
 /* CREDENTIAL CHAPTER                                           */
@@ -729,20 +1072,17 @@ ${
 
 
 /* ============================================================
-   CONTINUED LEARNING — EDITORIAL CREDENTIAL CHAPTER
+   CREDENTIAL CHAPTER — THE LEARNING ARCHIVE
 
-   Preserves:
-   - Existing horizontal scroll movement
-   - Existing progress range
-   - Existing opacity / scaling
-   - Existing credential URL
-   - Existing pointer-event timing
+   Full-width editorial credential gallery.
 
-   Refines:
-   - Typography and supporting copy
-   - Credential presentation
-   - Rose / aubergine / lilac palette
-   - Hover and keyboard-focus interaction
+   - One screen for every credential
+   - No oversized left introduction
+   - Responsive, expandable card collection
+   - More credentials added through the data array
+   - Scrollable gallery when content exceeds viewport
+   - Original horizontal chapter timeline preserved
+   - Hover-driven rose / lilac illumination
    ============================================================ */
 
 function CredentialChapter({
@@ -750,6 +1090,10 @@ function CredentialChapter({
 }: {
   progress: MotionValue<number>;
 }) {
+  /* ==========================================================
+     ORIGINAL CHAPTER MOTION — PRESERVED
+     ========================================================== */
+
   const x = useTransform(
     progress,
     [...CREDENTIAL_RANGE],
@@ -774,7 +1118,27 @@ function CredentialChapter({
     ['none', 'auto', 'auto', 'none'],
   );
 
-  const credential = credentials[0];
+  /* ==========================================================
+     RESPONSIVE GALLERY
+
+     1 credential  → one spacious card
+     2 credentials → two spacious cards
+     3 credentials → three columns on wide screens
+     4+            → responsive multi-row collection
+
+     No hardcoded certificate count.
+     ========================================================== */
+
+const credentialCount: number = credentials.length;
+
+const gridColumns =
+  credentialCount === 1
+    ? 'lg:grid-cols-1 lg:max-w-[760px]'
+    : credentialCount === 2
+      ? 'lg:grid-cols-2'
+      : credentialCount === 3
+        ? 'lg:grid-cols-2 xl:grid-cols-3'
+        : 'lg:grid-cols-2 2xl:grid-cols-3';
 
   return (
     <motion.div
@@ -785,39 +1149,54 @@ function CredentialChapter({
         pointerEvents,
       }}
       className="
-        absolute inset-0
-        flex items-center
-        overflow-y-auto
+        absolute inset-0 z-20
+        flex flex-col
+        overflow-hidden
         px-[6%]
-        pb-[80px]
-        pt-[120px]
+        pb-[clamp(78px,11vh,115px)]
+        pt-[clamp(175px,22vh,225px)]
         sm:px-[8%]
       "
     >
+      {/* ======================================================
+          CONTENT CONTAINER
+          ====================================================== */}
+
       <div
         className="
-          mx-auto grid w-full
+          mx-auto
+          flex h-full min-h-0 w-full
           max-w-[1420px]
-          grid-cols-1
-          items-center
-          gap-10
-          lg:grid-cols-[minmax(0,1fr)_minmax(0,0.88fr)]
-          lg:gap-[9%]
+          flex-col
         "
       >
-        {/* ==========================================
-            LEFT — LEARNING STATEMENT
-            ========================================== */}
+        {/* ====================================================
+            TOP — EDITORIAL HEADING
+            ==================================================== */}
 
-        <div className="relative z-10 min-w-0">
-          <div className="flex items-center gap-4">
+        <div
+          className="
+            relative z-10
+            mb-6 shrink-0
+            lg:mb-8
+          "
+        >
+          {/* Eyebrow */}
+
+          <div
+            className="
+              flex flex-wrap
+              items-center gap-x-4 gap-y-2
+            "
+          >
             <span
               className="
                 font-pogonia
-                text-[13px]
+                text-[11px]
                 uppercase
-                tracking-[0.13em]
-                text-[#EBC3D0]
+                tracking-[0.17em]
+                text-[#E9B5C7]
+                sm:text-[12px]
               "
             >
               04 / Continued learning
@@ -828,285 +1207,492 @@ function CredentialChapter({
               className="
                 h-px w-12
                 bg-gradient-to-r
-                from-[#E5B5C7]/80
+                from-[#E9B5C7]/80
                 to-transparent
               "
             />
           </div>
 
-          <h3
-            className="
-              mt-7 font-belyga
-              text-[clamp(4rem,7.1vw,8.3rem)]
-              leading-[0.93]
-              tracking-[-0.052em]
-            "
-          >
-            <span className="block text-[#F4DEE5]">
-              Still
-            </span>
-
-            <span
-              className="
-                mt-2 block italic
-                text-[#E9B5CA]
-                [text-shadow:0_10px_30px_rgba(43,24,40,0.14)]
-              "
-            >
-              learning.
-            </span>
-          </h3>
+          {/* Main heading and collection count */}
 
           <div
             className="
-              mt-8 h-px w-full
-              max-w-[500px]
-              bg-gradient-to-r
-              from-[#E5B5C7]/60
-              via-[#F4DEE5]/20
-              to-transparent
-            "
-          />
-
-          <p
-            className="
-              mt-6 max-w-[510px]
-              font-pogonia
-              text-[clamp(17px,1.45vw,21px)]
-              leading-[1.7]
-              text-[#F4DEE5]/90
+              mt-3 flex
+              flex-wrap items-end
+              justify-between
+              gap-x-8 gap-y-3
             "
           >
-            Software engineering never really
-            stands still. Beyond university and
-            hands-on experience, there&apos;s
-            always more to explore, understand,
-            and put into practice.
-          </p>
-        </div>
-
-        {/* ==========================================
-            RIGHT — CREDENTIAL AS A DIGITAL
-            EDITORIAL CERTIFICATE
-
-            One actual destination.
-            No invented verification claims.
-            ========================================== */}
-
-        <a
-          href={credential.credentialUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`View ${credential.title} credential from ${credential.issuer}`}
-          className="
-            group/credential
-            relative isolate
-            block min-w-0
-            overflow-hidden
-            rounded-[23px]
-            border border-[#E5B5C7]/45
-            bg-[#2B1828]/40
-            p-[7px]
-            shadow-[0_24px_65px_rgba(29,12,34,0.16)]
-            outline-none
-            transition-[border-color,box-shadow,transform]
-            duration-500
-            hover:-translate-y-1
-            hover:border-[#F4DEE5]/80
-            hover:shadow-[0_28px_80px_rgba(29,12,34,0.30),0_0_30px_rgba(229,181,199,0.13)]
-            focus-visible:outline-2
-            focus-visible:outline-offset-4
-            focus-visible:outline-[#F4DEE5]
-            motion-reduce:transform-none
-          "
-        >
-          {/* Outer reflected-light treatment */}
-
-          <div
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute inset-0
-              bg-[radial-gradient(ellipse_at_5%_0%,rgba(244,222,229,0.18),transparent_55%),radial-gradient(ellipse_at_100%_100%,rgba(166,76,97,0.18),transparent_60%)]
-            "
-          />
-
-          {/* Inner certificate surface */}
-
-          <div
-            className="
-              relative overflow-hidden
-              rounded-[17px]
-              border border-[#E5B5C7]/25
-              px-7 py-8
-              sm:px-9 sm:py-9
-            "
-          >
-            {/* Subtle edge illumination */}
-
-            <div
-              aria-hidden="true"
-              className="
-                pointer-events-none
-                absolute inset-0
-                bg-[linear-gradient(115deg,rgba(241,221,224,0.08),transparent_42%,rgba(229,181,199,0.06))]
-              "
-            />
-
-            {/* Certificate header */}
-
-            <div
-              className="
-                relative flex items-start
-                justify-between gap-5
-              "
-            >
-              <span
+            <div className="min-w-0">
+              <h3
                 className="
-                  font-pogonia
-                  text-[13px]
-                  tracking-[0.08em]
-                  text-[#E9C5D2]
+                  font-belyga
+                  text-[clamp(3.2rem,6.5vw,7rem)]
+                  leading-[0.99]
+                  tracking-[-0.055em]
+                  text-[#F4E4E9]
+                  [text-shadow:0_0_55px_rgba(225,143,172,0.18)]
                 "
               >
-                A learning milestone
-              </span>
-
-              {/* Simple, restrained certificate emblem */}
-
-              <div
-                aria-hidden="true"
-                className="
-                  relative flex h-12 w-12
-                  shrink-0 items-center justify-center
-                  rounded-full
-                  border border-[#E5B5C7]/60
-                  bg-[#A64C61]/10
-                  text-[#F4DEE5]
-                  transition-[background-color,box-shadow]
-                  duration-500
-                  group-hover/credential:bg-[#A64C61]/25
-                  group-hover/credential:shadow-[0_0_24px_rgba(229,181,199,0.22)]
-                "
-              >
+                Credentials
                 <span
                   className="
-                    font-belyga
-                    text-[28px]
-                    leading-none
+                    text-[#E18FAC]
+                    [text-shadow:0_0_32px_rgba(225,143,172,0.38)]
                   "
                 >
-                  C
+                  .
                 </span>
-              </div>
-            </div>
+              </h3>
 
-            {/* Main qualification */}
-
-            <div className="relative mt-9">
-              <h4
+              <p
                 className="
-                  max-w-[450px]
-                  font-qadone
-                  text-[clamp(2rem,3.1vw,3.5rem)]
-                  leading-[1.12]
-                  tracking-[-0.025em]
-                  text-[#F4DEE5]
-                  transition-colors duration-300
-                  group-hover/credential:text-[#FFE6EC]
+                  mt-3 font-pogonia
+                  text-[clamp(13px,1.15vw,16px)]
+                  leading-[1.5]
+                  text-[#EBC3D0]/85
                 "
               >
-                {credential.title}
-              </h4>
-
-              <div
-                className="
-                  mt-6 flex flex-wrap
-                  items-center gap-x-3 gap-y-2
-                  font-pogonia
-                  text-[16px]
-                  text-[#E9C5D2]/85
-                "
-              >
-                <span>{credential.issuer}</span>
-
-                <span
-                  aria-hidden="true"
-                  className="
-                    h-1 w-1 rounded-full
-                    bg-[#E5B5C7]/80
-                  "
-                />
-
-                <span>{credential.issued}</span>
-              </div>
+                A growing collection of learning milestones.
+              </p>
             </div>
 
-            {/* Actual credential interaction */}
+            {/* Automatic certificate counter */}
 
             <div
               className="
-                relative mt-10
-                flex items-center
-                justify-between gap-4
-                border-t border-[#E5B5C7]/30
-                pt-5
+                flex shrink-0 items-baseline gap-3
+                pb-1
               "
             >
               <span
                 className="
-                  font-pogonia text-[17px]
-                  text-[#F4DEE5]
+                  font-qadone
+                  text-[clamp(1.8rem,2.8vw,3rem)]
+                  leading-none text-[#F4DEE5]
                 "
               >
-                View credential
+                {String(credentials.length).padStart(2, '0')}
               </span>
 
               <span
                 className="
-                  flex h-11 w-11
-                  shrink-0 items-center justify-center
-                  rounded-full
-                  border border-[#E5B5C7]/40
-                  text-[#F4DEE5]
-                  transition-all duration-400
-                  group-hover/credential:-translate-y-1
-                  group-hover/credential:translate-x-1
-                  group-hover/credential:border-[#F4DEE5]
-                  group-hover/credential:bg-[#F4DEE5]/10
-                  group-focus-visible/credential:border-[#F4DEE5]
-                  motion-reduce:transform-none
+                  font-pogonia text-[10px]
+                  uppercase tracking-[0.17em]
+                  text-[#EBC3D0]/75
                 "
               >
-                <ArrowUpRight
-                  size={22}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
+                Collected
               </span>
             </div>
+          </div>
 
-            {/* Fine hover sweep */}
+          {/* Horizontal illumination */}
 
+          <div
+            className="
+              relative mt-5 h-px w-full
+              bg-gradient-to-r
+              from-[#E9B5C7]/70
+              via-[#C9C2E3]/30
+              to-transparent
+            "
+          >
             <div
               aria-hidden="true"
               className="
-                pointer-events-none
-                absolute inset-y-0 -left-[55%]
-                w-[38%]
-                skew-x-[-18deg]
-                bg-gradient-to-r
-                from-transparent
-                via-[#F4DEE5]/[0.09]
-                to-transparent
-                transition-transform duration-1000
-                ease-out
-                group-hover/credential:translate-x-[480%]
-                motion-reduce:hidden
+                absolute -top-[2px] left-0
+                h-[5px] w-[14%]
+                rounded-full
+                bg-[#E18FAC]/55
+                blur-[5px]
               "
             />
           </div>
-        </a>
+        </div>
+
+        {/* ====================================================
+            FULL-WIDTH CREDENTIAL COLLECTION
+
+            This is the only independently scrollable area.
+            The outer section's scroll timeline is unchanged.
+            ==================================================== */}
+
+        <div
+          className="
+            credential-gallery
+            relative min-h-0
+            flex-1
+            overflow-y-auto
+            overscroll-contain
+            pr-1
+            lg:pr-3
+            [scrollbar-color:#98657F_transparent]
+            [scrollbar-width:thin]
+          "
+          aria-label="Professional certificates and credentials"
+          tabIndex={0}
+        >
+          <div
+            className={`
+              grid
+              grid-cols-1
+              content-start
+              gap-4
+              sm:gap-5
+              ${gridColumns}
+            `}
+          >
+            {credentials.map((credential) => {
+              const isMongoDB =
+                credential.kind === 'certificate';
+
+              const accent = isMongoDB
+                ? '#E18FAC'
+                : '#C9C2E3';
+
+              const secondaryAccent = isMongoDB
+                ? '#B65B83'
+                : '#9D71E8';
+
+                const CredentialIcon = isMongoDB
+  ? Database
+  : ShieldCheck;
+
+              return (
+                <a
+                  key={`${credential.issuer}-${credential.title}`}
+                  href={credential.credentialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`View ${credential.title} from ${credential.issuer}`}
+                  className="
+                    group/credential
+                    relative flex min-w-0
+                    min-h-[235px]
+                    flex-col justify-between
+                    overflow-hidden
+
+                    rounded-[22px]
+                    border border-[#E9B5C7]/30
+
+                    bg-gradient-to-br
+                    from-[#40233E]/85
+                    via-[#311C38]/85
+                    to-[#21162D]/90
+
+                    p-5
+                    sm:p-6
+                    lg:min-h-[250px]
+
+                    shadow-[0_18px_55px_rgba(14,5,23,0.24)]
+
+                    transition-[transform,border-color,box-shadow,background-color]
+                    duration-500
+
+                    hover:-translate-y-1
+                    hover:border-[#E9B5C7]/75
+                    hover:shadow-[0_25px_75px_rgba(14,5,23,0.35),0_0_48px_rgba(182,91,131,0.19)]
+
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-[#F4DEE5]
+
+                    motion-reduce:transform-none
+                    motion-reduce:transition-none
+                  "
+                >
+                  {/* ==========================================
+                      HOVER — ATMOSPHERIC LIGHT
+                      ========================================== */}
+
+                  <div
+                    aria-hidden="true"
+                    className="
+                      pointer-events-none
+                      absolute -right-[20%] -top-[45%]
+                      h-[110%] w-[85%]
+                      rounded-full
+                      blur-[65px]
+                      opacity-30
+                      transition-[opacity,transform]
+                      duration-700
+                      group-hover/credential:scale-125
+                      group-hover/credential:opacity-65
+                      motion-reduce:transition-none
+                    "
+                    style={{
+                      background: `
+                        radial-gradient(
+                          circle at center,
+                          ${accent}99 0%,
+                          ${secondaryAccent}40 42%,
+                          transparent 75%
+                        )
+                      `,
+                    }}
+                  />
+
+                  {/* Secondary bottom light */}
+
+                  <div
+                    aria-hidden="true"
+                    className="
+                      pointer-events-none
+                      absolute -bottom-[65%] -left-[25%]
+                      h-[105%] w-[85%]
+                      rounded-full
+                      blur-[65px]
+                      opacity-20
+                      transition-opacity duration-500
+                      group-hover/credential:opacity-45
+                    "
+                    style={{
+                      backgroundColor: secondaryAccent,
+                    }}
+                  />
+
+                  {/* Subtle internal border */}
+
+                  <div
+                    aria-hidden="true"
+                    className="
+                      pointer-events-none
+                      absolute inset-[6px]
+                      rounded-[17px]
+                      border border-[#F4DEE5]/[0.055]
+                    "
+                  />
+
+                  {/* ==========================================
+                      TOP — INDEX AND ISSUER
+                      ========================================== */}
+
+                  <div
+                    className="
+                      relative z-10
+                      flex items-start
+                      justify-between gap-3
+                    "
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="
+                          font-qadone
+                          text-[clamp(1.6rem,2.3vw,2.4rem)]
+                          leading-none
+                        "
+                        style={{
+                          color: accent,
+                          textShadow: `0 0 25px ${accent}40`,
+                        }}
+                      >
+                        {credential.number}
+                      </span>
+
+                      <span
+                        className="
+                          h-5 w-px
+                          bg-[#E9B5C7]/30
+                        "
+                      />
+
+                      <span
+                        className="
+                          font-pogonia
+                          text-[10px]
+                          uppercase
+                          tracking-[0.13em]
+                          text-[#EBC3D0]/85
+                          sm:text-[11px]
+                        "
+                      >
+                        {credential.issuer}
+                      </span>
+                    </div>
+
+
+<div
+  className="
+    relative flex
+    h-12 w-12
+    shrink-0
+    items-center justify-center
+    rounded-[14px]
+    border border-[#E9B5C7]/25
+    bg-[#F1DDE0]/[0.045]
+
+    transition-[transform,border-color,background-color,box-shadow]
+    duration-500
+
+    group-hover/credential:-translate-y-1
+    group-hover/credential:scale-110
+    group-hover/credential:border-[#E9B5C7]/60
+    group-hover/credential:bg-[#E9B5C7]/10
+
+    motion-reduce:transform-none
+    motion-reduce:transition-none
+  "
+  style={{
+    boxShadow: `0 0 24px ${accent}16`,
+  }}
+>
+  <CredentialIcon
+    size={27}
+    weight="duotone"
+    aria-hidden="true"
+    style={{
+      color: accent,
+      filter: `drop-shadow(0 0 9px ${accent}65)`,
+    }}
+  />
+</div>
+
+                  </div>
+
+                  {/* ==========================================
+                      CENTER — CREDENTIAL IDENTITY
+                      ========================================== */}
+
+                  <div className="relative z-10 my-6">
+                    <p
+                      className="
+                        font-pogonia
+                        text-[10px]
+                        uppercase
+                        tracking-[0.16em]
+                        text-[#EBC3D0]/70
+                      "
+                    >
+                      {credential.category}
+                    </p>
+
+                    <h4
+                      className="
+                        mt-3 max-w-[540px]
+                        font-belyga
+                        text-[clamp(1.8rem,2.45vw,2.8rem)]
+                        leading-[1.09]
+                        tracking-[-0.035em]
+                        text-[#F4E4E9]
+
+                        transition-[text-shadow]
+                        duration-500
+
+                        group-hover/credential:[text-shadow:0_0_28px_rgba(233,181,199,0.26)]
+                      "
+                    >
+                      {credential.title}
+                    </h4>
+
+                    <p
+                      className="
+                        mt-3 font-pogonia
+                        text-[12px]
+                        leading-[1.5]
+                        text-[#EBC3D0]/85
+                      "
+                    >
+                      {credential.issued}
+                    </p>
+
+                    <p
+                      className="
+                        mt-4 max-w-[530px]
+                        font-pogonia
+                        text-[12px]
+                        leading-[1.65]
+                        text-[#F4DEE5]/70
+                        sm:text-[13px]
+                      "
+                    >
+                      {credential.description}
+                    </p>
+                  </div>
+
+                  {/* ==========================================
+                      BOTTOM — CREDENTIAL ACTION
+                      ========================================== */}
+
+                  <div className="relative z-10">
+                    <div
+                      className="
+                        h-px w-full
+                        bg-gradient-to-r
+                        from-[#E9B5C7]/40
+                        via-[#C9C2E3]/15
+                        to-transparent
+                      "
+                    />
+
+                    <div
+                      className="
+                        mt-4 flex
+                        items-center justify-between
+                        gap-4
+                      "
+                    >
+                      <span
+                        className="
+                          font-pogonia
+                          text-[12px]
+                          text-[#F4DEE5]
+
+                          transition-colors duration-300
+                          group-hover/credential:text-[#E9B5C7]
+                        "
+                      >
+                        {isMongoDB
+                          ? 'View certificate'
+                          : 'View credential'}
+                      </span>
+
+                      <span
+                        className="
+                          font-pogonia
+                          text-[9px]
+                          uppercase
+                          tracking-[0.12em]
+                          text-[#EBC3D0]/60
+                        "
+                      >
+                        {isMongoDB
+                          ? 'Completion'
+                          : 'Digital badge'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* ==========================================
+                      DECORATIVE HOVER REFLECTION
+                      ========================================== */}
+
+                  <div
+                    aria-hidden="true"
+                    className="
+                      pointer-events-none
+                      absolute inset-y-0
+                      -left-[80%] w-[36%]
+                      skew-x-[-20deg]
+
+                      bg-gradient-to-r
+                      from-transparent
+                      via-[#F4DEE5]/[0.09]
+                      to-transparent
+
+                      transition-transform
+                      duration-1000
+                      ease-out
+
+                      group-hover/credential:translate-x-[650%]
+                      motion-reduce:hidden
+                    "
+                  />
+                </a>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </motion.div>
   );
@@ -1123,7 +1709,7 @@ function StaticExperience() {
       className="
         relative
         overflow-hidden
-        bg-[#5A3B8C]
+        bg-[#21132C]
         px-[6%]
         py-24
         text-[#F1DDE0]
@@ -1188,157 +1774,6 @@ function StaticExperience() {
   );
 }
 
-/* ============================================================
-   EXPERIENCE ENTRANCE — NOCTURNE CONSTELLATIONS
-
-   Decorative, restrained, and non-interactive.
-   The parent entrance controls the reveal and fade.
-   ============================================================ */
-
-const VIRGO_STARS = [
-  { x: 930, y: 180, r: 2.7, delay: 0.0 },  // Zavijava area
-  { x: 1015, y: 228, r: 3.2, delay: 0.4 },
-  { x: 1090, y: 195, r: 2.5, delay: 0.8 },
-  { x: 1178, y: 250, r: 3.6, delay: 1.1 }, // Spica emphasis
-  { x: 1238, y: 332, r: 2.4, delay: 1.5 },
-  { x: 1142, y: 352, r: 2.3, delay: 1.8 },
-  { x: 1052, y: 318, r: 2.2, delay: 1.2 },
-  { x: 980, y: 280, r: 2.1, delay: 0.6 },
-] as const;
-
-function ExperienceEntranceConstellation() {
-  const reduceMotion = Boolean(useReducedMotion());
-
-  return (
-    <div
-      aria-hidden="true"
-      className="
-        pointer-events-none
-        absolute inset-0
-        z-0 overflow-hidden
-      "
-    >
-      {/* Soft distant illumination */}
-
-      <div
-        className="
-          absolute right-[7%] top-[13%]
-          h-[30vw] w-[30vw]
-          rounded-full
-          bg-[#E5B5C7]/[0.045]
-          blur-[90px]
-        "
-      />
-
-      <div
-        className="
-          absolute bottom-[10%] left-[3%]
-          h-[22vw] w-[32vw]
-          rounded-full
-          bg-[#C9C2E3]/[0.04]
-          blur-[90px]
-        "
-      />
-
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <linearGradient
-            id="experience-star-line"
-            x1="0"
-            y1="0"
-            x2="1"
-            y2="1"
-          >
-            <stop
-              offset="0%"
-              stopColor="#C9C2E3"
-              stopOpacity="0.08"
-            />
-            <stop
-              offset="55%"
-              stopColor="#F1DDE0"
-              stopOpacity="0.30"
-            />
-            <stop
-              offset="100%"
-              stopColor="#E5B5C7"
-              stopOpacity="0.12"
-            />
-          </linearGradient>
-        </defs>
-
-        {/* Virgo constellation */}
-
-<motion.path
-  d="M930 180 L1015 228 L1090 195 L1178 250 L1238 332 L1142 352 L1052 318 L980 280 L1015 228"
-  stroke="url(#experience-star-line)"
-  strokeWidth="1"
-  strokeLinecap="round"
-  strokeLinejoin="round"
-  initial={
-    reduceMotion
-      ? false
-      : { pathLength: 0, opacity: 0 }
-  }
-  animate={{
-    pathLength: 1,
-    opacity: 1,
-  }}
-  transition={{
-    duration: reduceMotion ? 0 : 2.8,
-    ease: 'easeInOut',
-  }}
-/>
-
-        {/* Fine starlight points */}
-
-        {VIRGO_STARS.map((star, index) => (
-          <motion.circle
-            key={index}
-            cx={star.x}
-            cy={star.y}
-            r={star.r}
-            fill={
-              index % 3 === 0
-                ? '#F4DEE5'
-                : index % 3 === 1
-                  ? '#C9C2E3'
-                  : '#E5B5C7'
-            }
-            style={{
-              filter:
-                'drop-shadow(0 0 5px rgba(244,222,229,0.65))',
-            }}
-            animate={
-              reduceMotion
-                ? { opacity: 0.65 }
-                : {
-                    opacity: [0.3, 0.9, 0.3],
-                    scale: [0.85, 1.25, 0.85],
-                  }
-            }
-            transition={{
-              duration: 3.5 + index * 0.3,
-              delay: star.delay,
-              repeat: reduceMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-/* ============================================================
-   END — EXPERIENCE ENTRANCE CONSTELLATIONS
-   ============================================================ */
 
 /* ============================================================ */
 /* THE CONTINUOUS PURPLE EXPERIENCE                             */
@@ -1392,15 +1827,30 @@ const entryProgress = useSpring(entryScroll, {
   mass: 0.55,
 });
 
+
+/* ============================================================
+   EXPERIENCE ENTRANCE — BLOOMING BOX
+
+   01 — Small centered rectangular bloom
+   02 — Box expands horizontally and vertically
+   03 — Rounded corners gradually soften away
+   04 — Experience takes over the entire viewport
+
+   Scroll-controlled and fully reversible.
+   ============================================================ */
+
 const entranceClip = useTransform(
   entryProgress,
-  [0, 0.42, 1],
+  [0, 0.28, 0.58, 0.82, 1],
   [
-    'inset(0% 46% 0% 46% round 48px)',
-    'inset(0% 18% 0% 18% round 36px)',
+    'inset(44% 45% 44% 45% round 28px)',
+    'inset(36% 35% 36% 35% round 34px)',
+    'inset(22% 18% 22% 18% round 30px)',
+    'inset(7% 5% 7% 5% round 18px)',
     'inset(0% 0% 0% 0% round 0px)',
   ],
 );
+
 
 const entranceScale = useTransform(
   entryProgress,
@@ -1453,6 +1903,18 @@ const introOpacity = useTransform(
     [0, 1],
   );
 
+  
+const plexusOpacity = useTransform(
+  progress,
+  [0, 0.11, 0.18, 0.68, 0.76, 1],
+  [0.95, 0.95, 0.78, 0.78, 0, 0],
+);
+
+const plexusPointerEvents = useTransform(
+  progress,
+  [0, 0.68, 0.76, 1],
+  ['auto', 'auto', 'none', 'none'],
+);
 
   if (reduceMotion) {
     return <StaticExperience />;
@@ -1460,38 +1922,22 @@ const introOpacity = useTransform(
 
   return (
 
+
+
 <section
   ref={sectionRef}
   id="experience"
   aria-label="Experience and education"
   className="
+    portfolio-rose-canvas
     relative
     h-[440svh]
     text-[#F1DDE0]
     lg:h-[410svh]
   "
-  style={{
-    backgroundColor: '#BB94B3',
-    backgroundImage: `
-      radial-gradient(
-        ellipse 65% 90% at 8% 24%,
-        rgba(233, 181, 199, 0.34),
-        transparent 78%
-      ),
-      radial-gradient(
-        ellipse 70% 90% at 92% 78%,
-        rgba(90, 59, 140, 0.19),
-        transparent 78%
-      ),
-      linear-gradient(
-        120deg,
-        #D2A5B7 0%,
-        #BB94B3 46%,
-        #A184B0 100%
-      )
-    `,
-  }}
 >
+
+
 
       {/* ====================================================== */}
       {/* FULL-VIEWPORT STICKY STAGE                              */}
@@ -1516,7 +1962,7 @@ const introOpacity = useTransform(
     absolute
     inset-0
     overflow-hidden
-    bg-[#5A3B8C]
+    bg-[#21132C]
   "
 >
 
@@ -1535,6 +1981,53 @@ const introOpacity = useTransform(
           {/* SAME PURPLE ATMOSPHERE THROUGHOUT */}
 
           <PurpleAtmosphere progress={progress} />
+
+
+{/* ============================================================
+    SHARED ROSE NOCTURNE PLEXUS
+
+    One continuous network for the opening and
+    three Experience chapters.
+
+    Never remounts between chapters.
+    Fades away before the credential gallery.
+    ============================================================ */}
+
+<motion.div
+  aria-hidden="true"
+  className="
+    absolute
+    left-[18%]
+    top-[3%]
+    z-[2]
+    hidden
+    h-[94%]
+    w-[80%]
+    overflow-hidden
+    lg:block
+  "
+  style={{
+    opacity: plexusOpacity,
+    pointerEvents: plexusPointerEvents,
+    maskImage:
+      'radial-gradient(ellipse 62% 70% at 55% 50%, black 48%, rgba(0,0,0,0.72) 72%, transparent 100%)',
+    WebkitMaskImage:
+      'radial-gradient(ellipse 62% 70% at 55% 50%, black 48%, rgba(0,0,0,0.72) 72%, transparent 100%)',
+  }}
+>
+  <PlexusNetworkSpin
+    background="transparent"
+    baseColor="#B65B83"
+    nodeColor="#E18FAC"
+    speed={26}
+    scale={140}
+    density={820}
+    linkDistance={19}
+    depth={78}
+    hover={14}
+  />
+</motion.div>
+
 
           {/* ================================================== */}
           {/* OPENING — EXISTING KINETIC IDENTITY                */}
@@ -1558,9 +2051,8 @@ const introOpacity = useTransform(
               pt-[clamp(140px,17vh,195px)]
             "
           >
-            {/* Fine constellations behind the opening typography */}
 
-<ExperienceEntranceConstellation />
+
             <div className="flex items-center justify-between gap-4">
               <span
                 className="
@@ -1591,34 +2083,38 @@ const introOpacity = useTransform(
 
             <div className="relative flex-1 content-center">
               <div className="overflow-hidden">
-                <motion.h2
-                  style={{ x: builtX }}
-                  className="
-                    font-belyga
-                    text-[clamp(5rem,14vw,15rem)]
-                    leading-[0.98]
-                    tracking-[-0.055em]
-                    text-[#F1DDE0]
-                  "
-                >
-                  BUILT.
-                </motion.h2>
+
+<motion.h2
+  style={{ x: builtX }}
+  className="
+    font-belyga
+    text-[clamp(5rem,14vw,15rem)]
+    leading-[0.98]
+    tracking-[-0.055em]
+    text-[#F3E4E8]
+  "
+>
+  BUILT.
+</motion.h2>
+
               </div>
 
               <div className="overflow-hidden">
-                <motion.div
-                  style={{ x: becomingX }}
-                  className="
-                    text-right
-                    font-belyga
-                    text-[clamp(3.2rem,10vw,11rem)]
-                    leading-[1.02]
-                    tracking-[-0.055em]
-                    text-[#C9C2E3]
-                  "
-                >
-                  BECOMING.
-                </motion.div>
+
+<motion.div
+  style={{ x: becomingX }}
+  className="
+    text-right
+    font-belyga
+    text-[clamp(3.2rem,10vw,11rem)]
+    leading-[1.02]
+    tracking-[-0.055em]
+    text-[#DEA0B4]
+  "
+>
+  BECOMING.
+</motion.div>
+
               </div>
             </div>
 

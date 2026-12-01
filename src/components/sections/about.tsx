@@ -219,11 +219,11 @@ export function About() {
     offset: ['start start', 'end end'],
   });
 
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 32,
-    mass: 0.55,
-  });
+const progress = useSpring(scrollYProgress, {
+  stiffness: 110,
+  damping: 32,
+  mass: 0.55,
+});
 
 
 /* ============================================================
