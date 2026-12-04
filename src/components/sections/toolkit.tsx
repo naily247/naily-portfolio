@@ -106,7 +106,6 @@ export function Toolkit({
             absolute left-[-8%] top-[8%]
             h-[28rem] w-[34rem]
             rounded-full
-            blur-[150px]
           "
           style={{
             background:
@@ -121,7 +120,6 @@ export function Toolkit({
             absolute right-[-8%] top-[14%]
             h-[28rem] w-[34rem]
             rounded-full
-            blur-[155px]
           "
           style={{
             background:
@@ -136,7 +134,6 @@ export function Toolkit({
             absolute left-[26%] top-[2%]
             h-[20rem] w-[30rem]
             rounded-full
-            blur-[145px]
           "
           style={{
             background:
@@ -151,7 +148,6 @@ export function Toolkit({
             absolute left-[6%] bottom-[-10%]
             h-[18rem] w-[24rem]
             rounded-full
-            blur-[135px]
           "
           style={{
             background:
@@ -166,7 +162,6 @@ export function Toolkit({
             absolute right-[4%] bottom-[-12%]
             h-[22rem] w-[28rem]
             rounded-full
-            blur-[150px]
           "
           style={{
             background:
@@ -182,7 +177,6 @@ export function Toolkit({
             h-[20rem] w-[40rem]
             -translate-x-1/2
             rounded-full
-            blur-[130px]
           "
           style={{
             background:

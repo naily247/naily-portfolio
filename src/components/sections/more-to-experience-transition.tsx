@@ -13,7 +13,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 
@@ -62,7 +61,6 @@ const experiences = [
 
 const credentials = [
   {
-    number: '01',
     title: 'Introduction to Cybersecurity',
     issuer: 'Cisco',
     issued: 'Jun 2026',
@@ -74,7 +72,6 @@ const credentials = [
       'https://www.credly.com/badges/bf2e9830-db08-4f0e-9c2a-25e23a485b11',
   },
   {
-    number: '02',
     title: 'MongoDB Atlas Administrator Path',
     issuer: 'MongoDB, Inc.',
     issued: 'Oct 2026',
@@ -110,7 +107,7 @@ const CHAPTER_RANGES = [
 ] as const;
 
 const CREDENTIAL_RANGE = [
-  0.705, 0.755, 1, 1.06,
+  0.705, 0.755, 0.94, 1,
 ] as const;
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -130,11 +127,12 @@ function PurpleAtmosphere({
 }: {
   progress: MotionValue<number>;
 }) {
+
   const numberX = useTransform(
-    progress,
-    [0, 1],
-    [100, -120],
-  );
+  progress,
+  [0, 1],
+  [100, -120],
+);
 
   const roseDrift = useTransform(
     progress,
@@ -201,7 +199,7 @@ function PurpleAtmosphere({
           -left-[35%] -top-[45%]
           h-[110vh] w-[105vw]
           rounded-full
-          blur-[120px]
+          blur-[48px]
           will-change-transform
         "
       >
@@ -232,7 +230,7 @@ function PurpleAtmosphere({
           -bottom-[42%] -right-[28%]
           h-[125vh] w-[110vw]
           rounded-full
-          blur-[110px]
+          blur-[48px]
           will-change-transform
         "
       >
@@ -292,24 +290,27 @@ function PurpleAtmosphere({
         }}
       />
 
-      {/* BACKGROUND CHAPTER NUMBER */}
 
-      <motion.div
-        style={{ x: numberX }}
-        className="
-          absolute
-          right-[-3vw] top-1/2
-          -translate-y-1/2
-          select-none
-          font-qadone
-          text-[clamp(15rem,37vw,38rem)]
-          leading-none
-          tracking-[-0.09em]
-          text-[#F1DDE0]/[0.025]
-        "
-      >
-        04
-      </motion.div>
+{/* BACKGROUND SECTION NUMBER — 03 / EXPERIENCE */}
+
+<motion.div
+  style={{ x: numberX }}
+  className="
+    absolute
+    right-[-3vw] top-1/2
+    -translate-y-1/2
+    select-none
+    font-qadone
+    text-[clamp(15rem,37vw,38rem)]
+    leading-none
+    tracking-[-0.09em]
+    text-[#F1DDE0]/[0.025]
+  "
+>
+  03
+</motion.div>
+
+
 
       {/* EDGE DEPTH */}
 
@@ -390,10 +391,6 @@ function ExperienceChapter({
     [35, 0, 0, -20],
   );
 
-  const chapterNumber = String(index + 1).padStart(
-    2,
-    '0',
-  );
 
   const isWork = index === 0;
   const isUniversity = index === 1;
@@ -417,25 +414,27 @@ function ExperienceChapter({
       ? 'THE ACADEMIC CHAPTER'
       : 'THE FOUNDATION CHAPTER';
 
-  return (
-    <motion.article
-      style={{
-        x,
-        opacity,
-        scale,
-        pointerEvents: 'none',
-      }}
-      className="
-        absolute inset-0 z-10
-        flex items-center
-        overflow-hidden
-        px-[6%]
-        pb-[100px]
-        pt-[120px]
-        sm:px-[8%]
-        lg:pt-[135px]
-      "
-    >
+
+return (
+  <motion.article
+    style={{
+      x,
+      opacity,
+      scale,
+      pointerEvents: 'none',
+      willChange: 'transform, opacity',
+    }}
+    className="
+      absolute inset-0 z-10
+      flex items-center
+      px-[6%]
+      pb-[100px]
+      pt-[120px]
+      sm:px-[8%]
+      lg:pt-[135px]
+    "
+  >
+
       <div
         className={`
           relative mx-auto grid w-full
@@ -454,53 +453,69 @@ function ExperienceChapter({
             LEFT — EDITORIAL STORY
             ================================================ */}
 
-        <motion.div
-          style={{ y: textY }}
-          className="
-            relative z-20 min-w-0
-          "
-        >
-          {/* Chapter identification */}
 
-          <div className="flex items-center gap-5">
-            <span
-              className="
-                font-qadone
-                text-[clamp(2.5rem,4.8vw,5rem)]
-                leading-none
-              "
-              style={{
-                color: accent,
-                textShadow: `0 0 36px ${accent}35`,
-              }}
-            >
-              {chapterNumber}
-            </span>
+<motion.div
+  style={{
+    y: textY,
+    willChange: 'transform',
+  }}
+  className="
+    relative z-20 min-w-0
+  "
+>
 
-            <div className="flex flex-col gap-2">
-              <span
-                className="
-                  font-pogonia
-                  text-[10px]
-                  uppercase
-                  tracking-[0.2em]
-                  text-[#F1DDE0]/65
-                  sm:text-[11px]
-                "
-              >
-                {chapterLabel}
-              </span>
 
-              <span
-                className="
-                  h-px w-24
-                  bg-gradient-to-r
-                  from-[#E9B5C7]/85
-                  to-transparent
-                "
-              />
-            </div>
-          </div>
+{/* ================================================
+    CHAPTER IDENTIFICATION — EDITORIAL LABEL
+
+    No oversized numerical identifier.
+    Each chapter retains its own accent color.
+    ================================================ */}
+
+<div className="flex items-center gap-4">
+  {/* Subtle identity marker */}
+
+  <span
+    aria-hidden="true"
+    className="
+      h-[7px] w-[7px]
+      shrink-0 rounded-full
+    "
+    style={{
+      backgroundColor: accent,
+      boxShadow: `0 0 18px ${accent}80`,
+    }}
+  />
+
+  {/* Chapter label and editorial rule */}
+
+  <div className="flex flex-col gap-3">
+    <span
+      className="
+        font-pogonia
+        text-[11px]
+        uppercase
+        tracking-[0.22em]
+        text-[#F1DDE0]/75
+        sm:text-[12px]
+      "
+    >
+      {chapterLabel}
+    </span>
+
+    <span
+      aria-hidden="true"
+      className="
+        h-px w-32
+        bg-gradient-to-r
+        from-[#E9B5C7]/85
+        via-[#C9C2E3]/45
+        to-transparent
+      "
+    />
+  </div>
+</div>
+
 
           {/* Period */}
 
@@ -649,19 +664,24 @@ function ExperienceChapter({
             RIGHT — INDIVIDUAL ORGANISATION EXHIBIT
             ================================================ */}
 
-        <motion.div
-          style={{ x: imageX }}
-          className="
-            pointer-events-auto
-            group/exhibit
-            relative hidden
-            h-[min(62vh,610px)]
-            min-w-0
-            items-center
-            justify-center
-            lg:flex
-          "
-        >
+
+<motion.div
+  style={{
+    x: imageX,
+    willChange: 'transform',
+  }}
+  className="
+    pointer-events-auto
+    group/exhibit
+    relative hidden
+    h-[min(62vh,610px)]
+    min-w-0
+    items-center
+    justify-center
+    lg:flex
+  "
+>
+
           {/* Shared soft light behind the exhibit */}
 
           <div
@@ -1094,29 +1114,31 @@ function CredentialChapter({
      ORIGINAL CHAPTER MOTION — PRESERVED
      ========================================================== */
 
-  const x = useTransform(
-    progress,
-    [...CREDENTIAL_RANGE],
-    ['105vw', '0vw', '0vw', '-105vw'],
-  );
 
-  const opacity = useTransform(
-    progress,
-    [...CREDENTIAL_RANGE],
-    [0, 1, 1, 0],
-  );
+const x = useTransform(
+  progress,
+  [...CREDENTIAL_RANGE],
+  ['105vw', '0vw', '0vw', '0vw'],
+);
 
-  const scale = useTransform(
-    progress,
-    [...CREDENTIAL_RANGE],
-    [0.92, 1, 1, 0.94],
-  );
+const opacity = useTransform(
+  progress,
+  [...CREDENTIAL_RANGE],
+  [0, 1, 1, 1],
+);
 
-  const pointerEvents = useTransform(
-    progress,
-    [0.705, 0.755, 1, 1.06],
-    ['none', 'auto', 'auto', 'none'],
-  );
+const scale = useTransform(
+  progress,
+  [...CREDENTIAL_RANGE],
+  [0.92, 1, 1, 1],
+);
+
+const pointerEvents = useTransform(
+  progress,
+  [...CREDENTIAL_RANGE],
+  ['none', 'auto', 'auto', 'auto'],
+);
+
 
   /* ==========================================================
      RESPONSIVE GALLERY
@@ -1199,7 +1221,7 @@ const gridColumns =
                 sm:text-[12px]
               "
             >
-              04 / Continued learning
+             Continued learning
             </span>
 
             <span
@@ -1256,35 +1278,6 @@ const gridColumns =
                 A growing collection of learning milestones.
               </p>
             </div>
-
-            {/* Automatic certificate counter */}
-
-            <div
-              className="
-                flex shrink-0 items-baseline gap-3
-                pb-1
-              "
-            >
-              <span
-                className="
-                  font-qadone
-                  text-[clamp(1.8rem,2.8vw,3rem)]
-                  leading-none text-[#F4DEE5]
-                "
-              >
-                {String(credentials.length).padStart(2, '0')}
-              </span>
-
-              <span
-                className="
-                  font-pogonia text-[10px]
-                  uppercase tracking-[0.17em]
-                  text-[#EBC3D0]/75
-                "
-              >
-                Collected
-              </span>
-            </div>
           </div>
 
           {/* Horizontal illumination */}
@@ -1330,8 +1323,9 @@ const gridColumns =
             [scrollbar-color:#98657F_transparent]
             [scrollbar-width:thin]
           "
-          aria-label="Professional certificates and credentials"
-          tabIndex={0}
+data-lenis-prevent
+aria-label="Professional certificates and credentials"
+tabIndex={0}
         >
           <div
             className={`
@@ -1475,41 +1469,34 @@ const gridColumns =
                       justify-between gap-3
                     "
                   >
-                    <div className="flex items-center gap-3">
-                      <span
-                        className="
-                          font-qadone
-                          text-[clamp(1.6rem,2.3vw,2.4rem)]
-                          leading-none
-                        "
-                        style={{
-                          color: accent,
-                          textShadow: `0 0 25px ${accent}40`,
-                        }}
-                      >
-                        {credential.number}
-                      </span>
 
-                      <span
-                        className="
-                          h-5 w-px
-                          bg-[#E9B5C7]/30
-                        "
-                      />
+<div className="flex items-center gap-3">
+  <span
+    aria-hidden="true"
+    className="
+      h-[7px] w-[7px]
+      shrink-0 rounded-full
+    "
+    style={{
+      backgroundColor: accent,
+      boxShadow: `0 0 14px ${accent}65`,
+    }}
+  />
 
-                      <span
-                        className="
-                          font-pogonia
-                          text-[10px]
-                          uppercase
-                          tracking-[0.13em]
-                          text-[#EBC3D0]/85
-                          sm:text-[11px]
-                        "
-                      >
-                        {credential.issuer}
-                      </span>
-                    </div>
+  <span
+    className="
+      font-pogonia
+      text-[11px]
+      uppercase
+      tracking-[0.15em]
+      text-[#EBC3D0]/90
+      sm:text-[12px]
+    "
+  >
+    {credential.issuer}
+  </span>
+</div>
+
 
 
 <div
@@ -1717,7 +1704,7 @@ function StaticExperience() {
     >
       <div className="mx-auto max-w-[1300px]">
         <p className="font-pogonia text-[13px] uppercase tracking-[0.1em]">
-          04 / Experience
+          03 / Experience
         </p>
 
         <h2 className="mt-6 font-belyga text-[clamp(3.5rem,7vw,7rem)]">
@@ -1796,12 +1783,16 @@ export function MoreToExperienceTransition() {
     offset: ['start start', 'end end'],
   });
 
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 32,
-    mass: 0.6,
-    restDelta: 0.0001,
-  });
+/*
+ * Lenis already smooths document scrolling.
+ *
+ * Use the actual section scroll progress here to
+ * keep horizontal chapters synchronized with
+ * the scroll position.
+ *
+ * This also makes reverse scrolling more direct.
+ */
+const progress = scrollYProgress;
 
 
 /* ========================================================== */
@@ -1821,11 +1812,11 @@ const { scrollYProgress: entryScroll } = useScroll({
   offset: ['start end', 'start start'],
 });
 
-const entryProgress = useSpring(entryScroll, {
-  stiffness: 110,
-  damping: 30,
-  mass: 0.55,
-});
+/*
+ * Keep the blooming-box transition synchronized
+ * with the same document scrolling system.
+ */
+const entryProgress = entryScroll;
 
 
 /* ============================================================
@@ -1849,6 +1840,31 @@ const entranceClip = useTransform(
     'inset(7% 5% 7% 5% round 18px)',
     'inset(0% 0% 0% 0% round 0px)',
   ],
+);
+
+/*
+ * EXPERIENCE ENTRANCE — CLIP OPTIMIZATION
+ *
+ * During the blooming-box entrance, preserve the
+ * original animated clipping.
+ *
+ * Once the box reaches fullscreen, release the
+ * clipping entirely.
+ *
+ * Reverse scrolling restores the original clip.
+ *
+ * No React state updates are required per frame.
+ */
+
+const activeEntranceClip = useTransform(
+  entryProgress,
+  (value) => {
+    if (value >= 0.999) {
+      return 'none';
+    }
+
+    return entranceClip.get();
+  },
 );
 
 
@@ -1903,7 +1919,14 @@ const introOpacity = useTransform(
     [0, 1],
   );
 
-  
+/* ============================================================
+   PLEXUS — VISIBILITY-AWARE RENDERING
+
+   Preserve the original fade.
+   Hide the canvas completely after its opacity reaches zero.
+   Restore it automatically during reverse scrolling.
+   ============================================================ */
+
 const plexusOpacity = useTransform(
   progress,
   [0, 0.11, 0.18, 0.68, 0.76, 1],
@@ -1914,6 +1937,11 @@ const plexusPointerEvents = useTransform(
   progress,
   [0, 0.68, 0.76, 1],
   ['auto', 'auto', 'none', 'none'],
+);
+
+const plexusDisplay = useTransform(
+  progress,
+  (value) => value >= 0.76 ? 'none' : '',
 );
 
   if (reduceMotion) {
@@ -1956,7 +1984,7 @@ const plexusPointerEvents = useTransform(
 
 <motion.div
   style={{
-    clipPath: entranceClip,
+    clipPath: activeEntranceClip,
   }}
   className="
     absolute
@@ -1965,6 +1993,7 @@ const plexusPointerEvents = useTransform(
     bg-[#21132C]
   "
 >
+
 
   <motion.div
     aria-hidden="true"
@@ -1986,11 +2015,10 @@ const plexusPointerEvents = useTransform(
 {/* ============================================================
     SHARED ROSE NOCTURNE PLEXUS
 
-    One continuous network for the opening and
-    three Experience chapters.
+    One continuous network throughout the opening
+    and three Experience chapters.
 
-    Never remounts between chapters.
-    Fades away before the credential gallery.
+    Rendering is suspended after the final fade.
     ============================================================ */}
 
 <motion.div
@@ -2007,10 +2035,13 @@ const plexusPointerEvents = useTransform(
     lg:block
   "
   style={{
+    display: plexusDisplay,
     opacity: plexusOpacity,
     pointerEvents: plexusPointerEvents,
+
     maskImage:
       'radial-gradient(ellipse 62% 70% at 55% 50%, black 48%, rgba(0,0,0,0.72) 72%, transparent 100%)',
+
     WebkitMaskImage:
       'radial-gradient(ellipse 62% 70% at 55% 50%, black 48%, rgba(0,0,0,0.72) 72%, transparent 100%)',
   }}
@@ -2027,7 +2058,6 @@ const plexusPointerEvents = useTransform(
     hover={14}
   />
 </motion.div>
-
 
           {/* ================================================== */}
           {/* OPENING — EXISTING KINETIC IDENTITY                */}
@@ -2053,33 +2083,22 @@ const plexusPointerEvents = useTransform(
           >
 
 
-            <div className="flex items-center justify-between gap-4">
-              <span
-                className="
-                  font-pogonia
-                  text-[12px]
-                  uppercase
-                  tracking-[0.14em]
-                  text-[#F1DDE0]/75
-                  sm:text-[14px]
-                "
-              >
-                03 / Selected work
-              </span>
 
-              <span
-                className="
-                  font-pogonia
-                  text-[12px]
-                  uppercase
-                  tracking-[0.14em]
-                  text-[#F1DDE0]/75
-                  sm:text-[14px]
-                "
-              >
-                04 / Experience
-              </span>
-            </div>
+<div className="flex items-center justify-end">
+  <span
+    className="
+      font-pogonia
+      text-[12px]
+      uppercase
+      tracking-[0.14em]
+      text-[#F1DDE0]/75
+      sm:text-[14px]
+    "
+  >
+    03 / Experience
+  </span>
+</div>
+
 
             <div className="relative flex-1 content-center">
               <div className="overflow-hidden">
@@ -2130,16 +2149,6 @@ const plexusPointerEvents = useTransform(
                 "
               />
 
-              <p
-                className="
-                  mt-5
-                  font-pogonia
-                  text-[13px]
-                  text-[#F1DDE0]/75
-                "
-              >
-                From the work to the journey.
-              </p>
             </div>
           </motion.div>
 
@@ -2166,17 +2175,6 @@ const plexusPointerEvents = useTransform(
                 gap-5
               "
             >
-              <span
-                className="
-                  font-pogonia
-                  text-[13px]
-                  uppercase
-                  tracking-[0.12em]
-                  text-[#F1DDE0]
-                "
-              >
-                04 / Experience
-              </span>
 
               <span
                 className="

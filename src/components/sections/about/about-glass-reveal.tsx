@@ -29,7 +29,7 @@ type Props = {
 };
 
 const ORIGINAL =
-  '/images/naily-portrait-newCutOut.png';
+  '/images/naily-about-approved-2026.png';
 
 const DIGITAL =
   '/images/naily-portrait-digital-glass.png';

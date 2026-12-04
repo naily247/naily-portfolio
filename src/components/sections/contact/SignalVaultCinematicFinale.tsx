@@ -705,8 +705,7 @@ function ContactCard({
    ============================================================ */
 
 export function SignalVaultCinematicFinale() {
-  const sectionRef =
-    useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const reducedMotion = Boolean(
     useReducedMotion(),
@@ -714,10 +713,7 @@ export function SignalVaultCinematicFinale() {
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: [
-      'start end',
-      'end start',
-    ],
+    offset: ['start end', 'end start'],
   });
 
   const headingY = useTransform(
@@ -727,17 +723,23 @@ export function SignalVaultCinematicFinale() {
       ? [0, 0, 0, 0]
       : [12, 0, 0, -8],
   );
-const liquidOpacity = useTransform(
-  scrollYProgress,
-  [0.12, 0.35, 0.58],
-  [0, 0.48, 1],
-);
+
+  const colorProgress = useTransform(
+    scrollYProgress,
+    [0, 0.30, 0.95, 1],
+    [0, 0, 1, 1],
+  );
+
+  const liquidOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.30, 0.58, 0.88, 1],
+    [0, 0, 0.48, 1, 1],
+  );
+
   const backToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: reducedMotion
-        ? 'auto'
-        : 'smooth',
+      behavior: reducedMotion ? 'auto' : 'smooth',
     });
   };
 
@@ -768,9 +770,9 @@ const liquidOpacity = useTransform(
     opacity: liquidOpacity,
   }}
 >
-  <LiquidNocturneBackground
-    progress={scrollYProgress}
-  />
+<LiquidNocturneBackground
+  progress={colorProgress}
+/>
 </motion.div>
 {/* Floating contact identities */}
 
@@ -781,7 +783,7 @@ const liquidOpacity = useTransform(
 {/* One-sided color bloom across Contact */}
 
 <ContactColorBloom
-  progress={scrollYProgress}
+  progress={colorProgress}
 />
       <div
         className="

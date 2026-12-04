@@ -144,9 +144,10 @@ function FibreRoute({
           phase) %
         1;
 
-      packetARef.current.position.copy(
-        curve.getPoint(progress),
-      );
+curve.getPoint(
+  progress,
+  packetARef.current.position,
+);
 
       const pulse =
         0.82 +
@@ -169,9 +170,10 @@ function FibreRoute({
           0.48) %
         1;
 
-      packetBRef.current.position.copy(
-        curve.getPoint(progress),
-      );
+curve.getPoint(
+  progress,
+  packetBRef.current.position,
+);
     }
   });
 
@@ -529,11 +531,79 @@ function HeaderField({
     state.camera.lookAt(0, 0, 0);
   });
 
-  const allPoints = [
-    corePosition,
-    ...navPositions,
-    receiverPosition,
-  ];
+  const allPoints = useMemo(
+    () => [
+      corePosition,
+      ...navPositions,
+      receiverPosition,
+    ],
+    [
+      corePosition,
+      navPositions,
+      receiverPosition,
+    ],
+  );
+
+  /* Stable background fibre coordinates */
+
+  const blueFibreStart = useMemo(
+    () => new THREE.Vector3(
+      left + 0.55,
+      -0.16,
+      -0.16,
+    ),
+    [left],
+  );
+
+  const blueFibreEnd = useMemo(
+    () => new THREE.Vector3(
+      right - 0.62,
+      0.17,
+      -0.16,
+    ),
+    [right],
+  );
+
+  const violetFibreStart = useMemo(
+    () => new THREE.Vector3(
+      left + 1.45,
+      0.18,
+      -0.11,
+    ),
+    [left],
+  );
+
+  const violetFibreEnd = useMemo(
+    () => new THREE.Vector3(
+      right - 1.55,
+      -0.18,
+      -0.11,
+    ),
+    [right],
+  );
+
+  const depthGlintPositions = useMemo(
+    () => [
+      new THREE.Vector3(
+        -viewport.width * 0.34,
+        -0.2,
+        -0.2,
+      ),
+
+      new THREE.Vector3(
+        viewport.width * 0.29,
+        0.19,
+        -0.18,
+      ),
+
+      new THREE.Vector3(
+        viewport.width * 0.39,
+        -0.12,
+        -0.22,
+      ),
+    ],
+    [viewport.width],
+  );
 
   return (
     <>
@@ -608,29 +678,14 @@ function HeaderField({
               />
             ),
           )}
-
         {/* BACKGROUND BLUE FIBRE */}
 
         <FibreRoute
-          start={
-            new THREE.Vector3(
-              left + 0.55,
-              -0.16,
-              -0.16,
-            )
-          }
-          end={
-            new THREE.Vector3(
-              right - 0.62,
-              0.17,
-              -0.16,
-            )
-          }
+          start={blueFibreStart}
+          end={blueFibreEnd}
           bend={0.22}
           z={-0.16}
-          active={
-            activeTarget === 5
-          }
+          active={activeTarget === 5}
           phase={0.32}
           variant="blue"
         />
@@ -638,25 +693,11 @@ function HeaderField({
         {/* LOWER VIOLET FIBRE */}
 
         <FibreRoute
-          start={
-            new THREE.Vector3(
-              left + 1.45,
-              0.18,
-              -0.11,
-            )
-          }
-          end={
-            new THREE.Vector3(
-              right - 1.55,
-              -0.18,
-              -0.11,
-            )
-          }
+          start={violetFibreStart}
+          end={violetFibreEnd}
           bend={-0.2}
           z={-0.11}
-          active={
-            activeTarget > 0
-          }
+          active={activeTarget > 0}
           phase={0.72}
           variant="violet"
         />
@@ -685,39 +726,18 @@ function HeaderField({
         {/* QUIET DEPTH GLINTS */}
 
         <DepthNode
-          position={
-            new THREE.Vector3(
-              -viewport.width *
-                0.34,
-              -0.2,
-              -0.2,
-            )
-          }
+          position={depthGlintPositions[0]}
           size={0.013}
           blue
         />
 
         <DepthNode
-          position={
-            new THREE.Vector3(
-              viewport.width *
-                0.29,
-              0.19,
-              -0.18,
-            )
-          }
+          position={depthGlintPositions[1]}
           size={0.011}
         />
 
         <DepthNode
-          position={
-            new THREE.Vector3(
-              viewport.width *
-                0.39,
-              -0.12,
-              -0.22,
-            )
-          }
+          position={depthGlintPositions[2]}
           size={0.008}
           blue
         />
@@ -786,66 +806,100 @@ export function SiteHeader() {
       );
   }, []);
 
-  /* ============================================================ */
-  /* SIGNATURE HANDOFF — HERO TO HEADER                            */
-  /* ============================================================ */
-
   const [pastHero, setPastHero] = useState(false);
 
   useEffect(() => {
     let frame = 0;
 
+    let hero = document.querySelector<HTMLElement>(
+      '[data-portfolio-hero]',
+    );
+
+    let previousPastHero: boolean | null = null;
+
+    const desktopQuery = window.matchMedia(
+      '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+    );
+
     const update = () => {
       frame = 0;
 
-      const hero = document.querySelector<HTMLElement>(
-        '[data-portfolio-hero]',
-      );
+      if (!hero || !hero.isConnected) {
+        hero = document.querySelector<HTMLElement>(
+          '[data-portfolio-hero]',
+        );
+      }
 
       if (!hero) return;
 
-const heroRect = hero.getBoundingClientRect();
+      const heroRect = hero.getBoundingClientRect();
 
-const desktopHandoff =
-  window.innerWidth >= 1024 &&
-  !window.matchMedia(
-    '(prefers-reduced-motion: reduce)',
-  ).matches;
+      let nextPastHero: boolean;
 
-if (desktopHandoff) {
-  const scrollDistance = Math.max(
-    1,
-    hero.offsetHeight - window.innerHeight,
-  );
+      if (desktopQuery.matches) {
+        const scrollDistance = Math.max(
+          1,
+          hero.offsetHeight - window.innerHeight,
+        );
 
-  const progress =
-    -heroRect.top / scrollDistance;
+        const progress =
+          -heroRect.top / scrollDistance;
 
-  setPastHero(progress >= 0.78);
-} else {
-  setPastHero(heroRect.bottom <= 110);
-}
+        nextPastHero = progress >= 0.78;
+      } else {
+        nextPastHero = heroRect.bottom <= 110;
+      }
+
+      if (previousPastHero === nextPastHero) {
+        return;
+      }
+
+      previousPastHero = nextPastHero;
+      setPastHero(nextPastHero);
     };
 
     const schedule = () => {
-      if (!frame) {
-        frame = window.requestAnimationFrame(update);
-      }
+      if (frame !== 0) return;
+
+      frame = window.requestAnimationFrame(update);
     };
 
     update();
 
-    window.addEventListener('scroll', schedule, {
-      passive: true,
-    });
+    window.addEventListener(
+      'scroll',
+      schedule,
+      { passive: true },
+    );
 
-    window.addEventListener('resize', schedule);
+    window.addEventListener(
+      'resize',
+      schedule,
+      { passive: true },
+    );
+
+    desktopQuery.addEventListener(
+      'change',
+      schedule,
+    );
 
     return () => {
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener(
+        'scroll',
+        schedule,
+      );
 
-      if (frame) {
+      window.removeEventListener(
+        'resize',
+        schedule,
+      );
+
+      desktopQuery.removeEventListener(
+        'change',
+        schedule,
+      );
+
+      if (frame !== 0) {
         window.cancelAnimationFrame(frame);
       }
     };
@@ -971,7 +1025,6 @@ className={`
   fixed inset-x-0 top-0 z-50
   h-[94px] overflow-visible
   border-b
-  backdrop-blur-2xl
   transition-[background-color,border-color,box-shadow]
   duration-700
   ${
@@ -1049,14 +1102,14 @@ className={`
       {/* LIVE THREE.JS FIELD                                              */}
       {/* ================================================================ */}
 
-      {!reducedMotion && (
+      {false && !reducedMotion && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[1] opacity-100"
         >
           <Canvas
             orthographic
-            dpr={[1, 1.5]}
+            dpr={1}
             camera={{
               position: [
                 0,

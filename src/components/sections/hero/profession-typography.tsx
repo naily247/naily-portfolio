@@ -192,13 +192,18 @@ export function ProfessionTypography({
     let rows = 0;
 
     let cells: Glyph[] = [];
-    let frame = 0;
-    let alive = true;
-    let inView = true;
+let frame = 0;
+let alive = true;
+let inView = false;
 
-    let lastFrame = 0;
-    let lastFlicker = 0;
-    let revealStart = performance.now();
+let lastFrame = -Infinity;
+let lastFlicker = 0;
+let lastPhysics = 0;
+let revealStart = performance.now();
+
+const IDLE_FRAME_INTERVAL = 1000 / 30;
+const ACTIVE_FRAME_INTERVAL = 1000 / 60;
+const PHYSICS_INTERVAL = 1000 / 60;
 
     const pointer = {
       col: -9999,
@@ -557,33 +562,116 @@ charSize = width < 640 ? 5 : 6;
       paint(performance.now());
     }
 
-    function animate(time: number) {
-      if (!alive) return;
+    /* ========================================================
+       ADAPTIVE CANVAS RENDERING
+       ======================================================== */
+
+    function canAnimate() {
+      return (
+        alive &&
+        visible &&
+        inView &&
+        !document.hidden &&
+        !isReduced() &&
+        width > 0 &&
+        height > 0
+      );
+    }
+
+    function stopLoop() {
+      if (frame !== 0) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    }
+
+    function startLoop() {
+      if (frame !== 0 || !canAnimate()) return;
+
+      lastFrame = -Infinity;
+      lastPhysics = performance.now();
 
       frame = requestAnimationFrame(animate);
-
-      if (!visible || !inView || isReduced()) {
-        return;
-      }
-
-      if (time - lastFrame < 1000 / 60) {
-        return;
-      }
-
-      lastFrame = time;
-
-if (time - lastFlicker >= 50) {
-  lastFlicker = time;
-
-  for (const cell of cells) {
-    if (Math.random() < 0.22) {
-      cell.char = randomCharacter();
     }
-  }
-}
 
-      updatePhysics();
-      paint(time);
+    function animate(time: number) {
+      frame = 0;
+
+      if (!canAnimate()) return;
+
+      const isRevealing =
+        time - revealStart < 1000;
+
+      let hasMovingGlyphs = false;
+
+      for (const cell of cells) {
+        if (
+          cell.ox !== 0 ||
+          cell.oy !== 0 ||
+          cell.vx !== 0 ||
+          cell.vy !== 0
+        ) {
+          hasMovingGlyphs = true;
+          break;
+        }
+      }
+
+      const isInteractive =
+        pointer.active ||
+        hasMovingGlyphs ||
+        isRevealing;
+
+      const frameInterval = isInteractive
+        ? ACTIVE_FRAME_INTERVAL
+        : IDLE_FRAME_INTERVAL;
+
+      if (
+        time - lastPhysics >= PHYSICS_INTERVAL - 1
+      ) {
+        lastPhysics = time;
+
+        if (pointer.active || hasMovingGlyphs) {
+          updatePhysics();
+        }
+      }
+
+      if (
+        time - lastFrame >= frameInterval - 1
+      ) {
+        lastFrame = time;
+
+        if (time - lastFlicker >= 50) {
+          lastFlicker = time;
+
+          for (const cell of cells) {
+            if (Math.random() < 0.22) {
+              cell.char = randomCharacter();
+            }
+          }
+        }
+
+        paint(time);
+      }
+
+      if (canAnimate()) {
+        frame = requestAnimationFrame(animate);
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        resetPointer();
+        stopLoop();
+        return;
+      }
+
+      startLoop();
+    }
+
+    function handleMotionChange() {
+      stopLoop();
+      resetMotion();
+      startLoop();
     }
 
     const intersectionObserver =
@@ -591,13 +679,21 @@ if (time - lastFlicker >= 50) {
         ([entry]) => {
           inView = entry.isIntersecting;
 
-          if (!inView) resetPointer();
+          if (inView) {
+            startLoop();
+          } else {
+            resetPointer();
+            stopLoop();
+          }
         },
         { threshold: 0.01 }
       );
 
     const resizeObserver =
-      new ResizeObserver(resize);
+      new ResizeObserver(() => {
+        resize();
+        startLoop();
+      });
 
     intersectionObserver.observe(root);
     resizeObserver.observe(root);
@@ -619,19 +715,25 @@ if (time - lastFlicker >= 50) {
 
     motionQuery.addEventListener(
       'change',
-      resetMotion
+      handleMotionChange
+    );
+
+    document.addEventListener(
+      'visibilitychange',
+      handleVisibilityChange
     );
 
     revealStart = performance.now();
-    resize();
 
-    frame = requestAnimationFrame(animate);
+    resize();
+    startLoop();
 
     return () => {
       alive = false;
-      cancelAnimationFrame(frame);
 
+      stopLoop();
       resetPointer();
+
       intersectionObserver.disconnect();
       resizeObserver.disconnect();
 
@@ -652,7 +754,12 @@ if (time - lastFlicker >= 50) {
 
       motionQuery.removeEventListener(
         'change',
-        resetMotion
+        handleMotionChange
+      );
+
+      document.removeEventListener(
+        'visibilitychange',
+        handleVisibilityChange
       );
     };
   }, [visible, reduceMotion]);

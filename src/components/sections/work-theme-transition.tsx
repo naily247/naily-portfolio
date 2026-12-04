@@ -7,7 +7,6 @@ import {
   motion,
   useMotionValueEvent,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 
@@ -43,15 +42,15 @@ export function WorkThemeTransition() {
     offset: ['start 95%', 'end 10%'],
   });
 
-  const smoothProgress = useSpring(
-    scrollYProgress,
-    {
-      stiffness: 45,
-      damping: 20,
-      mass: 0.8,
-      restDelta: 0.0001,
-    },
-  );
+/* ============================================================
+   SYNCHRONIZED WORK THEME PROGRESS
+
+   Lenis already interpolates document scrolling.
+   Keep the background transition synchronized with
+   the actual scroll position in both directions.
+   ============================================================ */
+
+const smoothProgress = scrollYProgress;
 
   /* ============================================================
      DARK OVERLAY — ORIGINAL TIMING

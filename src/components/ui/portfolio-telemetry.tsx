@@ -37,55 +37,89 @@ export function PortfolioTelemetry() {
   const reduceMotion = Boolean(useReducedMotion());
 
   /* ==========================================================
-     SECTION DETECTION
+     SECTION DETECTION — OPTIMIZED
      ========================================================== */
 
   useEffect(() => {
     setMounted(true);
 
+    const desktopQuery = window.matchMedia(
+      '(min-width: 1024px)',
+    );
+
+    const UPDATE_INTERVAL = 50;
+
+    let frameId: number | null = null;
+    let timeoutId: number | null = null;
+    let lastUpdate = -Infinity;
+    let previousIndex = -1;
+
+    let sectionElements: (HTMLElement | null)[] = [];
+
+    const cacheSections = () => {
+      sectionElements = telemetryStates.map((state) =>
+        document.getElementById(state.id),
+      );
+    };
+
+    const commitIndex = (index: number) => {
+      if (previousIndex === index) return;
+
+      previousIndex = index;
+      setActiveIndex(index);
+    };
+
     const updateActiveSection = () => {
-      const viewportReference =
-        window.innerHeight * 0.46;
+      if (!desktopQuery.matches) return;
 
-      const aboutSection =
-        document.getElementById('about');
+      if (sectionElements.some((element) =>
+        !element || !element.isConnected
+      )) {
+        cacheSections();
+      }
 
-      // Keep Hero active until About actually reaches
-      // the viewport reference line.
-      if (aboutSection) {
-        const aboutRect =
-          aboutSection.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const viewportReference = viewportHeight * 0.46;
 
-        if (aboutRect.top > viewportReference) {
-          setActiveIndex((current) =>
-            current === 0 ? current : 0,
-          );
-          return;
-        }
+      const sections = sectionElements.map(
+        (element, index) => {
+          if (!element) return null;
+
+          const rect = element.getBoundingClientRect();
+
+          return {
+            index,
+            top: rect.top,
+            bottom: rect.bottom,
+          };
+        },
+      );
+
+      const aboutSection = sections[1];
+
+      if (
+        aboutSection &&
+        aboutSection.top > viewportReference
+      ) {
+        commitIndex(0);
+        return;
       }
 
       let bestIndex = 0;
-      let bestDistance =
-        Number.POSITIVE_INFINITY;
+      let bestDistance = Number.POSITIVE_INFINITY;
 
-      telemetryStates.forEach((state, index) => {
-        const element =
-          document.getElementById(state.id);
-
-        if (!element) return;
-
-        const rect =
-          element.getBoundingClientRect();
+      for (const section of sections) {
+        if (!section) continue;
 
         const isAroundViewport =
-          rect.bottom > 0 &&
-          rect.top < window.innerHeight;
+          section.bottom > 0 &&
+          section.top < viewportHeight;
 
-        if (!isAroundViewport) return;
+        if (!isAroundViewport) continue;
 
         const sectionReference = Math.min(
-          Math.max(viewportReference, rect.top),
-          rect.bottom,
+          Math.max(viewportReference, section.top),
+          section.bottom,
         );
 
         const distance = Math.abs(
@@ -94,64 +128,107 @@ export function PortfolioTelemetry() {
 
         if (distance < bestDistance) {
           bestDistance = distance;
-          bestIndex = index;
+          bestIndex = section.index;
         }
-      });
-
-      // Fallback for sticky / pinned sections
-      if (
-        bestDistance ===
-        Number.POSITIVE_INFINITY
-      ) {
-        const currentY =
-          window.scrollY + viewportReference;
-
-        telemetryStates.forEach((state, index) => {
-          const element =
-            document.getElementById(state.id);
-
-          if (!element) return;
-
-          const top =
-            element.getBoundingClientRect().top +
-            window.scrollY;
-
-          if (top <= currentY) {
-            bestIndex = index;
-          }
-        });
       }
 
-      setActiveIndex((current) =>
-        current === bestIndex ? current : bestIndex,
-      );
+      if (bestDistance === Number.POSITIVE_INFINITY) {
+        for (const section of sections) {
+          if (!section) continue;
+
+          if (section.top <= viewportReference) {
+            bestIndex = section.index;
+          }
+        }
+      }
+
+      commitIndex(bestIndex);
     };
 
-    updateActiveSection();
+    const queueFrame = () => {
+      if (frameId !== null) return;
+
+      frameId = window.requestAnimationFrame(() => {
+        frameId = null;
+        lastUpdate = performance.now();
+
+        updateActiveSection();
+      });
+    };
+
+    const scheduleUpdate = () => {
+      if (!desktopQuery.matches) return;
+
+      if (
+        frameId !== null ||
+        timeoutId !== null
+      ) {
+        return;
+      }
+
+      const elapsed = performance.now() - lastUpdate;
+
+      if (elapsed >= UPDATE_INTERVAL) {
+        queueFrame();
+        return;
+      }
+
+      timeoutId = window.setTimeout(() => {
+        timeoutId = null;
+        queueFrame();
+      }, UPDATE_INTERVAL - elapsed);
+    };
+
+    const handleResize = () => {
+      cacheSections();
+      scheduleUpdate();
+    };
+
+    cacheSections();
+    scheduleUpdate();
 
     window.addEventListener(
       'scroll',
-      updateActiveSection,
+      scheduleUpdate,
       { passive: true },
     );
 
     window.addEventListener(
       'resize',
-      updateActiveSection,
+      handleResize,
+      { passive: true },
+    );
+
+    desktopQuery.addEventListener(
+      'change',
+      handleResize,
     );
 
     return () => {
       window.removeEventListener(
         'scroll',
-        updateActiveSection,
+        scheduleUpdate,
       );
+
       window.removeEventListener(
         'resize',
-        updateActiveSection,
+        handleResize,
       );
+
+      desktopQuery.removeEventListener(
+        'change',
+        handleResize,
+      );
+
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+      }
+
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
     };
   }, []);
-
   /* ==========================================================
      SURFACE THEME DETECTION
      Preserved from your current system

@@ -6,10 +6,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import {
-  ArrowDown,
-  ArrowUpRight,
-} from 'lucide-react';
 
 import {
   AnimatePresence,
@@ -17,6 +13,7 @@ import {
   useInView,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from 'motion/react';
 
@@ -107,21 +104,23 @@ const [isDesktop, setIsDesktop] = useState(true);
   const scrollStory = isDesktop && !Boolean(reduceMotion);
 
 
-  // ============================================================
-  // NEXT: EXISTING SINGLE SCROLL CONTROLLER
-  // ============================================================
+const { scrollYProgress } = useScroll({
+  target: heroRef,
+  offset: ['start start', 'end end'],
+});
 
+/* ============================================================
+   SHARED HERO STORY PROGRESS
 
-  // 0 = initial Hero
-  // 1 = end of the pinned Hero sequence
-  //
-  // Future greetings, portrait transitions and cards will
-  // all use this exact MotionValue.
+   One spring controls the introduction,
+   tarot showcase and portrait choreography.
+   ============================================================ */
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end end'],
-  });
+const storyProgress = useSpring(scrollYProgress, {
+  stiffness: 180,
+  damping: 36,
+  mass: 0.3,
+});
 
   // ============================================================
   // ORIGINAL SIGNATURE TRANSFORMS
@@ -937,7 +936,7 @@ animate={{
 
 {scrollStory && (
   <HeroScrollTarotShowcase
-    progress={scrollYProgress}
+    progress={storyProgress}
   />
 )}
 
@@ -1096,9 +1095,9 @@ animate={{
     /* ======================================================== */
 
     <div className="relative mt-3 w-full max-w-[42rem]">
-      <HeroScrollIntroStory
-        progress={scrollYProgress}
-      />
+<HeroScrollIntroStory
+  progress={storyProgress}
+/>
     </div>
   ) : (
     /* ======================================================== */
@@ -1237,9 +1236,9 @@ animate={{
           overflow-visible
         "
       >
-        <HeroScrollPortraitStory
-          progress={scrollYProgress}
-        />
+<HeroScrollPortraitStory
+  progress={storyProgress}
+/>
       </div>
     ) : (
       <>

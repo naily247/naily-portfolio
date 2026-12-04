@@ -1,7 +1,7 @@
 
 'use client';
 
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 export type ArcaneCategory =
   | 'interface'
@@ -60,6 +60,10 @@ function CardSigil({
   category: ArcaneCategory;
   color: string;
 }) {
+  const instanceId = useId();
+
+const gradientId =
+  `sigil-${category}-${instanceId}`;
   return (
     <svg
       viewBox="0 0 200 220"
@@ -69,7 +73,7 @@ function CardSigil({
     >
       <defs>
         <linearGradient
-          id={`sigil-${category}`}
+          id={gradientId}
           x1="0"
           y1="0"
           x2="1"
@@ -121,7 +125,7 @@ function CardSigil({
 
       {category === 'interface' && (
         <g
-          stroke={`url(#sigil-${category})`}
+          stroke={`url(#${gradientId})`}
           strokeWidth="1.7"
         >
           <rect
@@ -141,7 +145,7 @@ function CardSigil({
 
       {category === 'application' && (
         <g
-          stroke={`url(#sigil-${category})`}
+          stroke={`url(#${gradientId})`}
           strokeWidth="1.7"
           strokeLinejoin="round"
         >
@@ -160,7 +164,7 @@ function CardSigil({
 
       {category === 'data' && (
         <g
-          stroke={`url(#sigil-${category})`}
+          stroke={`url(#${gradientId})`}
           strokeWidth="1.7"
         >
           <ellipse cx="100" cy="79" rx="38" ry="15" />
@@ -174,7 +178,7 @@ function CardSigil({
 
       {category === 'workflow' && (
         <g
-          stroke={`url(#sigil-${category})`}
+          stroke={`url(#${gradientId})`}
           strokeWidth="1.7"
         >
           <circle cx="100" cy="72" r="15" />

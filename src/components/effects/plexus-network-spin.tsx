@@ -330,7 +330,7 @@ function __OriginkitBase_PlexusNetworkSpin(
         const resize = () => {
             W = root.offsetWidth
             H = root.offsetHeight
-            dpr = Math.min(2, window.devicePixelRatio || 1)
+            dpr = Math.min(1.5, window.devicePixelRatio || 1)
             canvas.width = Math.max(1, Math.round(W * dpr))
             canvas.height = Math.max(1, Math.round(H * dpr))
         }
@@ -406,11 +406,18 @@ function __OriginkitBase_PlexusNetworkSpin(
         let sf = new Float32Array(0)
         let ss = new Float32Array(0)
 
-        let angle = 0
-        let clock = 0
-        let last = -1
+
+let angle = 0
+let clock = 0
+let last = -1
 let raf = 0
 let isVisible = false
+
+// The decorative Plexus can render at a lower frequency
+// while Lenis and the main scroll animations remain
+// free to update at the display's normal refresh rate.
+const TARGET_FRAME_INTERVAL = 1000 / 30
+let lastRenderedAt = -Infinity
 
 const tick = (now: number) => {
     if (!isVisible) {
@@ -419,6 +426,16 @@ const tick = (now: number) => {
     }
 
     raf = requestAnimationFrame(tick)
+
+    // Skip expensive Canvas drawing on intermediate frames.
+    // The existing delta-time calculations below still
+    // receive elapsed time between actual render passes.
+    if (now - lastRenderedAt < TARGET_FRAME_INTERVAL - 1) {
+        return
+    }
+
+    lastRenderedAt = now
+
             const p = propsRef.current
             const adv: Adv = { ...ADVANCED_DEFAULTS, ...(p.advanced ?? {}) }
             const dt = last < 0 ? 0 : Math.min(1 / 20, (now - last) / 1000)
@@ -684,6 +701,7 @@ const visibilityObserver = new IntersectionObserver(
 
         if (isVisible) {
             last = -1
+            lastRenderedAt = -Infinity
             if (raf === 0) {
                 raf = requestAnimationFrame(tick)
             }

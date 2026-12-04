@@ -10,10 +10,8 @@ import {
   RocketLaunchIcon,
 } from '@phosphor-icons/react';
 
-
 import {
   motion,
-  useSpring,
   useTransform,
 } from 'motion/react';
 
@@ -178,11 +176,7 @@ export function HeroScrollIntroStory({
 }: {
   progress: MotionValue<number>;
 }) {
-  const smoothProgress = useSpring(progress, {
-    stiffness: 180,
-    damping: 36,
-    mass: 0.3,
-  });
+const smoothProgress = progress;
 
   // ============================================================
   // FINAL INVITATION — EDITORIAL SCROLL SEQUENCE
@@ -1273,11 +1267,7 @@ export function HeroScrollTarotShowcase({
 }: {
   progress: MotionValue<number>;
 }) {
-  const smoothProgress = useSpring(progress, {
-    stiffness: 180,
-    damping: 36,
-    mass: 0.3,
-  });
+const smoothProgress = progress;
 
   return (
     <div
@@ -1322,12 +1312,7 @@ export function HeroScrollPortraitStory({
   // It is still driven by the same scroll progress,
   // so scrolling backward reverses the timeline.
 
-  const smoothProgress = useSpring(progress, {
-    stiffness: 180,
-    damping: 36,
-    mass: 0.3,
-  });
-
+const smoothProgress = progress;
 
   // ==========================================================
   // PORTRAIT TRANSITION — CLEAN DIRECTIONAL REVEAL

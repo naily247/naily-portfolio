@@ -1,11 +1,12 @@
 
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -375,82 +376,85 @@ function CollectionContent({
           lg:gap-y-7
         "
       >
-        {names.map((name, index) => (
-          <motion.div
-            key={`${category}-${name}`}
-            className="
-              relative flex min-w-0
-              items-start justify-center
-            "
-            initial={
-              measuring || reduceMotion
-                ? false
-                : {
-                    opacity: 0,
-                    y: -22,
-                    scale: 0.7,
-                    filter: 'blur(4px)',
-                  }
-            }
-            animate={
-              measuring
-                ? undefined
-                : {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    filter: 'blur(0px)',
-                  }
-            }
-            transition={{
-              duration: reduceMotion ? 0 : 0.52,
-              delay:
-                measuring || reduceMotion
-                  ? 0
-                  : 0.2 + index * 0.035,
-              ease: EASE,
-            }}
-          >
-            {measuring ? (
-              <ToolkitToolGlyph
-                name={name}
-                category={category}
-                compact
-              />
-            ) : (
-              <motion.div
-                animate={
-                  reduceMotion
-                    ? undefined
-                    : { y: [0, -4, 0] }
-                }
-                transition={{
-                  duration:
-                    3.2 + (index % 4) * 0.35,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                  delay: 0.7 + index * 0.1,
-                }}
-              >
-                <ToolkitToolGlyph
-                  name={name}
-                  category={category}
-                  compact
-                />
-              </motion.div>
-            )}
-          </motion.div>
-        ))}
+
+{names.map((name, index) => (
+  <motion.div
+    key={`${category}-${name}`}
+    className="
+      relative flex min-w-0
+      items-start justify-center
+    "
+    initial={
+      measuring || reduceMotion
+        ? false
+        : {
+            opacity: 0,
+            y: 12,
+            scale: 0.94,
+          }
+    }
+    animate={
+      measuring
+        ? undefined
+        : {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+          }
+    }
+    transition={{
+      duration: reduceMotion ? 0 : 0.38,
+      delay:
+        measuring || reduceMotion
+          ? 0
+          : 0.06 + Math.min(index, 12) * 0.018,
+      ease: EASE,
+    }}
+  >
+    <ToolkitToolGlyph
+      name={name}
+      category={category}
+      compact
+    />
+  </motion.div>
+))}
+
       </div>
     </div>
   );
 }
 
 /* ============================================================ */
+/* PERFORMANCE — STATIC MEASUREMENT COLLECTION                  */
+/* ============================================================ */
+
+/*
+ * The invisible technology collection is used only
+ * to preserve the panel's natural height.
+ *
+ * Its content does not depend on the hovered card.
+ * Memoizing it avoids rebuilding the measurement
+ * collection during every category change.
+ */
+
+const MeasuredCollection = memo(
+  function MeasuredCollection() {
+    return (
+      <CollectionContent
+        category={LARGEST_CATEGORY}
+        measuring
+        reduceMotion={true}
+      />
+    );
+  },
+);
+
+/* ============================================================ */
 /* 03 — VISIBLE COLLECTION                                      */
 /* ============================================================ */
 
 function MagicalToolField({
+
   category,
   reduceMotion,
 }: {
@@ -988,7 +992,41 @@ function DormantConstellation({
 export function ArcaneToolkitGateway({
   progress,
 }: Props) {
-  const reduceMotion = Boolean(useReducedMotion());
+const reduceMotion = Boolean(useReducedMotion());
+
+const gatewayRef = useRef<HTMLElement>(null);
+
+const gatewayInView = useInView(gatewayRef, {
+  margin: '150px 0px 150px 0px',
+  amount: 'some',
+});
+
+const [tabVisible, setTabVisible] = useState(true);
+
+useEffect(() => {
+  const updateVisibility = () => {
+    setTabVisible(!document.hidden);
+  };
+
+  updateVisibility();
+
+  document.addEventListener(
+    'visibilitychange',
+    updateVisibility,
+  );
+
+  return () => {
+    document.removeEventListener(
+      'visibilitychange',
+      updateVisibility,
+    );
+  };
+}, []);
+
+const pauseAmbientMotion =
+  reduceMotion ||
+  !gatewayInView ||
+  !tabVisible;
 
   const [hovered, setHovered] =
     useState<ArcaneCategory | null>(null);
@@ -1138,8 +1176,9 @@ const deactivate = (category: ArcaneCategory) => {
   };
 
   return (
-    <section
-      aria-label="Explore the four capability layers"
+<section
+  ref={gatewayRef}
+  aria-label="Explore the four capability layers"
       className="
         relative mx-auto w-[92%]
         max-w-[1500px]
@@ -1252,20 +1291,30 @@ const deactivate = (category: ArcaneCategory) => {
               >
                 {/* Dim inactive cards */}
 
-                <motion.div
-                  className="h-full w-full"
-                  animate={{
-                    filter: anotherActive
-                      ? 'blur(3.5px) brightness(0.8)'
-                      : 'blur(0px) brightness(1)',
-                    opacity: anotherActive ? 0.48 : 1,
-                    scale: anotherActive ? 0.965 : 1,
-                  }}
-                  transition={{
-                    duration: reduceMotion ? 0 : 0.5,
-                    ease: EASE,
-                  }}
-                >
+
+
+<motion.div
+  className="h-full w-full transform-gpu"
+  animate={{
+    opacity: anotherActive ? 0.48 : 1,
+    scale: anotherActive ? 0.975 : 1,
+  }}
+  transition={{
+    opacity: {
+      duration: reduceMotion ? 0 : 0.26,
+      ease: EASE,
+    },
+    scale: {
+      duration: reduceMotion ? 0 : 0.34,
+      ease: EASE,
+    },
+  }}
+  style={{
+    transformOrigin: 'center center',
+  }}
+>
+
+
                   {/* Flip only the active card */}
 
                   <motion.div
@@ -1280,21 +1329,26 @@ const deactivate = (category: ArcaneCategory) => {
                           ? 1.045
                           : 1,
                     }}
-                    transition={{
-                      rotateY: {
-                        duration: reduceMotion ? 0 : 0.7,
-                        ease: EASE,
-                      },
-                      y: {
-                        type: 'spring',
-                        stiffness: 175,
-                        damping: 22,
-                      },
-                      scale: {
-                        duration: reduceMotion ? 0 : 0.48,
-                        ease: EASE,
-                      },
-                    }}
+
+transition={{
+  rotateY: {
+    duration: reduceMotion ? 0 : 0.58,
+    ease: EASE,
+  },
+
+  y: {
+    type: 'spring',
+    stiffness: 210,
+    damping: 30,
+    mass: 0.65,
+  },
+
+  scale: {
+    duration: reduceMotion ? 0 : 0.36,
+    ease: EASE,
+  },
+}}
+
                     style={{
                       transformStyle: 'preserve-3d',
                       transformOrigin: 'center center',
@@ -1326,11 +1380,14 @@ const deactivate = (category: ArcaneCategory) => {
                         [transform:rotateY(180deg)]
                       "
                     >
-                      <AwakenedFace
-                        category={id}
-                        title={category.label}
-                        reduceMotion={reduceMotion}
-                      />
+<AwakenedFace
+  category={id}
+  title={category.label}
+  reduceMotion={
+    pauseAmbientMotion ||
+    !isActive
+  }
+/>
                     </div>
                   </motion.div>
                 </motion.div>
@@ -1413,18 +1470,14 @@ const deactivate = (category: ArcaneCategory) => {
          * Hovering different cards cannot
          * change this measured height.
          */}
-        <div
-          aria-hidden="true"
-          className="
-            invisible pointer-events-none
-          "
-        >
-          <CollectionContent
-            category={LARGEST_CATEGORY}
-            measuring
-            reduceMotion={true}
-          />
-        </div>
+<div
+  aria-hidden="true"
+  className="
+    invisible pointer-events-none
+  "
+>
+  <MeasuredCollection />
+</div>
 
         {/*
          * Visible layers are absolutely positioned
@@ -1433,23 +1486,20 @@ const deactivate = (category: ArcaneCategory) => {
          * This is safe because the invisible
          * collection provides actual layout height.
          */}
-        <AnimatePresence
-          initial={false}
-          mode="sync"
-        >
-          {activeCategory && canInteract ? (
-            <MagicalToolField
-              key={activeCategory}
-              category={activeCategory}
-              reduceMotion={reduceMotion}
-            />
-          ) : (
-            <DormantConstellation
-              key="dormant"
-              reduceMotion={reduceMotion}
-            />
-          )}
-        </AnimatePresence>
+
+{activeCategory && canInteract ? (
+  <MagicalToolField
+    key={activeCategory}
+    category={activeCategory}
+    reduceMotion={pauseAmbientMotion}
+  />
+) : (
+  <DormantConstellation
+    key="dormant"
+    reduceMotion={pauseAmbientMotion}
+  />
+)}
+
       </div>
     </section>
   );

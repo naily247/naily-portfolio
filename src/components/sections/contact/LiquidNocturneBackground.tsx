@@ -58,11 +58,11 @@ const FRAGMENT_SHADER = `
   uniform float uAspect;
   uniform vec2 uPointer;
 
-  float curve(float x, float centre, float width) {
-    return exp(
-      -pow((x - centre) / max(width, 0.001), 2.0)
-    );
-  }
+float curve(float x, float centre, float width) {
+  float distance = (x - centre) / max(width, 0.001);
+
+  return exp(-distance * distance);
+}
 
   void main() {
     vec2 uv = vUv;
@@ -288,16 +288,25 @@ function LiquidSurface({
   progress,
   pointer,
   reducedMotion,
+  active,
 }: {
   progress: MotionValue<number>;
   pointer: React.RefObject<PointerState>;
   reducedMotion: boolean;
+  active: boolean;
 }) {
-  const materialRef = useRef<THREE.ShaderMaterial>(null);
+  const materialRef =
+    useRef<THREE.ShaderMaterial>(null);
 
   const size = useThree((state) => state.size);
 
-  const mouse = useRef(new THREE.Vector2(0, 0));
+  const invalidate = useThree(
+    (state) => state.invalidate,
+  );
+
+  const mouse = useRef(
+    new THREE.Vector2(0, 0),
+  );
 
   const uniforms = useMemo(
     () => ({
@@ -311,36 +320,112 @@ function LiquidSurface({
     [],
   );
 
+  /* ==========================================================
+     ASPECT RATIO
+     ========================================================== */
+
   useEffect(() => {
     uniforms.uAspect.value =
       size.width / Math.max(size.height, 1);
-  }, [size.width, size.height, uniforms]);
+
+    invalidate();
+  }, [
+    size.width,
+    size.height,
+    uniforms,
+    invalidate,
+  ]);
+
+  /* ==========================================================
+     INDEPENDENT BACKGROUND RENDERING SCHEDULE
+
+     The liquid background requests approximately
+     30 frames per second.
+
+     Lenis, GSAP, Motion and HTML animations
+     remain independent of this schedule.
+     ========================================================== */
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | null =
+      null;
+
+    const stop = () => {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const synchronize = () => {
+      stop();
+
+      if (document.hidden) return;
+
+      invalidate();
+
+      if (!active || reducedMotion) return;
+
+      timer = setInterval(() => {
+        invalidate();
+      }, 1000 / 30);
+    };
+
+    synchronize();
+
+    document.addEventListener(
+      'visibilitychange',
+      synchronize,
+    );
+
+    return () => {
+      stop();
+
+      document.removeEventListener(
+        'visibilitychange',
+        synchronize,
+      );
+    };
+  }, [active, reducedMotion, invalidate]);
+
+  /* ==========================================================
+     SHADER UNIFORMS
+     ========================================================== */
 
   useFrame((state, rawDelta) => {
     const material = materialRef.current;
+
     if (!material) return;
 
-    const dt = Math.min(rawDelta, 0.05);
-    const easing = 1 - Math.exp(-3.5 * dt);
+    if (reducedMotion) {
+      material.uniforms.uTime.value = 0;
+      material.uniforms.uScroll.value = 0.5;
+      material.uniforms.uPointer.value.set(0, 0);
 
-    mouse.current.lerp(
-      new THREE.Vector2(
-        pointer.current.x,
-        pointer.current.y,
-      ),
-      easing,
-    );
+      return;
+    }
+
+    const dt = Math.min(rawDelta, 0.05);
+
+    const easing =
+      1 - Math.exp(-3.5 * dt);
+
+    mouse.current.x +=
+      (pointer.current.x - mouse.current.x) *
+      easing;
+
+    mouse.current.y +=
+      (pointer.current.y - mouse.current.y) *
+      easing;
 
     material.uniforms.uTime.value =
-      reducedMotion ? 0 : state.clock.elapsedTime;
+      state.clock.elapsedTime;
 
     material.uniforms.uScroll.value =
-      reducedMotion ? 0.5 : progress.get();
+      progress.get();
 
     material.uniforms.uPointer.value.copy(
-      reducedMotion
-        ? new THREE.Vector2(0, 0)
-        : mouse.current,
+      mouse.current,
     );
   });
 
@@ -360,7 +445,6 @@ function LiquidSurface({
     </mesh>
   );
 }
-
 /* ============================================================
    SECTION BACKGROUND
 
@@ -371,7 +455,9 @@ function LiquidSurface({
 export function LiquidNocturneBackground({
   progress,
 }: Props) {
-  const reducedMotion = Boolean(useReducedMotion());
+  const reducedMotion = Boolean(
+    useReducedMotion(),
+  );
 
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -380,48 +466,112 @@ export function LiquidNocturneBackground({
     y: 0,
   });
 
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] =
+    useState(false);
+
   const [webglAvailable, setWebglAvailable] =
     useState(false);
 
+  const [liquidActive, setLiquidActive] =
+    useState(false);
+
+  /* ==========================================================
+     WEBGL AVAILABILITY
+     ========================================================== */
+
   useEffect(() => {
-    let context: WebGLRenderingContext |
-      WebGL2RenderingContext | null = null;
-
     try {
-      const canvas = document.createElement('canvas');
+      const canvas =
+        document.createElement('canvas');
 
-      context =
-        canvas.getContext('webgl2') ||
-        canvas.getContext('webgl');
+      const context =
+        canvas.getContext('webgl2');
 
-      setWebglAvailable(Boolean(context));
+      const available = Boolean(context);
+
+      if (context) {
+        context
+          .getExtension('WEBGL_lose_context')
+          ?.loseContext();
+      }
+
+      setWebglAvailable(available);
     } catch {
       setWebglAvailable(false);
     }
   }, []);
 
+  /* ==========================================================
+     VIEWPORT VISIBILITY
+     ========================================================== */
+
   useEffect(() => {
     const wrapper = wrapperRef.current;
+
     if (!wrapper) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setVisible(entry.isIntersecting);
       },
-      { threshold: 0.01 },
+      {
+        threshold: 0.01,
+      },
     );
 
     observer.observe(wrapper);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+    };
   }, []);
 
+  /* ==========================================================
+     LIQUID TRANSITION ACTIVITY
+
+     Contact's liquid layer remains transparent
+     during the initial part of its entrance.
+
+     Do not start continuous shader rendering
+     until the color transition actually begins.
+     ========================================================== */
+
   useEffect(() => {
-    const section = wrapperRef.current?.parentElement;
+    let previous = progress.get() > 0;
+
+    setLiquidActive(previous);
+
+    const unsubscribe = progress.on(
+      'change',
+      (value) => {
+        const next = value > 0;
+
+        if (previous === next) return;
+
+        previous = next;
+
+        setLiquidActive(next);
+      },
+    );
+
+    return unsubscribe;
+  }, [progress]);
+
+  /* ==========================================================
+     SECTION POINTER INTERACTION
+     ========================================================== */
+
+  useEffect(() => {
+    const section =
+      wrapperRef.current?.closest<HTMLElement>(
+        '#contact',
+      );
+
     if (!section) return;
 
-    const handlePointer = (event: PointerEvent) => {
+    const handlePointer = (
+      event: PointerEvent,
+    ) => {
       if (
         reducedMotion ||
         event.pointerType === 'touch'
@@ -429,7 +579,8 @@ export function LiquidNocturneBackground({
         return;
       }
 
-      const rect = section.getBoundingClientRect();
+      const rect =
+        section.getBoundingClientRect();
 
       const x =
         (event.clientX - rect.left) /
@@ -464,12 +615,17 @@ export function LiquidNocturneBackground({
         'pointermove',
         handlePointer,
       );
+
       section.removeEventListener(
         'pointerleave',
         resetPointer,
       );
     };
   }, [reducedMotion]);
+
+  /* ==========================================================
+     RENDER
+     ========================================================== */
 
   return (
     <div
@@ -481,8 +637,7 @@ export function LiquidNocturneBackground({
         z-0 overflow-hidden
       "
     >
-      {/* Fallback background for reduced motion,
-          WebGL failure, and initial loading. */}
+      {/* Original fallback background */}
 
       <div
         className="
@@ -491,7 +646,7 @@ export function LiquidNocturneBackground({
         "
       />
 
-      {webglAvailable && (
+      {false && webglAvailable && (
         <Canvas
           orthographic
           camera={{
@@ -504,12 +659,8 @@ export function LiquidNocturneBackground({
             antialias: false,
             powerPreference: 'low-power',
           }}
-          dpr={[1, 1.5]}
-          frameloop={
-            reducedMotion || !visible
-              ? 'demand'
-              : 'always'
-          }
+          dpr={1}
+          frameloop="demand"
           style={{
             position: 'absolute',
             inset: 0,
@@ -520,6 +671,7 @@ export function LiquidNocturneBackground({
             progress={progress}
             pointer={pointer}
             reducedMotion={reducedMotion}
+            active={visible && liquidActive}
           />
         </Canvas>
       )}

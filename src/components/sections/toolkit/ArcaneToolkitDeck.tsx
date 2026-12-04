@@ -99,7 +99,19 @@ function DeckCard({
    * Save the exact shuffle pose when the
    * visitor begins arranging the cards.
    */
-  const capturedPose = useRef<Pose | null>(null);
+
+const capturedPose = useRef<Pose | null>(null);
+const lastProcessedProgress = useRef<number>(-1);
+
+// Cache the final position of the interactive card.
+// Its destination remains fixed during the pinned vault flight.
+const landingGeometry = useRef<{
+  x: number;
+  y: number;
+  scaleX: number;
+  scaleY: number;
+} | null>(null);
+
 
   const x = useMotionValue<number>(SHUFFLE_SLOTS[index].x);
   const y = useMotionValue<number>(SHUFFLE_SLOTS[index].y);
@@ -123,10 +135,42 @@ function DeckCard({
     [1, 1, 1, 0],
   );
 
-  useAnimationFrame((time) => {
-    const p = clamp01(progress.get());
 
-    const livePose = reduceMotion
+useAnimationFrame((time) => {
+  const p = clamp01(progress.get());
+
+  /* ==========================================================
+     ADAPTIVE CARD FRAME PROCESSING
+
+     Shuffle: continuous animation.
+     Arrangement: continuous animation until ambient tilt ends.
+     Flight: update only when scroll progress changes.
+     Landed: suspend transform calculations.
+     ========================================================== */
+
+  if (p >= 0.999) {
+    lastProcessedProgress.current = p;
+    return;
+  }
+
+  const isTimeDriven = p < 0.52;
+
+  const needsLandingGeometry =
+    p >= 0.52 &&
+    landingGeometry.current === null;
+
+  if (
+    !isTimeDriven &&
+    !needsLandingGeometry &&
+    lastProcessedProgress.current === p
+  ) {
+    return;
+  }
+
+  lastProcessedProgress.current = p;
+
+  const livePose = reduceMotion
+
       ? SHUFFLE_SLOTS[index]
       : getShufflePose(index, time);
 
@@ -134,9 +178,10 @@ function DeckCard({
      * Reset the captured pose when reversing all
      * the way back to the closed-door shuffle.
      */
-    if (p < 0.28) {
-      capturedPose.current = null;
-    }
+if (p < 0.28) {
+  capturedPose.current = null;
+  landingGeometry.current = null;
+}
 
     if (p >= 0.28 && capturedPose.current === null) {
       capturedPose.current = { ...livePose };
@@ -177,31 +222,57 @@ function DeckCard({
      * so its viewport rectangle remains stationary
      * throughout the door opening.
      */
-    if (p >= 0.28 && typeof document !== 'undefined') {
-      const anchor = anchorRef.current;
 
-      const destination = document.querySelector<HTMLElement>(
+/*
+ * Measure the destination only when the card
+ * begins flying toward its final Toolkit position.
+ *
+ * Previously these DOM measurements ran on
+ * every animation frame, even after landing.
+ */
+
+if (p >= 0.52) {
+  if (!landingGeometry.current) {
+    const anchor = anchorRef.current;
+
+    const destination =
+      document.querySelector<HTMLElement>(
         `[data-arcane-destination="${category.id}"]`,
       );
 
-      if (anchor && destination) {
-        const from = anchor.getBoundingClientRect();
-        const to = destination.getBoundingClientRect();
+    if (anchor && destination) {
+      const from = anchor.getBoundingClientRect();
+      const to = destination.getBoundingClientRect();
 
-        destinationX =
+      landingGeometry.current = {
+        x:
           to.left +
           to.width / 2 -
-          (from.left + from.width / 2);
+          (from.left + from.width / 2),
 
-        destinationY =
+        y:
           to.top +
           to.height / 2 -
-          (from.top + from.height / 2);
+          (from.top + from.height / 2),
 
-        destinationScaleX = to.width / CARD_WIDTH;
-        destinationScaleY = to.height / CARD_HEIGHT;
-      }
+        scaleX: to.width / CARD_WIDTH,
+        scaleY: to.height / CARD_HEIGHT,
+      };
     }
+  }
+
+  if (landingGeometry.current) {
+    destinationX = landingGeometry.current.x;
+    destinationY = landingGeometry.current.y;
+
+    destinationScaleX =
+      landingGeometry.current.scaleX;
+
+    destinationScaleY =
+      landingGeometry.current.scaleY;
+  }
+}
+
 
     x.set(lerp(arrangedX, destinationX, flight));
     y.set(lerp(arrangedY, destinationY, flight));

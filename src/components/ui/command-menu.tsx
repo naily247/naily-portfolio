@@ -210,31 +210,32 @@ export function CommandMenu() {
       },
     ];
 
-    const projectItems: CommandItem[] =
-      projects.map((project) => ({
-        id: `project-${project.slug}`,
-        label: project.title,
-        description: project.role,
-        group: 'Projects' as const,
-        keywords: [
-          project.title,
-          project.slug,
-          project.eyebrow,
-          project.role,
-          project.year,
-          ...project.technologies,
-        ],
-        icon:
-          project.slug === 'trendify'
-            ? Code2
-            : project.slug === 'library-hub'
-              ? GraduationCap
-              : FolderKanban,
-        action: () => {
-          window.location.href =
-            `/projects/${project.slug}`;
-        },
-      }));
+
+const projectItems: CommandItem[] =
+  projects.map((project) => ({
+    id: `project-${project.slug}`,
+    label: project.title,
+    description: project.role,
+    group: 'Projects' as const,
+    keywords: [
+      project.title,
+      project.slug,
+      project.eyebrow,
+      project.role,
+      project.year,
+      ...project.technologies,
+    ],
+    icon:
+      project.slug === 'trendify'
+        ? Code2
+        : project.slug === 'library-hub'
+          ? GraduationCap
+          : FolderKanban,
+    action: () => {
+      scrollToSection('work');
+    },
+  }));
+
 
     const connectItems: CommandItem[] = [
       {
