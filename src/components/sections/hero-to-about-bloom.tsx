@@ -70,43 +70,43 @@ export function HeroToAboutBloom({
    *
    * No new section or empty scrolling interval.
    */
-  const { scrollYProgress } = useScroll({
-    target: targetRef,
-    offset: ['start end', 'start start'],
-  });
+// Begin the bloom 20vh BEFORE About enters the viewport.
+// About's actual position and scroll height stay unchanged.
+const { scrollYProgress } = useScroll({
+  target: targetRef,
+  offset: ['start 120vh', 'start start'],
+});
 
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 125,
-    damping: 32,
-    mass: 0.4,
-  });
+// Direct scroll control prevents spring lag from exposing
+// the next section's background during faster scrolling.
+const progress = scrollYProgress;
 
 
   /* ==========================================================
      OVERALL TRANSITION VISIBILITY
      ========================================================== */
 
-  const transitionOpacity = useTransform(
-    progress,
-    [0, 0.04, 0.15, 0.7, 0.88, 1],
-    [0, 0.4, 1, 1, 1, 0],
-  );
+const transitionOpacity = useTransform(
+  progress,
+  [0, 0.03, 0.12, 0.7, 0.88, 1],
+  [0, 0.65, 1, 1, 1, 0],
+);
 
   /* ==========================================================
      ACT 01 — ROSE WAVE GROWS FROM THE BOTTOM
      ========================================================== */
 
-  const roseRise = useTransform(
-    progress,
-    [0, 0.06, 0.28, 0.48, 0.66, 1],
-    [0.02, 0.08, 0.55, 1, 1.15, 1.15],
-  );
+const roseRise = useTransform(
+  progress,
+  [0, 0.04, 0.16, 0.45, 0.66, 1],
+  [0.02, 0.14, 0.65, 1, 1.15, 1.15],
+);
 
-  const roseOpacity = useTransform(
-    progress,
-    [0, 0.08, 0.28, 0.48, 0.69, 0.89, 1],
-    [0, 0.45, 0.95, 1, 0.75, 0, 0],
-  );
+const roseOpacity = useTransform(
+  progress,
+  [0, 0.04, 0.14, 0.48, 0.69, 0.89, 1],
+  [0, 0.7, 1, 1, 0.75, 0, 0],
+);
 
   /* ==========================================================
      ACT 02 — DARK AUBERGINE TAKEOVER

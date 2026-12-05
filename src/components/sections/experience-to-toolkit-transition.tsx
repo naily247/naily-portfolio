@@ -376,11 +376,7 @@ export function ExperienceToToolkitTransition() {
 
   const rawProgress = useMotionValue(0);
 
-  const progress = useSpring(rawProgress, {
-    stiffness: 130,
-    damping: 35,
-    mass: 0.55,
-  });
+const progress = rawProgress;
 
 
 /* ================================================================
@@ -552,28 +548,51 @@ return (
           >
             {/* LEFT ENCHANTED DOOR */}
 
-            <motion.div
-              style={{ x: leftX }}
-              className="
-                absolute
-                inset-y-0
-                left-0
-                z-[2]
-                w-1/2
-                overflow-hidden
-                bg-[linear-gradient(135deg,#76578D_0%,#624681_43%,#3C284F_100%)]
-                will-change-transform
-              "
-            >
-              <div
+
+<motion.div
+  style={{
+    x: leftX,
+    background: `
+      radial-gradient(
+        ellipse 85% 75% at 12% 14%,
+        rgba(201,194,227,0.26) 0%,
+        rgba(157,113,232,0.12) 46%,
+        transparent 82%
+      ),
+      radial-gradient(
+        ellipse 90% 75% at 88% 88%,
+        rgba(166,76,97,0.22) 0%,
+        transparent 76%
+      ),
+      linear-gradient(
+        135deg,
+        #82649A 0%,
+        #65477F 32%,
+        #49305F 68%,
+        #30203D 100%
+      )
+    `,
+  }}
+  className="
+    absolute
+    inset-y-0
+    left-0
+    z-[2]
+    w-1/2
+    overflow-hidden
+    will-change-transform
+  "
+>
+
+<div
   aria-hidden="true"
   className="
     pointer-events-none
     absolute -left-[30%] -top-[15%]
     h-[85vh] w-[75vw]
     rounded-full
-    bg-[#C9C2E3]/[0.18]
-    blur-[130px]
+    bg-[#C9C2E3]/[0.22]
+    blur-[115px]
   "
 />
 
@@ -593,28 +612,51 @@ return (
 
             {/* RIGHT ENCHANTED DOOR */}
 
-            <motion.div
-              style={{ x: rightX }}
-              className="
-                absolute
-                inset-y-0
-                right-0
-                z-[2]
-                w-1/2
-                overflow-hidden
-                bg-[linear-gradient(135deg,#493052_0%,#71445F_52%,#98677F_100%)]
-                will-change-transform
-              "
-            >
-              <div
+
+<motion.div
+  style={{
+    x: rightX,
+    background: `
+      radial-gradient(
+        ellipse 85% 90% at 78% 78%,
+        rgba(225,143,172,0.27) 0%,
+        rgba(166,76,97,0.16) 42%,
+        transparent 80%
+      ),
+      radial-gradient(
+        ellipse 75% 85% at 8% 18%,
+        rgba(90,59,140,0.20) 0%,
+        transparent 76%
+      ),
+      linear-gradient(
+        135deg,
+        #38233F 0%,
+        #58304C 32%,
+        #79465D 65%,
+        #A36D83 100%
+      )
+    `,
+  }}
+  className="
+    absolute
+    inset-y-0
+    right-0
+    z-[2]
+    w-1/2
+    overflow-hidden
+    will-change-transform
+  "
+>
+
+<div
   aria-hidden="true"
   className="
     pointer-events-none
     absolute -right-[30%] -bottom-[20%]
     h-[75vh] w-[75vw]
     rounded-full
-    bg-[#BC8995]/25
-    blur-[135px]
+    bg-[#D58BA5]/25
+    blur-[110px]
   "
 />
 
@@ -664,11 +706,11 @@ return (
     text-[12px]
     uppercase
     tracking-[0.14em]
-    text-[#F0CAD9]
+    text-[#F8DCE7]
     sm:text-[14px]
   "
 >
-  05 / The Toolkit
+  04 / The Toolkit
 </span>
 
 
@@ -685,8 +727,8 @@ return (
     text-[clamp(3.8rem,9.2vw,10rem)]
     leading-[1.03]
     tracking-[-0.055em]
-    text-[#F4DEE5]
-    [text-shadow:0_8px_28px_rgba(43,24,40,0.16)]
+text-[#FFF1F2]
+[text-shadow:0_3px_22px_rgba(36,13,39,0.30),0_0_35px_rgba(255,230,240,0.10)]
   "
 >
   Tools for
@@ -703,8 +745,8 @@ return (
     text-[clamp(3.8rem,9.2vw,10rem)]
     leading-[1.03]
     tracking-[-0.055em]
-    text-[#E5B5C7]
-    [text-shadow:0_8px_30px_rgba(43,24,40,0.20)]
+text-[#F4BBCD]
+[text-shadow:0_4px_26px_rgba(40,13,36,0.38),0_0_30px_rgba(244,187,205,0.10)]
     lg:pl-[12%]
   "
 >
@@ -725,7 +767,8 @@ return (
     text-[clamp(16px,1.25vw,19px)]
     leading-[1.6]
     tracking-[0.005em]
-    text-[#F2DCE5]/90
+    text-[#F4E2EA]
+[text-shadow:0_2px_15px_rgba(33,15,39,0.20)]
   "
 >
   The technologies behind the things I create.

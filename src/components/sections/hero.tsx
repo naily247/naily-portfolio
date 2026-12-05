@@ -6,10 +6,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import {
-  ArrowDown,
-  ArrowUpRight,
-} from 'lucide-react';
 
 import {
   AnimatePresence,
@@ -17,6 +13,7 @@ import {
   useInView,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from 'motion/react';
 
@@ -106,104 +103,24 @@ const [isDesktop, setIsDesktop] = useState(true);
 
   const scrollStory = isDesktop && !Boolean(reduceMotion);
 
-  // ============================================================
-  // EXPLICIT HERO PINNING
-  // ============================================================
 
-  type PinPhase = 'before' | 'pinned' | 'after';
+const { scrollYProgress } = useScroll({
+  target: heroRef,
+  offset: ['start start', 'end end'],
+});
 
-  const [pinPhase, setPinPhase] = useState<PinPhase>('before');
+/* ============================================================
+   SHARED HERO STORY PROGRESS
 
-  useEffect(() => {
-    if (!scrollStory) {
-      setPinPhase('before');
-      return;
-    }
+   One spring controls the introduction,
+   tarot showcase and portrait choreography.
+   ============================================================ */
 
-    let frame = 0;
-
-    const updatePin = () => {
-      const section = heroRef.current;
-
-      if (!section) return;
-
-      const rect = section.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-
-      let nextPhase: PinPhase = 'before';
-
-      // BEFORE:
-      // Hero has not yet reached the top of the viewport.
-
-      if (rect.top > 0) {
-        nextPhase = 'before';
-      }
-
-      // PINNED:
-      // Hero has reached the top, but its end has not
-      // yet reached the bottom of the viewport.
-
-      else if (rect.bottom > viewportHeight) {
-        nextPhase = 'pinned';
-      }
-
-      // AFTER:
-      // The Hero's scroll sequence has finished.
-      // Position its stage at the bottom of the section
-      // so that About can continue naturally.
-
-      else {
-        nextPhase = 'after';
-      }
-
-      setPinPhase((current) =>
-        current === nextPhase ? current : nextPhase,
-      );
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        updatePin();
-      });
-    };
-
-    // Handle the initial page position and refreshed pages.
-    updatePin();
-
-    window.addEventListener('scroll', onScroll, {
-      passive: true,
-    });
-
-    window.addEventListener('resize', onScroll);
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-
-      if (frame) {
-        window.cancelAnimationFrame(frame);
-      }
-    };
-  }, [scrollStory]);
-
-  // ============================================================
-  // NEXT: EXISTING SINGLE SCROLL CONTROLLER
-  // ============================================================
-
-
-  // 0 = initial Hero
-  // 1 = end of the pinned Hero sequence
-  //
-  // Future greetings, portrait transitions and cards will
-  // all use this exact MotionValue.
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end end'],
-  });
+const storyProgress = useSpring(scrollYProgress, {
+  stiffness: 180,
+  damping: 36,
+  mass: 0.3,
+});
 
   // ============================================================
   // ORIGINAL SIGNATURE TRANSFORMS
@@ -413,55 +330,30 @@ const professionDriftY =
       {/* ======================================================== */}
       {/* CINEMATIC HERO — EXPLICITLY PINNED SCROLL STAGE            */}
       {/* ======================================================== */}
-
-      <div
-        ref={heroStageRef}
-        className={
-          scrollStory
-            ? `
-                h-svh
-                min-h-0
-                overflow-hidden
-                py-20
-              `
-            : `
-                relative
-                min-h-screen
-                overflow-hidden
-                py-20
-                sm:py-24
-                lg:py-20
-              `
-        }
-        style={
-          scrollStory
-            ? pinPhase === 'pinned'
-              ? {
-                  position: 'fixed',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  height: '100svh',
-                  zIndex: 1,
-                }
-              : pinPhase === 'after'
-                ? {
-                    position: 'absolute',
-                    bottom: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100svh',
-                  }
-                : {
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100svh',
-                  }
-            : undefined
-        }
-      >
+<div
+  ref={heroStageRef}
+  className={
+    scrollStory
+      ? `
+          sticky
+          top-0
+          z-[1]
+          h-svh
+          min-h-0
+          w-full
+          overflow-hidden
+          py-20
+        `
+      : `
+          relative
+          min-h-screen
+          overflow-hidden
+          py-20
+          sm:py-24
+          lg:py-20
+        `
+  }
+>
         {/* ====================================================== */}
         {/* ORIGINAL HERO BACKGROUND CONTINUES BELOW               */}
         {/* ====================================================== */}
@@ -1044,7 +936,7 @@ animate={{
 
 {scrollStory && (
   <HeroScrollTarotShowcase
-    progress={scrollYProgress}
+    progress={storyProgress}
   />
 )}
 
@@ -1192,7 +1084,7 @@ animate={{
 {/* ============================================================ */}
 
 <motion.div
-  className="relative lg:translate-y-35"
+  className="relative lg:translate-y-44"
   style={{
     opacity: cinematicMotion ? introOpacity : 1,
   }}
@@ -1203,9 +1095,9 @@ animate={{
     /* ======================================================== */
 
     <div className="relative mt-3 w-full max-w-[42rem]">
-      <HeroScrollIntroStory
-        progress={scrollYProgress}
-      />
+<HeroScrollIntroStory
+  progress={storyProgress}
+/>
     </div>
   ) : (
     /* ======================================================== */
@@ -1344,9 +1236,9 @@ animate={{
           overflow-visible
         "
       >
-        <HeroScrollPortraitStory
-          progress={scrollYProgress}
-        />
+<HeroScrollPortraitStory
+  progress={storyProgress}
+/>
       </div>
     ) : (
       <>

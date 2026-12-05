@@ -10,10 +10,8 @@ import {
   RocketLaunchIcon,
 } from '@phosphor-icons/react';
 
-
 import {
   motion,
-  useSpring,
   useTransform,
 } from 'motion/react';
 
@@ -49,7 +47,6 @@ const COLORS = {
 const GREETINGS = [
   {
     title: 'Oh, hello! Fancy finding you here.',
-    subtitle: 'Welcome to my little corner.',
   },
 ] as const;
 
@@ -115,7 +112,6 @@ function scrollValue(
   // ============================================================
 
 
-
 function ScrollGreeting({
   progress,
 }: {
@@ -123,7 +119,7 @@ function ScrollGreeting({
 }) {
   const greeting = GREETINGS[0];
 
-  // Opening greeting leaves as the salute changes to wink.
+  // Preserve the existing scroll exit timing.
   const opacity = scrollValue(
     progress,
     [0, 0.26, 0.33, 1],
@@ -153,17 +149,15 @@ function ScrollGreeting({
         absolute
         inset-x-0
         top-0
-        mt-[34px]
+        mt-[58px]
       "
       style={{ opacity, y }}
     >
-      <h2 className={`${greetingClass} whitespace-nowrap`}>
+      <h2
+        className={`${greetingClass} whitespace-nowrap`}
+      >
         {greeting.title}
       </h2>
-
-      <p className={`${greetingClass} mt-2 whitespace-nowrap`}>
-        {greeting.subtitle}
-      </p>
     </motion.div>
   );
 }
@@ -182,11 +176,7 @@ export function HeroScrollIntroStory({
 }: {
   progress: MotionValue<number>;
 }) {
-  const smoothProgress = useSpring(progress, {
-    stiffness: 180,
-    damping: 36,
-    mass: 0.3,
-  });
+const smoothProgress = progress;
 
   // ============================================================
   // FINAL INVITATION — EDITORIAL SCROLL SEQUENCE
@@ -317,7 +307,7 @@ export function HeroScrollIntroStory({
           top-0
           w-full
           max-w-[650px]
-          lg:-translate-y-[65px]
+          lg:-translate-y-[130px]
         "
       >
         {/* 01 — OPENING QUESTION */}
@@ -439,21 +429,24 @@ export function HeroScrollIntroStory({
 // PORTRAIT LAYER — SHARED COORDINATES
 // ============================================================
 
-
 function PortraitLayer({
   src,
   alt,
   opacity,
+  x,
   y,
   scale,
+  rotate,
   mask,
   priority = false,
 }: {
   src: string;
   alt: string;
   opacity: MotionValue<number>;
+  x?: MotionValue<number>;
   y: MotionValue<number>;
   scale: MotionValue<number>;
+  rotate?: MotionValue<number>;
   mask?: MotionValue<string>;
   priority?: boolean;
 }) {
@@ -461,14 +454,18 @@ function PortraitLayer({
     <motion.div
       className="
         pointer-events-none
-        absolute inset-0
+        absolute
+        inset-0
         origin-bottom
         will-change-transform
+        [backface-visibility:hidden]
       "
       style={{
         opacity,
+        x,
         y,
         scale,
+        rotate,
         maskImage: mask,
         WebkitMaskImage: mask,
       }}
@@ -1270,11 +1267,7 @@ export function HeroScrollTarotShowcase({
 }: {
   progress: MotionValue<number>;
 }) {
-  const smoothProgress = useSpring(progress, {
-    stiffness: 180,
-    damping: 36,
-    mass: 0.3,
-  });
+const smoothProgress = progress;
 
   return (
     <div
@@ -1319,12 +1312,7 @@ export function HeroScrollPortraitStory({
   // It is still driven by the same scroll progress,
   // so scrolling backward reverses the timeline.
 
-  const smoothProgress = useSpring(progress, {
-    stiffness: 180,
-    damping: 36,
-    mass: 0.3,
-  });
-
+const smoothProgress = progress;
 
   // ==========================================================
   // PORTRAIT TRANSITION — CLEAN DIRECTIONAL REVEAL
@@ -1352,121 +1340,327 @@ export function HeroScrollPortraitStory({
   // ==========================================================
 
 
-// ============================================================
-// THREE-PORTRAIT STORY
-// SALUTE → WINK → OPEN PALMS
-// ============================================================
+  // ============================================================
+  // THREE-PORTRAIT CINEMATIC SCROLL STORY
+  //
+  // 01 SALUTE -> WINK: DIAGONAL SILHOUETTE SWEEP
+  // 02 WINK -> OPEN PALMS: CENTER-OUT EXPANSION
+  //
+  // All portrait motion comes directly from scroll progress.
+  // No timers, autoplay, independent springs or clicks.
+  // ============================================================
 
-// 01 — SALUTE: Opening
+  const portraitProgress = progress;
 
-const saluteOpacity = scrollValue(
-  smoothProgress,
-  [0, 0.27, 0.315, 1],
-  [1, 1, 0, 0],
+  // ============================================================
+  // HELPERS — PURE SCROLL-TO-MASK MAPPING
+  // ============================================================
+
+  const clampPercent = (value: number) =>
+    Math.max(0, Math.min(100, value));
+
+  const phaseProgress = (
+    value: number,
+    start: number,
+    end: number
+  ) =>
+    Math.max(
+      0,
+      Math.min(1, (value - start) / (end - start))
+    );
+
+  const solidMask = 'linear-gradient(#000, #000)';
+  const emptyMask =
+    'linear-gradient(transparent, transparent)';
+
+  // ============================================================
+  // TRANSITION 01 — SALUTE TO WINK
+  // A diagonal reveal with opposing feathered masks.
+  // ============================================================
+
+  const firstTransitionStart = 0.275;
+  const firstTransitionEnd = 0.365;
+
+  const diagonalMask = (
+    completion: number,
+    entering: boolean
+  ) => {
+    if (completion <= 0) {
+      return entering ? emptyMask : solidMask;
+    }
+
+    if (completion >= 1) {
+      return entering ? solidMask : emptyMask;
+    }
+
+    const edge = completion * 120 - 10;
+    const before = clampPercent(edge - 8);
+    const after = clampPercent(edge + 8);
+
+    if (entering) {
+      return `
+        linear-gradient(
+          115deg,
+          black 0%,
+          black ${before}%,
+          transparent ${after}%,
+          transparent 100%
+        )
+      `;
+    }
+
+    return `
+      linear-gradient(
+        115deg,
+        transparent 0%,
+        transparent ${before}%,
+        black ${after}%,
+        black 100%
+      )
+    `;
+  };
+
+// Define radialMask BEFORE any transform uses it.
+const radialMask = (
+  completion: number,
+  entering: boolean
+) => {
+  if (completion <= 0) {
+    return entering ? emptyMask : solidMask;
+  }
+
+  if (completion >= 1) {
+    return entering ? solidMask : emptyMask;
+  }
+
+  const edge = completion * 112 - 6;
+  const before = clampPercent(edge - 7);
+  const after = clampPercent(edge + 7);
+
+  if (entering) {
+    return `
+      radial-gradient(
+        ellipse farthest-corner at 50% 46%,
+        black 0%,
+        black ${before}%,
+        transparent ${after}%,
+        transparent 100%
+      )
+    `;
+  }
+
+  return `
+    radial-gradient(
+      ellipse farthest-corner at 50% 46%,
+      transparent 0%,
+      transparent ${before}%,
+      black ${after}%,
+      black 100%
+    )
+  `;
+};
+
+const saluteMask = useTransform(
+  portraitProgress,
+  (value) =>
+    radialMask(
+      phaseProgress(
+        value,
+        firstTransitionStart,
+        firstTransitionEnd
+      ),
+      false
+    )
 );
 
-const saluteY = scrollValue(
-  smoothProgress,
-  [0, 0.27, 0.315, 1],
-  [0, 0, -15, -15],
+  const saluteOpacity = useTransform(
+    portraitProgress,
+    [0, 0.275, 0.345, 0.365, 1],
+    [1, 1, 1, 0, 0]
+  );
+
+const saluteX = useTransform(
+  portraitProgress,
+  [0, 0.275, 0.365, 1],
+  [0, 0, -8, -8]
 );
 
-const saluteScale = scrollValue(
-  smoothProgress,
-  [0, 0.27, 0.315, 1],
-  [1, 1, 0.96, 0.96],
+const saluteY = useTransform(
+  portraitProgress,
+  [0, 0.275, 0.365, 1],
+  [0, 0, -8, -8]
 );
 
-// 02 — WINK: Tarot chapter
-
-const winkOpacity = scrollValue(
-  smoothProgress,
-  [0, 0.32, 0.365, 0.585, 0.63, 1],
-  [0, 0, 1, 1, 0, 0],
+const saluteScale = useTransform(
+  portraitProgress,
+  [0, 0.275, 0.365, 1],
+  [1, 1, 0.975, 0.975]
 );
 
-const winkY = scrollValue(
-  smoothProgress,
-  [0, 0.32, 0.365, 0.585, 0.63, 1],
-  [18, 18, 0, 0, -12, -12],
+const saluteRotate = useTransform(
+  portraitProgress,
+  [0, 0.275, 0.365, 1],
+  [0, 0, -0.7, -0.7]
 );
 
-const winkScale = scrollValue(
-  smoothProgress,
-  [0, 0.32, 0.365, 0.585, 0.63, 1],
-  [0.955, 0.955, 1, 1, 0.97, 0.97],
-);
+  // ============================================================
+  // TRANSITION 02 — WINK TO OPEN PALMS
+  // An expanding, softly feathered elliptical reveal.
+  // ============================================================
 
-// 03 — OPEN PALMS: Final invitation
+  const secondTransitionStart = 0.605;
+  const secondTransitionEnd = 0.685;
 
-const scrollPoseOpacity = scrollValue(
-  smoothProgress,
-  [0, 0.635, 0.685, 1],
-  [0, 0, 1, 1],
-);
+  // The wink receives the diagonal entrance mask first,
+  // then later gets the reverse radial exit mask.
+  //
+  // Both states meet at a fully visible portrait.
+  // This avoids stacking two mask layers with
+  // inconsistent browser compositing behavior.
 
-const scrollPoseY = scrollValue(
-  smoothProgress,
-  [0, 0.635, 0.685, 1],
-  [20, 20, 0, 0],
-);
-
-const scrollPoseScale = scrollValue(
-  smoothProgress,
-  [0, 0.635, 0.675, 0.705, 1],
-  [0.96, 0.96, 1.025, 1, 1],
-);
-/* ============================================================
-   FEATHERED PORTRAIT REVEAL MASKS
-   ============================================================ */
-
-// WINK — reveals upward from the bottom.
-
-const winkReveal = useTransform(
-  smoothProgress,
-  [0, 0.282, 0.365, 1],
-  [0, 0, 120, 120],
-);
-
-const winkMask = useTransform(winkReveal, (value) => {
-  const solid = Math.max(0, value - 20);
-  const feather = Math.min(100, value + 20);
-
-  return `linear-gradient(
-    to top,
-    black 0%,
-    black ${solid}%,
-    transparent ${feather}%,
-    transparent 100%
-  )`;
-});
-
-// OPEN PALMS — reveals downward from the top.
-
-const openPalmsReveal = useTransform(
-  smoothProgress,
-  [0, 0.595, 0.68, 1],
-  [0, 0, 120, 120],
-);
-
-const openPalmsMask = useTransform(
-  openPalmsReveal,
+const winkMask = useTransform(
+  portraitProgress,
   (value) => {
-    const solid = Math.max(0, value - 20);
-    const feather = Math.min(100, value + 20);
+    if (value <= firstTransitionEnd) {
+      return radialMask(
+        phaseProgress(
+          value,
+          firstTransitionStart,
+          firstTransitionEnd
+        ),
+        true
+      );
+    }
 
-    return `linear-gradient(
-      to bottom,
-      black 0%,
-      black ${solid}%,
-      transparent ${feather}%,
-      transparent 100%
-    )`;
-  },
+    return radialMask(
+      phaseProgress(
+        value,
+        secondTransitionStart,
+        secondTransitionEnd
+      ),
+      false
+    );
+  }
 );
-// ============================================================
-// END PORTRAIT STORY
-// ============================================================
+
+  const winkOpacity = useTransform(
+    portraitProgress,
+    [
+      0,
+      0.275,
+      0.30,
+      0.365,
+      0.605,
+      0.665,
+      0.685,
+      1,
+    ],
+    [0, 0, 1, 1, 1, 1, 0, 0]
+  );
+
+  const winkX = useTransform(
+    portraitProgress,
+    [
+      0,
+      0.275,
+      0.365,
+      0.605,
+      0.685,
+      1,
+    ],
+    [18, 18, 0, 0, -9, -9]
+  );
+
+  const winkY = useTransform(
+    portraitProgress,
+    [
+      0,
+      0.275,
+      0.365,
+      0.605,
+      0.685,
+      1,
+    ],
+    [14, 14, 0, 0, -12, -12]
+  );
+
+const winkScale = useTransform(
+  portraitProgress,
+  [
+    0,
+    0.275,
+    0.365,
+    0.605,
+    0.685,
+    1,
+  ],
+  [0.885, 0.885, 0.925, 0.925, 0.895, 0.895]
+);
+
+  const winkRotate = useTransform(
+    portraitProgress,
+    [
+      0,
+      0.275,
+      0.365,
+      0.605,
+      0.685,
+      1,
+    ],
+    [1.5, 1.5, 0, 0, -1.2, -1.2]
+  );
+
+  // ============================================================
+  // OPEN PALMS — EXPANSIVE FINAL REVEAL
+  // ============================================================
+
+  const openPalmsMask = useTransform(
+    portraitProgress,
+    (value) =>
+      radialMask(
+        phaseProgress(
+          value,
+          secondTransitionStart,
+          secondTransitionEnd
+        ),
+        true
+      )
+  );
+
+  const scrollPoseOpacity = useTransform(
+    portraitProgress,
+    [0, 0.605, 0.63, 0.685, 1],
+    [0, 0, 1, 1, 1]
+  );
+
+  const scrollPoseX = useTransform(
+    portraitProgress,
+    [0, 0.605, 0.685, 1],
+    [16, 16, 0, 0]
+  );
+
+  const scrollPoseY = useTransform(
+    portraitProgress,
+    [0, 0.605, 0.685, 1],
+    [18, 18, 0, 0]
+  );
+
+  const scrollPoseScale = useTransform(
+    portraitProgress,
+    [0, 0.605, 0.67, 0.685, 1],
+    [0.945, 0.945, 1.025, 1, 1]
+  );
+
+  const scrollPoseRotate = useTransform(
+    portraitProgress,
+    [0, 0.605, 0.685, 1],
+    [1.4, 1.4, 0, 0]
+  );
+
+  // ============================================================
+  // END CINEMATIC PORTRAIT TRANSITIONS
+  // ============================================================
+
 
   // ==========================================================
   // CARD STAGE
@@ -1558,46 +1752,55 @@ const openPalmsMask = useTransform(
         "
       >
 
+
 {/* ====================================================
-    PORTRAIT 01 — TWO-FINGER SALUTE
+    PORTRAIT 01 — SALUTE
+    Diagonal departure on scroll
     ==================================================== */}
 
 <PortraitLayer
   src="/images/naily-signature-salute.png"
   alt="Naily greeting visitors with a two-finger salute"
   opacity={saluteOpacity}
+  x={saluteX}
   y={saluteY}
   scale={saluteScale}
+  rotate={saluteRotate}
+  mask={saluteMask}
   priority
 />
 
 {/* ====================================================
     PORTRAIT 02 — WINK
+    Diagonal entrance, then radial departure
     ==================================================== */}
 
 <PortraitLayer
   src="/images/naily-signature-peek.png"
   alt="Naily winking playfully"
   opacity={winkOpacity}
+  x={winkX}
   y={winkY}
   scale={winkScale}
+  rotate={winkRotate}
   mask={winkMask}
 />
 
 {/* ====================================================
     PORTRAIT 03 — OPEN PALMS
+    Expansive center-out reveal
     ==================================================== */}
 
 <PortraitLayer
   src="/images/naily-signature-scroll.png"
   alt="Naily smiling mischievously with both palms open"
   opacity={scrollPoseOpacity}
+  x={scrollPoseX}
   y={scrollPoseY}
   scale={scrollPoseScale}
+  rotate={scrollPoseRotate}
   mask={openPalmsMask}
 />
-
-
       </div>
     </div>
   );

@@ -3,7 +3,12 @@
 
 import { useRef } from 'react';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Database,
+  ShieldCheck,
+  Brain,
+} from 'lucide-react';
 
 import {
   motion,
@@ -55,15 +60,62 @@ const experiences = [
   },
 ] as const;
 
+
 const credentials = [
   {
+    number: '01',
     title: 'Introduction to Cybersecurity',
     issuer: 'Cisco',
     issued: 'Jun 2026',
+    discipline: 'Cybersecurity',
+    kind: 'badge',
+    visualTitle: 'CYBER',
+    visualSubtitle: 'SECURITY',
+    description:
+      'An introduction to cybersecurity fundamentals, digital threats, and protecting connected systems.',
     credentialUrl:
       'https://www.credly.com/badges/bf2e9830-db08-4f0e-9c2a-25e23a485b11',
+    icon: ShieldCheck,
+    accent: '#5A3B8C',
+    iconColor: '#D5B6F0',
+  },
+  {
+    number: '02',
+    title: 'MongoDB Atlas Administrator Path',
+    issuer: 'MongoDB, Inc.',
+    issued: 'Oct 2026',
+    discipline: 'Database Administration',
+    kind: 'certificate',
+    visualTitle: 'ATLAS',
+    visualSubtitle: 'ADMINISTRATOR',
+    description:
+      'Completed the MongoDB Atlas Administrator learning path, covering Atlas administration and management.',
+    credentialUrl:
+      '/certificates/mongodb-atlas-administrator-path.pdf',
+    icon: Database,
+    accent: '#326C60',
+    iconColor: '#A9D7C2',
+  },
+  {
+    number: '03',
+    title: 'AI/ML Engineer – Stage 1',
+    issuer: 'SLIIT',
+    issued: 'Dec 2026',
+    discipline: 'Artificial Intelligence & Machine Learning',
+    kind: 'certificate',
+    visualTitle: 'AI / ML',
+    visualSubtitle: 'ENGINEERING',
+    description:
+      'Foundations of AI/ML, neural networks, computer vision and NLP using Python, TensorFlow and Keras.',
+    credentialUrl:
+      'https://code.sliit.org/certificates/vcmanupgzg',
+    icon: Brain,
+    accent: '#A64C61',
+    iconColor: '#D8C7A1',
   },
 ] as const;
+
+
 
 /* ============================================================ */
 /* SCROLL-REVEALED EXPERIENCE ENTRY                              */
@@ -860,83 +912,193 @@ export function Experience() {
                 Credentials.
               </h3>
 
-              <div className="mt-7">
-                {credentials.map((credential) => (
-                  <a
-                    key={`${credential.title}-${credential.issuer}`}
-                    href={credential.credentialUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="
-                      group/credential
-                      flex
-                      flex-wrap
-                      items-center
-                      justify-between
-                      gap-5
-                      border-y
-                      border-nocturne-orchid/20
-                      py-7
-                      transition-[border-color,background-color]
-                      duration-300
-                      hover:border-nocturne-orchid/50
-                      focus-visible:outline-2
-                      focus-visible:outline-offset-4
-                      focus-visible:outline-nocturne-orchid
-                    "
-                  >
-                    <div>
-                      <h4
-                        className="
-                          font-pogonia
-                          text-[clamp(19px,1.7vw,25px)]
-                          leading-[1.35]
-                          text-nocturne-midnight
-                        "
-                      >
-                        {credential.title}
-                      </h4>
 
-                      <p
-                        className="
-                          mt-2
-                          font-pogonia
-                          text-[15px]
-                          text-nocturne-midnight/75
-                        "
-                      >
-                        {credential.issuer}
-                        {' · '}
-                        {credential.issued}
-                      </p>
-                    </div>
+<div className="mt-8">
+  {/* COLLECTION INTRO */}
 
-                    <span
-                      className="
-                        flex
-                        items-center
-                        gap-3
-                        font-pogonia
-                        text-[15px]
-                        text-nocturne-orchid
-                      "
-                    >
-                      View credential
+  <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <p className="max-w-[390px] font-pogonia text-[14px] leading-[1.7] text-nocturne-midnight/65">
+      A growing collection of things explored,
+      learned, and completed along the way.
+    </p>
 
-                      <ArrowUpRight
-                        size={20}
-                        aria-hidden="true"
-                        className="
-                          transition-transform
-                          duration-300
-                          group-hover/credential:-translate-y-1
-                          group-hover/credential:translate-x-1
-                        "
-                      />
-                    </span>
-                  </a>
-                ))}
-              </div>
+    <span className="font-pogonia text-[11px] uppercase tracking-[0.16em] text-nocturne-orchid">
+      {String(credentials.length).padStart(2, '0')} / Collected
+    </span>
+  </div>
+
+  {/* SINGLE CREDENTIALS GALLERY */}
+
+  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+{credentials.map((credential, index) => {
+      const isCertificate =
+        credential.kind === 'certificate';
+
+      const CredentialIcon = credential.icon;
+
+      return (
+        <motion.a
+          key={`${credential.issuer}-${credential.title}`}
+          href={credential.credentialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, y: 28 }
+          }
+          whileInView={{
+            opacity: 1,
+            y: 0,
+          }}
+          viewport={{
+            once: true,
+            amount: 0.15,
+          }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.65,
+            delay: reduceMotion ? 0 : index * 0.1,
+            ease: EASE,
+          }}
+          className="
+            group/credential
+            relative flex min-h-[340px] min-w-0
+            flex-col justify-between overflow-hidden
+            rounded-[24px] border
+            border-[#5A3B8C]/20
+            bg-[#1B1429]
+            p-5 text-[#F1DDE0]
+            transition-[border-color,box-shadow,transform]
+            duration-500
+            hover:-translate-y-1
+            hover:border-[#C9C2E3]/55
+            hover:shadow-[0_22px_45px_rgba(14,11,29,0.20)]
+            focus-visible:outline-2
+            focus-visible:outline-offset-4
+            focus-visible:outline-[#9D71E8]
+            sm:p-6
+          "
+        >
+          {/* SUBTLE ATMOSPHERIC LIGHT */}
+
+          <div
+            aria-hidden="true"
+            className="
+              pointer-events-none absolute -right-24
+              -top-28 h-72 w-72 rounded-full
+              opacity-55 blur-[70px]
+              transition-transform duration-700
+              group-hover/credential:scale-125
+            "
+style={{
+  backgroundColor: credential.accent,
+}}
+          />
+
+          {/* TOP METADATA */}
+
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-pogonia text-[11px] tracking-[0.12em] text-[#C9C2E3]">
+                {credential.number}
+              </span>
+
+              <span className="h-px w-5 bg-[#C9C2E3]/40" />
+
+              <span className="font-pogonia text-[10px] uppercase tracking-[0.1em] text-[#C9C2E3]">
+                {credential.discipline}
+              </span>
+            </div>
+
+            <ArrowUpRight
+              size={20}
+              className="
+                shrink-0 text-[#C9C2E3]
+                transition-transform duration-300
+                group-hover/credential:-translate-y-1
+                group-hover/credential:translate-x-1
+              "
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* LARGE VISUAL EMBLEM */}
+
+          <div className="relative z-10 flex min-h-[95px] items-center justify-center py-4">
+            <div
+              className="
+                relative flex h-[86px] w-[86px]
+                items-center justify-center
+                rounded-full border border-[#C9C2E3]/25
+                transition-[transform,border-color]
+                duration-500
+                group-hover/credential:scale-105
+                group-hover/credential:border-[#C9C2E3]/60
+              "
+            >
+              <div className="absolute inset-[8px] rounded-full border border-dashed border-[#C9C2E3]/20" />
+
+<CredentialIcon
+  size={34}
+  strokeWidth={1.3}
+  aria-hidden="true"
+  style={{
+    color: credential.iconColor,
+  }}
+/>
+            </div>
+          </div>
+
+          {/* CREDENTIAL DETAILS */}
+
+          <div className="relative z-10">
+            <span className="font-pogonia text-[11px] uppercase tracking-[0.12em] text-[#C9C2E3]/80">
+              {credential.issuer} · {credential.issued}
+            </span>
+
+            <h4
+              className="
+                mt-3 font-belyga
+                text-[clamp(1.55rem,2.2vw,2.25rem)]
+                leading-[1.1] tracking-[-0.025em]
+                text-[#F1DDE0]
+              "
+            >
+              {credential.title}
+            </h4>
+
+            <p className="mt-3 font-pogonia text-[12px] leading-[1.65] text-[#C9C2E3]/85">
+              {credential.description}
+            </p>
+
+            <div className="mt-6 h-px w-full bg-[#C9C2E3]/20" />
+
+            <div className="mt-4 flex items-center justify-between gap-3">
+<span className="font-pogonia text-[12px] text-[#F1DDE0]">
+  {isCertificate ? 'View certificate' : 'View credential'}
+</span>
+
+<span className="font-pogonia text-[10px] uppercase tracking-[0.12em] text-[#C9C2E3]/65">
+  {isCertificate ? 'Proof of completion' : 'Digital badge'}
+</span>
+            </div>
+          </div>
+        </motion.a>
+      );
+    })}
+  </div>
+
+  {/* FUTURE-FRIENDLY COLLECTION FOOTNOTE */}
+
+  <div className="mt-5 flex items-center gap-3">
+    <span className="h-px w-8 bg-[#A64C61]/55" />
+
+    <p className="font-pogonia text-[12px] text-nocturne-midnight/60">
+      The collection keeps growing.
+    </p>
+  </div>
+</div>
+
             </motion.div>
           </div>
         </div>

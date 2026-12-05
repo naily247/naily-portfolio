@@ -3,7 +3,6 @@
 import {
   motion,
   useReducedMotion,
-  useSpring,
   useTransform,
   type MotionValue,
 } from 'motion/react';
@@ -36,11 +35,14 @@ export function ContactColorBloom({
     useReducedMotion(),
   );
 
-  const p = useSpring(progress, {
-    stiffness: 125,
-    damping: 30,
-    mass: 0.42,
-  });
+/* ============================================================
+   CONTACT BLOOM — DIRECT SCROLL SYNCHRONIZATION
+
+   Keep the color bloom synchronized with Contact's
+   liquid background and actual document scrolling.
+   ============================================================ */
+
+const p = progress;
 
   /* ==========================================================
      ACT 00 — CONTINUITY WITH TOOLKIT
@@ -205,7 +207,7 @@ const bloomOpacity = useTransform(
                   rgba(193,87,136,0.95) 47%,
                   rgba(147,79,154,0.86) 72%,
                   rgba(185,136,199,0.62) 90%,
-                  rgba(211,165,215,0.36) 100%
+                  rgba(211,165,215,0.36) 100%,
                   transparent 100%
                 )
               `,

@@ -1,8 +1,11 @@
-
 import type { Metadata } from 'next';
 
 import { SiteHeader } from '@/components/layout/site-header';
+
 import { ScrollRestoration } from '@/components/ui/scroll-restoration';
+
+import { SmoothScrollProvider } from '@/components/providers/smooth-scroll-provider';
+
 import { siteConfig } from '@/data/site';
 
 import './globals.css';
@@ -39,10 +42,16 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        {/* Restore initial scroll position */}
         <ScrollRestoration />
 
+        {/* Initialize global scrolling */}
+        <SmoothScrollProvider />
+
+        {/* Existing site navigation */}
         <SiteHeader />
 
+        {/* Existing portfolio sections */}
         {children}
       </body>
     </html>

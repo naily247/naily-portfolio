@@ -39,7 +39,7 @@ const FOCUS_CARDS = [
 // NOTE:
 // If you already changed the portrait image in your project,
 // keep your current image path here instead of mine.
-const ABOUT_PORTRAIT_SRC = '/images/naily-portrait-newCutOut.png';
+const ABOUT_PORTRAIT_SRC = '/images/naily-about-approved-2026.png';
 
 // ============================================================
 // STATIC / MOBILE CARD
@@ -57,16 +57,34 @@ function StaticFocusCard({
   description: string;
 }) {
   return (
-    <article
-      className="
-        group relative overflow-hidden rounded-[26px]
-        border border-[#6D123F]/16
-        bg-[linear-gradient(160deg,rgba(255,255,255,0.68)_0%,rgba(255,255,255,0.38)_52%,rgba(188,85,111,0.10)_100%)]
-        p-5
-        shadow-[0_10px_32px_rgba(109,18,63,0.08),inset_0_1px_0_rgba(255,255,255,0.55)]
-        backdrop-blur-[6px]
-      "
-    >
+
+<article
+  className="
+    group relative
+    overflow-hidden
+    rounded-[26px]
+
+    border border-[#873454]/35
+
+    bg-[linear-gradient(155deg,rgba(255,250,252,0.80)_0%,rgba(250,229,237,0.56)_53%,rgba(188,85,111,0.16)_100%)]
+
+    p-5
+
+    shadow-[0_8px_28px_rgba(109,18,63,0.10),0_0_18px_rgba(150,47,83,0.12),inset_0_1px_0_rgba(255,255,255,0.72)]
+
+    backdrop-blur-[6px]
+
+    transition-[border-color,box-shadow]
+    duration-500
+
+    hover:border-[#A74467]/65
+
+    hover:shadow-[0_15px_38px_rgba(109,18,63,0.18),0_0_28px_rgba(166,76,97,0.22),inset_0_1px_0_rgba(255,255,255,0.85)]
+
+    motion-reduce:transition-none
+  "
+>
+
       <div
         aria-hidden="true"
         className="
@@ -164,19 +182,43 @@ function AboutCopy() {
         />
       </div>
 
-      <h3
-        className="
-          mt-5 font-belyga
-          text-[clamp(2.7rem,4.6vw,4.95rem)]
-          leading-[1.04] tracking-[-0.045em]
-          text-[#2F2930]
-        "
-      >
-        I build the logic.
-        <span className="block text-[#BC556F]">
-          And the experience.
-        </span>
-      </h3>
+
+<h3
+  className="
+    relative mt-5
+    font-belyga
+    text-[clamp(2.7rem,4.6vw,4.95rem)]
+    leading-[1.04]
+    tracking-[-0.045em]
+    text-[#2F2930]
+  "
+>
+  <span
+    className="block"
+    style={{
+      textShadow: `
+        0 2px 14px rgba(109,18,63,0.10),
+        0 0 32px rgba(109,18,63,0.08)
+      `,
+    }}
+  >
+    I build the logic.
+  </span>
+
+  <span
+    className="block text-[#BC556F]"
+    style={{
+      textShadow: `
+        0 2px 12px rgba(109,18,63,0.16),
+        0 0 28px rgba(188,85,111,0.19),
+        0 0 52px rgba(109,18,63,0.10)
+      `,
+    }}
+  >
+    And the experience.
+  </span>
+</h3>
+
 
       <p
         className="
@@ -186,7 +228,7 @@ function AboutCopy() {
         "
       >
         I&apos;m a software engineering undergraduate who enjoys
-        turning ideas into complete, working applications —
+        turning ideas into complete, working applications,
         from the interface people interact with to the systems
         running behind it.
       </p>
@@ -219,13 +261,20 @@ export function About() {
     offset: ['start start', 'end end'],
   });
 
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 32,
-    mass: 0.55,
-  });
+/* ============================================================
+   RESPONSIVE SCROLL PROGRESS
 
+   Preserve cinematic interpolation without excessive
+   delay behind the global smooth-scroll controller.
+   ============================================================ */
 
+const progress = useSpring(scrollYProgress, {
+  stiffness: 240,
+  damping: 26,
+  mass: 0.3,
+  restDelta: 0.0001,
+  restSpeed: 0.001,
+});
 /* ============================================================
    ROSE NOCTURNE — ABOUT OPENING
 
@@ -779,23 +828,46 @@ className="
               "
             >
               {FOCUS_CARDS.map((card, index) => (
-                <motion.article
-                  key={card.number}
-                  style={desktopCardStyles[index]}
-                  className="
-                    group relative overflow-hidden rounded-[28px]
-                    border border-[#6D123F]/16
-                    bg-[linear-gradient(160deg,rgba(255,255,255,0.7)_0%,rgba(255,255,255,0.42)_50%,rgba(188,85,111,0.11)_100%)]
-                    p-5
-                    shadow-[0_14px_36px_rgba(109,18,63,0.08),inset_0_1px_0_rgba(255,255,255,0.58)]
-                    backdrop-blur-[8px]
-                  "
-                >
+
+<motion.article
+  key={card.number}
+  style={desktopCardStyles[index]}
+  className="
+    group relative
+    overflow-hidden
+    rounded-[28px]
+
+    border border-[#873454]/35
+
+    bg-[linear-gradient(155deg,rgba(255,250,252,0.80)_0%,rgba(250,229,237,0.56)_53%,rgba(188,85,111,0.16)_100%)]
+
+    p-5
+
+    shadow-[0_8px_28px_rgba(109,18,63,0.10),0_0_18px_rgba(150,47,83,0.12),inset_0_1px_0_rgba(255,255,255,0.72)]
+
+    backdrop-blur-[8px]
+
+    transition-[border-color,box-shadow,background-color]
+    duration-500
+    ease-out
+
+    hover:border-[#A74467]/65
+
+    hover:shadow-[0_15px_38px_rgba(109,18,63,0.18),0_0_28px_rgba(166,76,97,0.22),inset_0_1px_0_rgba(255,255,255,0.85)]
+
+    motion-reduce:transition-none
+  "
+>
+
                   <div
                     aria-hidden="true"
                     className="
                       absolute inset-x-0 top-0 h-[2px]
-                      bg-gradient-to-r from-transparent via-[#BC556F]/75 to-transparent
+                      bg-gradient-to-r
+from-transparent
+via-[#A74467]/90
+to-transparent
+shadow-[0_2px_12px_rgba(166,76,97,0.28)]
                     "
                   />
 

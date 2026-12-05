@@ -2,11 +2,15 @@
 'use client';
 
 import {
+  useEffect,
+  useRef,
+  useState,
   type ComponentType,
 } from 'react';
 
 import {
   motion,
+  useInView,
   useReducedMotion,
 } from 'motion/react';
 
@@ -263,16 +267,66 @@ function FloatingObject({
 }
 
 /* ============================================================
-   BACKGROUND EXPORT
+   BACKGROUND EXPORT — VISIBILITY-AWARE FLOATING ICONS
    ============================================================ */
 
 export function FloatingContactIcons() {
-  const reducedMotion = Boolean(
-    useReducedMotion(),
-  );
+  const reducedMotion = Boolean(useReducedMotion());
+
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  const inView = useInView(wrapperRef, {
+    margin: '120px 0px 120px 0px',
+    amount: 'some',
+  });
+
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
+
+  useEffect(() => {
+    const media = window.matchMedia(
+      '(min-width: 1024px)',
+    );
+
+    const updateScreen = () => {
+      setIsDesktop(media.matches);
+    };
+
+    const updateVisibility = () => {
+      setTabVisible(!document.hidden);
+    };
+
+    updateScreen();
+    updateVisibility();
+
+    media.addEventListener('change', updateScreen);
+
+    document.addEventListener(
+      'visibilitychange',
+      updateVisibility,
+    );
+
+    return () => {
+      media.removeEventListener(
+        'change',
+        updateScreen,
+      );
+
+      document.removeEventListener(
+        'visibilitychange',
+        updateVisibility,
+      );
+    };
+  }, []);
+
+  const pauseMotion =
+    reducedMotion ||
+    !inView ||
+    !tabVisible;
 
   return (
     <div
+      ref={wrapperRef}
       aria-hidden="true"
       className="
         pointer-events-none
@@ -282,37 +336,35 @@ export function FloatingContactIcons() {
         select-none
       "
     >
-      {/* Keep smaller displays uncluttered */}
-
-      <div className="absolute inset-0 hidden lg:block">
-        {ICONS.map((item) => (
-          <FloatingObject
-            key={item.id}
-            item={item}
-            reducedMotion={reducedMotion}
-          />
-        ))}
-      </div>
-
-      {/* Only two quiet details on mobile */}
-
-      <div className="absolute inset-0 lg:hidden">
-        {ICONS.filter(
-          (item) =>
-            item.id === 'email-upper' ||
-            item.id === 'resume-right',
-        ).map((item) => (
-          <FloatingObject
-            key={item.id}
-            item={{
-              ...item,
-              size: item.size * 0.65,
-              opacity: item.opacity * 0.65,
-            }}
-            reducedMotion={reducedMotion}
-          />
-        ))}
-      </div>
+      {isDesktop ? (
+        <div className="absolute inset-0 hidden lg:block">
+          {ICONS.map((item) => (
+            <FloatingObject
+              key={item.id}
+              item={item}
+              reducedMotion={pauseMotion}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="absolute inset-0 lg:hidden">
+          {ICONS.filter(
+            (item) =>
+              item.id === 'email-upper' ||
+              item.id === 'resume-right',
+          ).map((item) => (
+            <FloatingObject
+              key={item.id}
+              item={{
+                ...item,
+                size: item.size * 0.65,
+                opacity: item.opacity * 0.65,
+              }}
+              reducedMotion={pauseMotion}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

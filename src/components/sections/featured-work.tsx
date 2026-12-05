@@ -8,7 +8,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from 'motion/react';
@@ -318,7 +317,6 @@ const range = progress
             bg-[#211C21]
           "
         />
-
         {/* LARGE BACKGROUND PROJECT NAME */}
 
         <motion.div
@@ -335,11 +333,6 @@ const range = progress
             pointer-events-none absolute
             inset-x-0 top-[14%]
             overflow-hidden
-            transition-transform
-            duration-700
-            ease-out
-            group-hover/visual:translate-x-3
-            motion-reduce:transform-none
           "
         >
           <span
@@ -351,6 +344,12 @@ const range = progress
               tracking-[-0.07em]
               text-white/[0.065]
               select-none
+
+              transition-transform
+              duration-700
+              ease-out
+              group-hover/visual:translate-x-3
+              motion-reduce:transform-none
             "
           >
             {project.title}
@@ -394,7 +393,15 @@ const range = progress
           "
         />
 
-        {/* MAIN ARTWORK */}
+        {/* ====================================================
+            MAIN ARTWORK — SEPARATED ANIMATION LAYERS
+
+            Outer layer: scroll-driven position and rotation.
+            Inner layer: CSS-controlled hover interaction.
+
+            Prevents CSS transitions from competing with
+            Motion's continuously updated scroll transforms.
+            ==================================================== */}
 
         <motion.div
           style={
@@ -409,119 +416,129 @@ const range = progress
             relative z-10
             aspect-square
             w-[min(72%,325px)]
-            transition-transform
-            duration-700
-            ease-[cubic-bezier(0.22,1,0.36,1)]
-            group-hover/visual:scale-[1.055]
-            group-hover/visual:-rotate-[1.5deg]
-            motion-reduce:transform-none
           "
         >
-          {/* COLORED SHADOW / OFFSET SHEET */}
-
-          <div
-            aria-hidden="true"
-            className="
-              absolute inset-0
-              translate-x-[11px]
-              translate-y-[11px]
-              rounded-[1.35rem]
-              opacity-30
-              transition-transform
-              duration-700
-              ease-[cubic-bezier(0.22,1,0.36,1)]
-              group-hover/visual:translate-x-[19px]
-              group-hover/visual:translate-y-[17px]
-              motion-reduce:transform-none
-            "
-            style={{
-              backgroundColor: system.accent,
-            }}
-          />
-
-          {/* ORIGINAL PROJECT ARTWORK */}
-
           <div
             className="
               relative h-full w-full
-              overflow-hidden
-              rounded-[1.35rem]
-              bg-[#F8F2F5]
-              shadow-[0_22px_65px_rgba(0,0,0,0.23)]
+
+              transition-transform
+              duration-700
+              ease-[cubic-bezier(0.22,1,0.36,1)]
+
+              group-hover/visual:scale-[1.055]
+              group-hover/visual:-rotate-[1.5deg]
+
+              motion-reduce:transform-none
+              motion-reduce:transition-none
             "
           >
+            {/* COLORED SHADOW / OFFSET SHEET */}
 
-{system.image ? (
-  <Image
-    src={system.image}
-    alt={`${project.title} branded artwork`}
-    fill
-    sizes="
-      (min-width: 1024px) 325px,
-      (min-width: 640px) 300px,
-      72vw
-    "
-    className="
-      object-contain
-      transition-transform duration-700
-      ease-[cubic-bezier(0.22,1,0.36,1)]
-      group-hover/visual:scale-[1.035]
-      motion-reduce:transform-none
-    "
-  />
-) : (
-  <div
-    className="
-      flex h-full w-full
-      flex-col items-center justify-center
-      gap-5 px-5 text-center
-    "
-    style={{
-      background: `
-        radial-gradient(
-          ellipse at 50% 35%,
-          ${system.accent}28,
-          transparent 72%
-        ),
-        #F8F2F5
-      `,
-    }}
-  >
-    <span
-      className="
-        font-qadone
-        text-[clamp(2rem,3vw,3.5rem)]
-        leading-[1.1]
-        tracking-[-0.04em]
-      "
-      style={{
-        color: system.accent,
-      }}
-    >
-      {project.title}
-    </span>
+            <div
+              aria-hidden="true"
+              className="
+                absolute inset-0
+                translate-x-[11px]
+                translate-y-[11px]
+                rounded-[1.35rem]
+                opacity-30
 
-    <span
-      className="
-        h-px w-16
-      "
-      style={{
-        backgroundColor: system.accent,
-      }}
-    />
+                transition-transform
+                duration-700
+                ease-[cubic-bezier(0.22,1,0.36,1)]
 
-    <span
-      className="
-        font-pogonia text-[10px]
-        uppercase tracking-[0.16em]
-        text-[#32203F]/60
-      "
-    >
-      {system.secondary}
-    </span>
-  </div>
-)}
+                group-hover/visual:translate-x-[19px]
+                group-hover/visual:translate-y-[17px]
 
+                motion-reduce:transform-none
+              "
+              style={{
+                backgroundColor: system.accent,
+              }}
+            />
+
+            {/* ORIGINAL PROJECT ARTWORK */}
+
+            <div
+              className="
+                relative h-full w-full
+                overflow-hidden
+                rounded-[1.35rem]
+                bg-[#F8F2F5]
+                shadow-[0_22px_65px_rgba(0,0,0,0.23)]
+              "
+            >
+              {system.image ? (
+                <Image
+                  src={system.image}
+                  alt={`${project.title} branded artwork`}
+                  fill
+                  sizes="
+                    (min-width: 1024px) 325px,
+                    (min-width: 640px) 300px,
+                    72vw
+                  "
+                  className="
+                    object-contain
+                    transition-transform
+                    duration-700
+                    ease-[cubic-bezier(0.22,1,0.36,1)]
+                    group-hover/visual:scale-[1.035]
+                    motion-reduce:transform-none
+                  "
+                />
+              ) : (
+                <div
+                  className="
+                    flex h-full w-full
+                    flex-col items-center justify-center
+                    gap-5 px-5 text-center
+                  "
+                  style={{
+                    background: `
+                      radial-gradient(
+                        ellipse at 50% 35%,
+                        ${system.accent}28,
+                        transparent 72%
+                      ),
+                      #F8F2F5
+                    `,
+                  }}
+                >
+                  <span
+                    className="
+                      font-qadone
+                      text-[clamp(2rem,3vw,3.5rem)]
+                      leading-[1.1]
+                      tracking-[-0.04em]
+                    "
+                    style={{
+                      color: system.accent,
+                    }}
+                  >
+                    {project.title}
+                  </span>
+
+                  <span
+                    className="h-px w-16"
+                    style={{
+                      backgroundColor: system.accent,
+                    }}
+                  />
+
+                  <span
+                    className="
+                      font-pogonia text-[10px]
+                      uppercase tracking-[0.16em]
+                      text-[#32203F]/60
+                    "
+                  >
+                    {system.secondary}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </motion.div>
 
@@ -857,15 +874,20 @@ function DesktopHorizontalProjects({
     offset: ['start start', 'end end'],
   });
 
-  const smoothProgress = useSpring(
-    scrollYProgress,
-    {
-      stiffness: 72,
-      damping: 26,
-      mass: 0.72,
-      restDelta: 0.0001,
-    },
-  );
+
+/* ============================================================
+   DIRECT HORIZONTAL SCROLL SYNCHRONIZATION
+
+   One shared progress source controls:
+   - Horizontal project movement
+   - Individual artwork movement
+   - Project holding periods
+   - Final editorial footnote
+
+   Global Lenis handles scroll interpolation.
+   ============================================================ */
+
+const smoothProgress = scrollYProgress;
 
 /* ============================================================
    SHARE THE REAL HORIZONTAL SCROLL POSITION
@@ -956,21 +978,29 @@ const stageHeight = Math.max(
     timeline.output,
   );
 
-  /* ==========================================================
-     FINISHING DETAILS
-     ========================================================== */
 
-  const controlsOpacity = useTransform(
-    smoothProgress,
-    [0.9, 0.96, 1],
-    [0, 1, 1],
-  );
+/*
+ * FINAL WORK EDITORIAL FOOTNOTE
+ *
+ * The final caption enters while the last project
+ * is on screen, holds briefly, then clears before
+ * the pinned exhibition releases.
+ *
+ * This does not alter the project track timeline.
+ */
 
-  const controlsY = useTransform(
-    smoothProgress,
-    [0.9, 0.96, 1],
-    [8, 0, 0],
-  );
+const controlsOpacity = useTransform(
+  smoothProgress,
+  [0, 0.89, 0.94, 0.975, 1],
+  [0, 0, 1, 1, 0],
+);
+
+const controlsY = useTransform(
+  smoothProgress,
+  [0, 0.89, 0.94, 0.975, 1],
+  [12, 12, 0, 0, -8],
+);
+
 
   /*
    * More projects require more vertical scroll distance.

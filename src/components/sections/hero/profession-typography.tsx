@@ -1,22 +1,9 @@
 
 'use client';
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
-import {
-  motion,
-  useSpring,
-  useTransform,
-} from 'motion/react';
-
+import { useEffect, useRef } from 'react';
+import { motion, useSpring, useTransform } from 'motion/react';
 import type { MotionValue } from 'motion/react';
-
-type Phase = 'scattered' | 'assembling' | 'igniting' | 'settled';
-
 
 type ProfessionTypographyProps = {
   visible: boolean;
@@ -30,60 +17,70 @@ type ProfessionTypographyProps = {
   humanLocked?: boolean;
 };
 
-
-type ScatterPosition = {
-  x: number;
-  y: number;
-  rotate: number;
-  scale: number;
+type Glyph = {
+  col: number;
+  row: number;
+  char: string;
+  brightness: number;
+  ox: number;
+  oy: number;
+  vx: number;
+  vy: number;
 };
 
-const WORD = 'SOFTWARE ENGINEER';
-const LETTERS = Array.from(WORD);
+const WORDS = ['SOFTWARE', 'ENGINEER'];
 
-/* ============================================================
-   FAST, COORDINATED HERO TITLE ASSEMBLY
-   ============================================================ */
+const CHARACTERS = '.:+*#KEXSIO';
 
-const ASSEMBLY_START = 0.12;
-const IGNITION_START = 1.80;
-const SETTLE_TIME = 2.40;
+// Kexsio-style presence-based scattering.
+const PUSH_RADIUS = 12;
+const PUSH_FORCE = 46;
+const TURBULENCE = 6.5;
+const SPRING = 0.12;
+const DAMPING = 0.62;
 
-// Each letter begins at a different location in the hero.
-// Coordinates are percentages of the browser viewport.
-const ORIGINS: Array<[number, number]> = [
-  [8, 19],
-  [86, 17],
-  [25, 76],
-  [71, 12],
-  [11, 63],
-  [91, 76],
-  [47, 20],
-  [77, 82],
-  [16, 39],
-  [50, 83],
-  [90, 38],
-  [35, 14],
-  [65, 74],
-  [8, 83],
-  [81, 25],
-  [43, 69],
-  [94, 58],
-];
+const COLORS = {
+  orchid: [80, 43, 129],
+  burgundy: [133, 46, 79],
+  violet: [157, 113, 232],
+  pearl: [241, 221, 224],
+} as const;
 
-const ARRIVAL_ORDER = [
-  6, 2, 11, 0, 14, 4, 9, 1, 12,
-  7, 15, 3, 10, 5, 13, 8, 16,
-];
+function interpolate(
+  start: number,
+  end: number,
+  amount: number
+) {
+  return start + (end - start) * amount;
+}
 
-const ZERO: ScatterPosition = {
-  x: 0,
-  y: 0,
-  rotate: 0,
-  scale: 1,
-};
+function colorAt(
+  rowRatio: number,
+  disturbance: number
+) {
+  const upper = COLORS.orchid;
+  const lower = COLORS.burgundy;
+  const accent = COLORS.violet;
 
+  const baseMix = Math.min(
+    1,
+    Math.max(0, rowRatio)
+  );
 
+  const base = [
+    interpolate(upper[0], lower[0], baseMix),
+    interpolate(upper[1], lower[1], baseMix),
+    interpolate(upper[2], lower[2], baseMix),
+  ];
+
+  const glow = Math.min(1, disturbance / 5);
+
+  return [
+    Math.round(interpolate(base[0], accent[0], glow)),
+    Math.round(interpolate(base[1], accent[1], glow)),
+    Math.round(interpolate(base[2], accent[2], glow)),
+  ];
+}
 
 export function ProfessionTypography({
   visible,
@@ -94,19 +91,20 @@ export function ProfessionTypography({
   onIgnite,
   onHumanPreviewChange,
   onHumanToggle,
-  humanLocked = false,
+  humanLocked,
 }: ProfessionTypographyProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // ============================================================
-  // SOFTWARE ENGINEER — LARGE HEADLINE TO SIGNATURE SUBTITLE
-  // ============================================================
+  const ignitionRef = useRef(onIgnite);
+  const hasIgnitedRef = useRef(false);
 
-  // Stage 01: Full-sized headline in its original position.
-  // Stage 02: Shrinks and moves beneath the signature.
-  // Stage 03: Remains beneath the signature.
-  //
-  // One original word — no duplicates or reassembly.
-  // All movement reverses naturally when scrolling upward.
+  // Keep the Hero component's public interface intact.
+  // The ASCII area is reserved for pointer scattering,
+  // rather than triggering portrait changes on hover.
+  void onHumanPreviewChange;
+  void onHumanToggle;
+  void humanLocked;
 
   const smoothProgress = useSpring(progress, {
     stiffness: 180,
@@ -117,836 +115,726 @@ export function ProfessionTypography({
   const subtitleProgress = useTransform(
     smoothProgress,
     [0, 0.27, 0.37, 1],
-    [0, 0, 1, 1],
+    [0, 0, 1, 1]
   );
 
+  const subtitleX = useTransform(
+    smoothProgress,
+    [0, 0.27, 0.37, 0.78, 0.96, 1],
+    ['0vw', '0vw', '28vw', '28vw', '8vw', '8vw']
+  );
 
-  // ============================================================
-  // SIGNATURE SUBTITLE — REFINED POSITION AND COLOR
-  // ============================================================
-
-
-/* ============================================================
-   SOFTWARE ENGINEER — FINAL HERO EXPANSION
-   ============================================================ */
-
-const subtitleX = useTransform(
-  smoothProgress,
-  [0, 0.27, 0.37, 0.78, 0.96, 1],
-  [
-    '0vw',
-    '0vw',
-    '28vw',
-    '28vw',
-    '8vw',
-    '8vw',
-  ],
-);
-
-
-  // Preserve the approved vertical position.
   const subtitleY = useTransform(
     subtitleProgress,
     [0, 1],
-    ['0vh', '-27vh'],
+    ['0vh', '-27vh']
   );
 
-  // Preserve the approved final subtitle size.
+  // Two-line text needs a little more space when reduced
+  // to the smaller signature-adjacent scroll state.
+  const subtitleScale = useTransform(
+    smoothProgress,
+    [0, 0.27, 0.37, 0.78, 0.96, 1],
+    [1, 1, 0.39, 0.39, 0.75, 0.75]
+  );
 
-const subtitleScale = useTransform(
-  smoothProgress,
-  [0, 0.27, 0.37, 0.78, 0.96, 1],
-  [
-    1,
-    1,
-    0.29,
-    0.29,
-    0.70,
-    0.70,
-  ],
-);
-
-
-  // Keep the original gradient while the headline is large.
-  // Turn fully black only as it settles beneath the signature.
-  const subtitleColor = useTransform(
+  // Do not apply the old brightness(0) filter:
+  // it would turn the new glyphs completely black.
+  const subtitleFilter = useTransform(
     subtitleProgress,
-    [0, 0.75, 1],
-    [
-      'brightness(1)',
-      'brightness(1)',
-      'brightness(0)',
-    ],
+    [0, 1],
+    ['brightness(1)', 'brightness(0.66)']
   );
-
-  // ============================================================
-  // ORIGINAL REFERENCES
-  // ============================================================
-
-  const visualRef = useRef<HTMLDivElement>(null);
-
-  const letterRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
-  const ignitionCallbackRef = useRef(onIgnite);
-const hasPlayedRef = useRef(false);
-
-  const [phase, setPhase] = useState<Phase>(
-    reduceMotion ? 'settled' : 'scattered',
-  );
-  const [positions, setPositions] = useState<ScatterPosition[]>([]);
-  const [measured, setMeasured] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const [pointerX, setPointerX] = useState(0);
 
   useEffect(() => {
-    ignitionCallbackRef.current = onIgnite;
+    ignitionRef.current = onIgnite;
   }, [onIgnite]);
 
-  // Calculate a true hero-wide starting position for every letter.
-  // We measure each letter's final position, then calculate the
-  // translation required to place it at its scattered origin.
-  useLayoutEffect(() => {
-    if (reduceMotion) {
-      setMeasured(true);
+  useEffect(() => {
+    if (
+      !visible ||
+      reduceMotion ||
+      hasIgnitedRef.current
+    ) {
       return;
     }
 
-    let frame = 0;
+    hasIgnitedRef.current = true;
 
-    const measure = () => {
-      if (!visualRef.current) return;
+    const timer = window.setTimeout(() => {
+      ignitionRef.current?.();
+    }, 1800);
 
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
+    return () => window.clearTimeout(timer);
+  }, [visible, reduceMotion]);
 
-      const nextPositions = LETTERS.map((_, index) => {
-        const element = letterRefs.current[index];
+  useEffect(() => {
+    const root = rootRef.current;
+    const canvas = canvasRef.current;
 
-        if (!element) return ZERO;
+    if (!root || !canvas) return;
 
-        const rect = element.getBoundingClientRect();
-        const [originX, originY] = ORIGINS[index];
+    const ctx = canvas.getContext('2d', {
+      alpha: true,
+    });
 
-        const targetX = rect.left + rect.width / 2;
-        const targetY = rect.top + rect.height / 2;
+    if (!ctx) return;
 
-        const scatteredX = (originX / 100) * viewportWidth;
-        const scatteredY = (originY / 100) * viewportHeight;
+    const motionQuery = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    );
 
-        return {
-          x: (scatteredX - targetX) * 0.55,
-          y: (scatteredY - targetY) * 0.48,
-          rotate: Math.sin(index * 2.37 + 0.7) * 14,
-          scale: 0.78 + (index % 4) * 0.045,
-        };
+    let width = 0;
+    let height = 0;
+    let step = 6;
+    let charSize = 7;
+    let columns = 0;
+    let rows = 0;
+
+    let cells: Glyph[] = [];
+let frame = 0;
+let alive = true;
+let inView = false;
+
+let lastFrame = -Infinity;
+let lastFlicker = 0;
+let lastPhysics = 0;
+let revealStart = performance.now();
+
+const IDLE_FRAME_INTERVAL = 1000 / 30;
+const ACTIVE_FRAME_INTERVAL = 1000 / 60;
+const PHYSICS_INTERVAL = 1000 / 60;
+
+    const pointer = {
+      col: -9999,
+      row: -9999,
+      active: false,
+    };
+
+    const isReduced = () =>
+      reduceMotion || motionQuery.matches;
+
+    function randomCharacter() {
+      return CHARACTERS[
+        Math.floor(Math.random() * CHARACTERS.length)
+      ];
+    }
+
+    function rebuildWordmark() {
+      const mask = document.createElement('canvas');
+
+      mask.width = Math.max(1, Math.round(width));
+      mask.height = Math.max(1, Math.round(height));
+
+      const maskCtx = mask.getContext('2d');
+      if (!maskCtx) return;
+
+      maskCtx.clearRect(0, 0, width, height);
+
+      maskCtx.fillStyle = '#ffffff';
+      maskCtx.textAlign = 'center';
+      maskCtx.textBaseline = 'middle';
+
+// Tall, condensed letterforms for clearer ASCII sampling.
+let fontSize = height * 0.42;
+
+function setFont() {
+  maskCtx!.font =
+    `900 ${fontSize}px ` +
+    '"Arial Black", "Helvetica Neue", Arial, sans-serif';
+}
+
+setFont();
+
+// Keep both words safely inside the drawing area.
+while (
+  maskCtx.measureText(WORDS[0]).width > width * 0.86 &&
+  fontSize > 12
+) {
+  fontSize -= 1;
+  setFont();
+}
+
+maskCtx.fillText(
+  WORDS[0],
+  width / 2,
+  height * 0.275
+);
+
+maskCtx.fillText(
+  WORDS[1],
+  width / 2,
+  height * 0.735
+);
+
+      const sample = document.createElement('canvas');
+
+      sample.width = columns;
+      sample.height = rows;
+
+      const sampleCtx = sample.getContext('2d');
+      if (!sampleCtx) return;
+
+      sampleCtx.clearRect(
+        0,
+        0,
+        columns,
+        rows
+      );
+
+      sampleCtx.drawImage(
+        mask,
+        0,
+        0,
+        columns,
+        rows
+      );
+
+      const pixels = sampleCtx.getImageData(
+        0,
+        0,
+        columns,
+        rows
+      ).data;
+
+      const result: Glyph[] = [];
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) {
+          const pixelIndex =
+            (row * columns + col) * 4;
+
+          // The source mask has transparent background,
+          // so alpha is the correct coverage channel.
+          const brightness =
+            pixels[pixelIndex + 3] / 255;
+
+          if (brightness < 0.24) continue;
+
+          result.push({
+            col,
+            row,
+            char: randomCharacter(),
+            brightness,
+            ox: 0,
+            oy: 0,
+            vx: 0,
+            vy: 0,
+          });
+        }
+      }
+
+      cells = result;
+    }
+
+    function paint(time: number) {
+      ctx!.clearRect(0, 0, width, height);
+
+      if (!width || !height) return;
+
+      const elapsed = time - revealStart;
+      const reveal = isReduced()
+        ? 1
+        : Math.min(1, elapsed / 1000);
+
+      // Keep the background transparent so the original
+      // Hero's blush/lavender atmosphere remains visible.
+      ctx!.font =
+        `700 ${charSize}px ui-monospace, ` +
+        'SFMono-Regular, Menlo, monospace';
+
+      ctx!.textAlign = 'center';
+      ctx!.textBaseline = 'middle';
+
+      for (const cell of cells) {
+        const homeX = (cell.col + 0.5) * step;
+        const homeY = (cell.row + 0.5) * step;
+
+        if (homeX / width > reveal) continue;
+
+        const displacement = Math.hypot(
+          cell.ox,
+          cell.oy
+        );
+
+        const [r, g, b] = colorAt(
+          cell.row / Math.max(1, rows),
+          displacement
+        );
+
+        const x = homeX + cell.ox * step;
+        const y = homeY + cell.oy * step;
+
+const alpha = Math.min(
+  1,
+  0.84 + cell.brightness * 0.16
+);
+
+const reactive = Math.min(
+  1,
+  displacement / 4
+);
+
+// Soft violet bloom behind the ASCII glyph.
+ctx!.shadowColor = `rgba(
+  157, 113, 232, ${0.55 + reactive * 0.4}
+)`;
+ctx!.shadowBlur = 4 + reactive * 12;
+
+ctx!.fillStyle =
+  `rgba(${r}, ${g}, ${b}, ${alpha})`;
+
+ctx!.fillText(cell.char, x, y);
+
+// Second pass: crisp foreground.
+// This keeps the text readable instead of blurry.
+ctx!.shadowBlur = 0;
+
+ctx!.fillStyle =
+  `rgba(${r}, ${g}, ${b}, 1)`;
+
+ctx!.fillText(cell.char, x, y);
+      }
+
+      ctx!.shadowBlur = 0;
+    }
+
+    function updatePhysics() {
+      for (const cell of cells) {
+        if (pointer.active) {
+          const dx =
+            cell.col + cell.ox - pointer.col;
+
+          const dy =
+            cell.row + cell.oy - pointer.row;
+
+          const distance = Math.hypot(dx, dy);
+
+          if (
+            distance > 0.001 &&
+            distance < PUSH_RADIUS
+          ) {
+            const weight =
+              1 - distance / PUSH_RADIUS;
+
+            const force =
+              weight * weight * PUSH_FORCE;
+
+            // Presence-based force: even if the pointer
+            // stops, nearby glyphs keep moving.
+            cell.vx +=
+              (dx / distance) * force;
+
+            cell.vy +=
+              (dy / distance) * force;
+
+            cell.vx +=
+              (Math.random() - 0.5) *
+              TURBULENCE *
+              weight;
+
+            cell.vy +=
+              (Math.random() - 0.5) *
+              TURBULENCE *
+              weight;
+          }
+        }
+
+        // Stronger, well-damped return when no longer hovering.
+        const restoringSpring = pointer.active ? SPRING : 0.24;
+        const restoringDamping = pointer.active ? DAMPING : 0.48;
+
+        cell.vx -= cell.ox * restoringSpring;
+        cell.vy -= cell.oy * restoringSpring;
+
+        cell.vx *= restoringDamping;
+        cell.vy *= restoringDamping;
+
+        cell.ox += cell.vx;
+        cell.oy += cell.vy;
+
+        if (
+          Math.abs(cell.ox) < 0.01 &&
+          Math.abs(cell.vx) < 0.01
+        ) {
+          cell.ox = 0;
+          cell.vx = 0;
+        }
+
+        if (
+          Math.abs(cell.oy) < 0.01 &&
+          Math.abs(cell.vy) < 0.01
+        ) {
+          cell.oy = 0;
+          cell.vy = 0;
+        }
+      }
+    }
+
+    function resize() {
+      width = root!.clientWidth;
+      height = root!.clientHeight;
+
+      if (width < 1 || height < 1) return;
+
+      // Dense enough to visibly form each letter,
+      // without the original full-screen particle count.
+step = width < 640 ? 4 : 5;
+charSize = width < 640 ? 5 : 6;
+
+      columns = Math.max(
+        1,
+        Math.floor(width / step)
+      );
+
+      rows = Math.max(
+        1,
+        Math.floor(height / step)
+      );
+
+      const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        2
+      );
+
+      canvas!.width = Math.round(width * dpr);
+      canvas!.height = Math.round(height * dpr);
+
+      ctx!.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+      );
+
+      rebuildWordmark();
+      paint(performance.now());
+    }
+
+    function updatePointer(event: PointerEvent) {
+      if (
+        isReduced() ||
+        event.pointerType === 'touch'
+      ) {
+        return;
+      }
+
+      const bounds = root!.getBoundingClientRect();
+
+      if (!bounds.width || !bounds.height) {
+        return;
+      }
+
+      // Convert viewport coordinates to the original
+      // unscaled canvas coordinate system. This is
+      // essential during the Hero's scroll scale changes.
+      pointer.col =
+        ((event.clientX - bounds.left) /
+          bounds.width) *
+        (width / step);
+
+      pointer.row =
+        ((event.clientY - bounds.top) /
+          bounds.height) *
+        (height / step);
+
+      pointer.active = true;
+    }
+
+    function resetPointer() {
+      pointer.col = -9999;
+      pointer.row = -9999;
+      pointer.active = false;
+    }
+
+    function resetMotion() {
+      resetPointer();
+
+      for (const cell of cells) {
+        cell.ox = 0;
+        cell.oy = 0;
+        cell.vx = 0;
+        cell.vy = 0;
+      }
+
+      paint(performance.now());
+    }
+
+    /* ========================================================
+       ADAPTIVE CANVAS RENDERING
+       ======================================================== */
+
+    function canAnimate() {
+      return (
+        alive &&
+        visible &&
+        inView &&
+        !document.hidden &&
+        !isReduced() &&
+        width > 0 &&
+        height > 0
+      );
+    }
+
+    function stopLoop() {
+      if (frame !== 0) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    }
+
+    function startLoop() {
+      if (frame !== 0 || !canAnimate()) return;
+
+      lastFrame = -Infinity;
+      lastPhysics = performance.now();
+
+      frame = requestAnimationFrame(animate);
+    }
+
+    function animate(time: number) {
+      frame = 0;
+
+      if (!canAnimate()) return;
+
+      const isRevealing =
+        time - revealStart < 1000;
+
+      let hasMovingGlyphs = false;
+
+      for (const cell of cells) {
+        if (
+          cell.ox !== 0 ||
+          cell.oy !== 0 ||
+          cell.vx !== 0 ||
+          cell.vy !== 0
+        ) {
+          hasMovingGlyphs = true;
+          break;
+        }
+      }
+
+      const isInteractive =
+        pointer.active ||
+        hasMovingGlyphs ||
+        isRevealing;
+
+      const frameInterval = isInteractive
+        ? ACTIVE_FRAME_INTERVAL
+        : IDLE_FRAME_INTERVAL;
+
+      if (
+        time - lastPhysics >= PHYSICS_INTERVAL - 1
+      ) {
+        lastPhysics = time;
+
+        if (pointer.active || hasMovingGlyphs) {
+          updatePhysics();
+        }
+      }
+
+      if (
+        time - lastFrame >= frameInterval - 1
+      ) {
+        lastFrame = time;
+
+        if (time - lastFlicker >= 50) {
+          lastFlicker = time;
+
+          for (const cell of cells) {
+            if (Math.random() < 0.22) {
+              cell.char = randomCharacter();
+            }
+          }
+        }
+
+        paint(time);
+      }
+
+      if (canAnimate()) {
+        frame = requestAnimationFrame(animate);
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        resetPointer();
+        stopLoop();
+        return;
+      }
+
+      startLoop();
+    }
+
+    function handleMotionChange() {
+      stopLoop();
+      resetMotion();
+      startLoop();
+    }
+
+    const intersectionObserver =
+      new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+
+          if (inView) {
+            startLoop();
+          } else {
+            resetPointer();
+            stopLoop();
+          }
+        },
+        { threshold: 0.01 }
+      );
+
+    const resizeObserver =
+      new ResizeObserver(() => {
+        resize();
+        startLoop();
       });
 
-      setPositions(nextPositions);
-      setMeasured(true);
-    };
+    intersectionObserver.observe(root);
+    resizeObserver.observe(root);
 
-    const scheduleMeasure = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    };
-
-
-scheduleMeasure();
-
-// Recalculate after the local font has finished loading.
-void document.fonts.ready.then(() => {
-  scheduleMeasure();
-});
-
-window.addEventListener('resize', scheduleMeasure);
-
-
-
-let cancelled = false;
-
-void document.fonts.ready.then(() => {
-  if (!cancelled) {
-    scheduleMeasure();
-  }
-});
-
-return () => {
-  cancelled = true;
-  cancelAnimationFrame(frame);
-  window.removeEventListener('resize', scheduleMeasure);
-};
-
-  }, [reduceMotion]);
-
-
-  // Play the assembly once per component mount.
-  // Returning to the viewport preserves the completed typography.
-  useEffect(() => {
-    timersRef.current.forEach(clearTimeout);
-    timersRef.current = [];
-
-    if (reduceMotion) {
-      hasPlayedRef.current = true;
-      setPhase('settled');
-      return;
-    }
-
-    if (!measured) return;
-
-    // Once started, never scatter the letters again on scroll.
-    if (hasPlayedRef.current) {
-      setPhase('settled');
-      return;
-    }
-
-    // Wait until the hero is visible for its first animation.
-    if (!visible) return;
-
-    hasPlayedRef.current = true;
-    setPhase('scattered');
-
-    timersRef.current.push(
-      setTimeout(() => {
-        setPhase('assembling');
-      }, ASSEMBLY_START * 1000),
-
-      setTimeout(() => {
-        setPhase('igniting');
-        ignitionCallbackRef.current?.();
-      }, IGNITION_START * 1000),
-
-      setTimeout(() => {
-        setPhase('settled');
-      }, SETTLE_TIME * 1000),
+    root.addEventListener(
+      'pointerenter',
+      updatePointer
     );
 
-    return () => {
-      timersRef.current.forEach(clearTimeout);
-      timersRef.current = [];
-    };
-  }, [visible, reduceMotion, measured]);
-
-
-  useEffect(() => {
-    if (!expanded) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setExpanded(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [expanded]);
-
-  const scattered = phase === 'scattered';
-  const assembling = phase === 'assembling';
-  const igniting = phase === 'igniting';
-  const assembled = phase === 'settled' || igniting;
-  const interactive = visible && assembled;
-  const depthActive = interactive && (hovered || expanded);
-
-
-
-  // ============================================================
-  // HERO PROFESSION — REFINED DISPLAY SIZE
-  // ============================================================
-
-  // Slightly enlarged Cranes typography.
-  // Preserve the original letter animation, spacing,
-  // desktop single-line layout, and hover interaction.
-
-  const typographyClass = [
-    'font-cranes',
-    'text-[clamp(4.75rem,6.8vw,7.2rem)]',
-    'font-normal',
-    'uppercase',
-    'leading-none',
-    'tracking-[-0.035em]',
-  ].join(' ');
-
-
-  return (
-    <>
-
-      {/* ============================================================ */}
-      {/* VISUAL TYPOGRAPHY — IN FRONT OF PORTRAIT                     */}
-      {/* ============================================================ */}
-
-
-
-<motion.div
-  ref={visualRef}
-  aria-hidden="true"
-  className="
-    pointer-events-none
-    absolute
-    left-[calc((100vw-100%)/-2+4vw)]
-    top-[56%]
-    z-[30]
-    hidden
-    w-screen
-    -translate-y-1/2
-    lg:block
-  "
-  animate={{
-    x: driftX,
-    y: driftY,
-  }}
-  transition={{
-    type: 'spring',
-    stiffness: 55,
-    damping: 24,
-  }}
->
-
-
-
-
-<motion.div
-  className="relative w-fit [perspective:1200px]"
-  style={{
-    x: reduceMotion ? 0 : subtitleX,
-    y: reduceMotion ? 0 : subtitleY,
-    scale: reduceMotion ? 1 : subtitleScale,
-    filter: reduceMotion ? 'none' : subtitleColor,
-    transformOrigin: 'left center',
-  }}
->
-
-
-          <motion.div
-            className={`relative whitespace-nowrap ${typographyClass}`}
-            style={{
-              transformStyle: 'preserve-3d',
-            }}
-            animate={{
-              rotateX:
-                reduceMotion
-                  ? 0
-                  : expanded
-                    ? -6
-                    : hovered && interactive
-                      ? -2
-                      : 0,
-              rotateY:
-                reduceMotion
-                  ? 0
-                  : expanded
-                    ? -9
-                    : hovered && interactive
-                      ? pointerX * 4
-                      : 0,
-              scale:
-                reduceMotion
-                  ? 1
-                  : expanded
-                    ? 1.015
-                    : 1,
-            }}
-            transition={{
-              type: 'spring',
-              stiffness: 105,
-              damping: 22,
-            }}
-          >
-
-
-{/* ============================================================ */}
-{/* INDIVIDUAL LETTER CONSTELLATION — EDITORIAL NOCTURNE          */}
-{/* ============================================================ */}
-
-{/* ============================================================ */}
-{/* SINGLE LETTER CONSTELLATION — NOCTURNE BLOOM GRADIENT          */}
-{/* ============================================================ */}
-
-<span className="relative block">
-  {LETTERS.map((character, index) => {
-    const origin = positions[index] ?? ZERO;
-    const isSpace = character === ' ';
-    const order = ARRIVAL_ORDER.indexOf(index);
-
-// A closely coordinated assembly.
-// Small offsets preserve the constellation feel
-// without making letters arrive separately.
-
-const delay = Math.max(0, order) * 0.018;
-
-const duration = 1.05 + (index % 4) * 0.04;
-
-    // ==========================================================
-    // NOCTURNE BLOOM — ONE CONTINUOUS COLOR JOURNEY
-    // ==========================================================
-
-    // Colors progress across the individual letters.
-    // Each character has its own small gradient, so no
-    // duplicate full-word text layer is necessary.
-
-    // ==========================================================
-    // ROSE QUARTZ GRADIENT — LIGHTER TOWARD THE PORTRAIT
-    // ==========================================================
-
-
-const palette = [
-  '#5A3B8C', // Orchid — left side
-  '#A64C61', // Dusty rose
-  '#8552A6', // Rich mauve — visible over lavender
-  '#7652A7', // Deep lilac — visible over lavender
-  '#C9C2E3', // Soft lilac — portrait boundary
-  '#F1DDE0', // Pearl blush — black outfit
-];
-
-const colorStops = [0, 0.28, 0.50, 0.72, 0.84, 1];
-
-const position =
-  index / Math.max(1, LETTERS.length - 1);
-
-let segment = colorStops.length - 2;
-
-for (let i = 0; i < colorStops.length - 1; i++) {
-  if (
-    position >= colorStops[i] &&
-    position <= colorStops[i + 1]
-  ) {
-    segment = i;
-    break;
-  }
-}
-
-const gradientStart = palette[segment];
-const gradientEnd = palette[segment + 1];
-
-
-    // ==========================================================
-    // GRADIENT ACTIVATION
-    // ==========================================================
-
-    // Keep the original visible letters during assembly.
-    // Once settled, those SAME letters receive the gradient.
-    //
-    // No duplicated text.
-    // No separate overlay.
-    // No change to letter positions.
-
-    const gradientActive = phase === 'settled';
-
-    return (
-      <motion.span
-        key={`${index}-${character}`}
-        ref={(element) => {
-          letterRefs.current[index] = element;
-        }}
-        className="
-          relative
-          inline-block
-        "
-        style={{
-          whiteSpace: 'pre',
-          transformOrigin: 'center',
-
-          // Preserve original character measurement.
-          visibility:
-            measured || reduceMotion
-              ? 'visible'
-              : 'hidden',
-
-          // ====================================================
-          // GRADIENT ON THE ACTUAL ANIMATED LETTER
-          // ====================================================
-
-          backgroundImage: `
-            linear-gradient(
-              105deg,
-              ${gradientStart} 0%,
-              ${gradientEnd} 100%
-            )
-          `,
-
-          backgroundClip: 'text',
-          WebkitBackgroundClip: 'text',
-
-          WebkitTextFillColor:
-            gradientActive
-              ? 'transparent'
-              : undefined,
-
-          // ====================================================
-          // SOFT LUMINOUS EDGE
-          // ====================================================
-
-          filter:
-            gradientActive && !isSpace
-              ? depthActive
-                ? `
-                    drop-shadow(
-                      0 0 5px rgba(90,59,140,0.35)
-                    )
-                    drop-shadow(
-                      0 0 12px rgba(157,113,232,0.24)
-                    )
-                  `
-                : `
-                    drop-shadow(
-                      0 0 3px rgba(90,59,140,0.22)
-                    )
-                    drop-shadow(
-                      0 0 7px rgba(157,113,232,0.14)
-                    )
-                  `
-              : 'none',
-
-          WebkitTextStroke:
-            gradientActive
-              ? '0.85px rgba(14,11,29,0.62)'
-              : '0.45px currentColor',
-        }}
-        initial={false}
-
-        // ======================================================
-        // ORIGINAL SCATTER → ASSEMBLY → IGNITION → SETTLED
-        // ======================================================
-
-        animate={
-          reduceMotion
-            ? {
-                x: 0,
-                y: 0,
-                rotate: 0,
-                scale: 1,
-                opacity: 1,
-                color: 'rgba(90,59,140,0.68)',
-                textShadow: 'none',
-              }
-            : scattered
-              ? {
-                  x: origin.x,
-                  y: origin.y,
-                  rotate: origin.rotate,
-                  scale: origin.scale,
-                  opacity: isSpace ? 0 : 0.42,
-                  color: 'rgba(90,59,140,0.52)',
-                  textShadow:
-                    '0 0 8px rgba(157,113,232,0.10)',
-                }
-: assembling
-  ? {
-      // Direct, smoothly eased travel into
-      // the measured final letter positions.
-
-      x: 0,
-      y: 0,
-      rotate: 0,
-      scale: 1,
-
-      opacity: isSpace ? 0 : 1,
-
-      color: 'rgba(90,59,140,0.68)',
-
-      textShadow:
-        '0 0 8px rgba(157,113,232,0.10)',
-    }
-                : {
-                    x: 0,
-                    y: 0,
-                    rotate: 0,
-                    scale: 1,
-                    opacity: 1,
-
-                    color: igniting
-                      ? 'rgba(90,59,140,0.95)'
-                      : 'rgba(90,59,140,0.68)',
-
-                    textShadow: igniting
-                      ? '0 0 17px rgba(157,113,232,0.25)'
-                      : 'none',
-                  }
-        }
-
-        // ======================================================
-        // ORIGINAL TRANSITION CURVES
-        // ======================================================
-
-transition={
-  assembling
-    ? {
-        duration,
-        delay,
-        ease: [0.25, 0.8, 0.25, 1],
-      }
-    : scattered
-      ? {
-          duration: 0.2,
-          ease: 'easeOut',
-        }
-      : {
-          duration: 0.3,
-          ease: 'easeOut',
-        }
-}
-      >
-        {character}
-      </motion.span>
+    root.addEventListener(
+      'pointermove',
+      updatePointer
     );
-  })}
-</span>
 
-{/* ============================================================ */}
-{/* RESTRAINED VIOLET IGNITION                                   */}
-{/* ============================================================ */}
+    root.addEventListener(
+      'pointerleave',
+      resetPointer
+    );
 
-<motion.span
-  className="pointer-events-none absolute inset-0 block text-transparent"
-  style={{
-    backgroundImage:
-      'linear-gradient(105deg, transparent 0%, transparent 34%, rgba(157,113,232,0.24) 43%, rgba(241,221,224,0.95) 50%, rgba(157,113,232,0.50) 57%, transparent 66%, transparent 100%)',
-    backgroundSize: '260% 100%',
-    backgroundClip: 'text',
-    WebkitBackgroundClip: 'text',
-    filter:
-      'drop-shadow(0 0 6px rgba(157,113,232,0.24))',
-  }}
-  initial={false}
-  animate={{
-    opacity:
-      igniting && !reduceMotion ? 1 : 0,
-    backgroundPositionX:
-      igniting && !reduceMotion
-        ? '0%'
-        : '100%',
-  }}
-  transition={{
-    opacity: {
-      duration: 0.25,
-    },
-    backgroundPositionX: {
-      duration: 1.2,
-      ease: 'easeInOut',
-    },
-  }}
->
-  {WORD}
-</motion.span>
+    motionQuery.addEventListener(
+      'change',
+      handleMotionChange
+    );
 
-{/* ============================================================ */}
-{/* IGNITION SIGNAL ACROSS THE BASELINE                          */}
-{/* ============================================================ */}
+    document.addEventListener(
+      'visibilitychange',
+      handleVisibilityChange
+    );
 
-<motion.div
-  className="
-    pointer-events-none
-    absolute -bottom-2 left-0
-    h-[2px] w-[50px]
-    rounded-full
-    bg-gradient-to-r
-    from-transparent
-    via-nocturne-electric
-    to-nocturne-orchid
-  "
-  style={{
-    boxShadow:
-      '0 0 10px rgba(157,113,232,0.38)',
-  }}
-  initial={false}
-  animate={{
-    left:
-      igniting && !reduceMotion
-        ? '96%'
-        : '0%',
-    opacity:
-      igniting && !reduceMotion
-        ? [0, 1, 1, 0]
-        : 0,
-  }}
-  transition={{
-    duration: 1.2,
-    ease: 'easeInOut',
-  }}
-/>
+    revealStart = performance.now();
 
+    resize();
+    startLoop();
 
-{/* ============================================================ */}
-{/* NOCTURNE STARDUST — FINE REFLECTIVE GLITTER POWDER            */}
-{/* ============================================================ */}
+    return () => {
+      alive = false;
 
-{Array.from({ length: 46 }, (_, index) => {
-  // Deterministic positions — no random hydration mismatch.
-  const seed = index + 1;
+      stopLoop();
+      resetPointer();
 
-  const left = (seed * 37.73) % 100;
-  const top = 12 + ((seed * 23.41) % 76);
+      intersectionObserver.disconnect();
+      resizeObserver.disconnect();
 
-  const size =
-    index % 11 === 0
-      ? 2
-      : index % 4 === 0
-        ? 1.35
-        : 0.8;
+      root.removeEventListener(
+        'pointerenter',
+        updatePointer
+      );
 
-  const colors = [
-    '#F9F0DE', // Pearl
-    '#E6D6AB', // Pale champagne
-    '#D8C8ED', // Lilac shimmer
-    '#E9C8D8', // Rose dust
-    '#FFFFFF', // White reflection
-  ];
+      root.removeEventListener(
+        'pointermove',
+        updatePointer
+      );
 
-  const color = colors[index % colors.length];
+      root.removeEventListener(
+        'pointerleave',
+        resetPointer
+      );
 
-  const driftX =
-    Math.sin(seed * 2.4) * 22;
+      motionQuery.removeEventListener(
+        'change',
+        handleMotionChange
+      );
 
-  const driftY =
-    -9 - ((seed * 7.3) % 26);
-
-  const delay = (index % 16) * 0.035;
+      document.removeEventListener(
+        'visibilitychange',
+        handleVisibilityChange
+      );
+    };
+  }, [visible, reduceMotion]);
 
   return (
-    <motion.span
-      key={`stardust-${index}`}
-      aria-hidden="true"
+    <motion.div
+      aria-label="Software Engineer"
+      role="img"
       className="
-        pointer-events-none
         absolute
-        z-10
-        rounded-full
+        left-[calc((100vw-100%)/-2+5vw)]
+        top-[56%]
+        z-[30]
+        hidden
+        -translate-y-1/2
+        lg:block
       "
-      style={{
-        left: `${left}%`,
-        top: `${top}%`,
-        width: size,
-        height: size,
-        backgroundColor: color,
-        boxShadow:
-          size > 1.5
-            ? `0 0 5px 1px ${color}65`
-            : `0 0 3px ${color}55`,
+      animate={{
+        x: driftX,
+        y: driftY,
       }}
-      initial={false}
-      animate={
-        igniting && !reduceMotion
-          ? {
-              opacity: [0, 0.25, 0.8, 0.35, 0],
-              x: [0, driftX * 0.35, driftX],
-              y: [4, driftY * 0.45, driftY],
-              scale: [0.3, 0.8, 1.15, 0.6, 0],
-            }
-          : {
-              opacity: 0,
-              x: 0,
-              y: 0,
-              scale: 0,
-            }
-      }
-      transition={
-        igniting && !reduceMotion
-          ? {
-              duration: 1.05,
-              delay,
-              ease: 'easeOut',
-              times: [0, 0.2, 0.45, 0.75, 1],
-            }
-          : {
-              duration: 0.2,
-            }
-      }
-    />
-  );
-})}
-
-{/* ============================================================ */}
-{/* END NOCTURNE STARDUST                                        */}
-{/* ============================================================ */}
-
-</motion.div>
-</motion.div>
-</motion.div>
-
-
-
-      {/* ============================================================ */}
-      {/* INVISIBLE HOVER TARGET — ALIGNED WITH FRONT TYPOGRAPHY       */}
-      {/* ============================================================ */}
-
-
-<motion.div
-  className="
-    pointer-events-none
-    absolute
-    left-[calc((100vw-100%)/-2+4vw)]
-    top-[56%]
-    z-[31]
-    hidden
-    w-fit
-    -translate-y-1/2
-    lg:block
-  "
-  style={{
-    x: reduceMotion ? 0 : subtitleX,
-    y: reduceMotion ? 0 : subtitleY,
-    scale: reduceMotion ? 1 : subtitleScale,
-    transformOrigin: 'left center',
-  }}
->
-
-
-
-        <button
-          type="button"
-          disabled={!interactive}
-aria-label={
-  humanLocked
-    ? 'Hide personal portrait reveal'
-    : 'Reveal personal portrait'
-}
-          aria-pressed={expanded}
-onPointerEnter={() => {
-  setHovered(true);
-  onHumanPreviewChange?.(true);
-}}
-onPointerLeave={() => {
-  setHovered(false);
-  setPointerX(0);
-  onHumanPreviewChange?.(false);
-}}
-          onPointerMove={(event) => {
-            if (reduceMotion) return;
-
-            const bounds =
-              event.currentTarget.getBoundingClientRect();
-
-            setPointerX(
-              ((event.clientX - bounds.left) /
-                bounds.width -
-                0.5) *
-                2,
-            );
-          }}
-onFocus={() => {
-  setHovered(true);
-  onHumanPreviewChange?.(true);
-}}
-onBlur={() => {
-  setHovered(false);
-  onHumanPreviewChange?.(false);
-}}
-onClick={() => {
-  setExpanded((current) => !current);
-  onHumanToggle?.();
-}}
-
-className={`pointer-events-auto block cursor-pointer border-0 bg-transparent p-0 text-left outline-none ring-0 shadow-none focus:outline-none focus-visible:outline-none disabled:pointer-events-none ${typographyClass}`}
-
->
-          <span className="block whitespace-nowrap text-transparent">
-            {WORD}
-          </span>
-        </button>
+      transition={{
+        type: 'spring',
+        stiffness: 55,
+        damping: 24,
+      }}
+    >
+      <motion.div
+        style={{
+          x: reduceMotion ? 0 : subtitleX,
+          y: reduceMotion ? 0 : subtitleY,
+          scale: reduceMotion ? 1 : subtitleScale,
+          filter: reduceMotion
+            ? 'none'
+            : subtitleFilter,
+          transformOrigin: 'left center',
+        }}
+      >
+        <div
+          ref={rootRef}
+          className="naily-ascii-profession-v2"
+        >
+          <canvas
+            ref={canvasRef}
+            aria-hidden="true"
+          />
+        </div>
       </motion.div>
-    </>
+
+      <style>{`
+        .naily-ascii-profession-v2 {
+          position: relative;
+          width: clamp(572px, 56vw, 869px);
+          height: clamp(160px, 15.4vw, 231px);
+          overflow: visible;
+          isolation: isolate;
+          background: transparent;
+          cursor: crosshair;
+          user-select: none;
+          touch-action: pan-y;
+        }
+
+        .naily-ascii-profession-v2 canvas {
+          display: block;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .naily-ascii-profession-v2 {
+            cursor: auto;
+          }
+        }
+      `}</style>
+    </motion.div>
   );
 }

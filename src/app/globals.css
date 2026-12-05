@@ -171,9 +171,18 @@
 * {
   box-sizing: border-box;
 }
+/* ============================================================
+   GLOBAL SCROLLING
+
+   Lenis handles smooth scrolling when enabled.
+   Native browser scrolling remains the fallback.
+
+   Do not enable CSS smooth scrolling here,
+   because it can conflict with Lenis.
+   ============================================================ */
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
