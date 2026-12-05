@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Database,
   ShieldCheck,
+  Brain,
 } from 'lucide-react';
 
 import {
@@ -60,7 +61,6 @@ const experiences = [
 ] as const;
 
 
-
 const credentials = [
   {
     number: '01',
@@ -75,6 +75,9 @@ const credentials = [
       'An introduction to cybersecurity fundamentals, digital threats, and protecting connected systems.',
     credentialUrl:
       'https://www.credly.com/badges/bf2e9830-db08-4f0e-9c2a-25e23a485b11',
+    icon: ShieldCheck,
+    accent: '#5A3B8C',
+    iconColor: '#D5B6F0',
   },
   {
     number: '02',
@@ -89,6 +92,26 @@ const credentials = [
       'Completed the MongoDB Atlas Administrator learning path, covering Atlas administration and management.',
     credentialUrl:
       '/certificates/mongodb-atlas-administrator-path.pdf',
+    icon: Database,
+    accent: '#326C60',
+    iconColor: '#A9D7C2',
+  },
+  {
+    number: '03',
+    title: 'AI/ML Engineer – Stage 1',
+    issuer: 'SLIIT',
+    issued: 'Dec 2026',
+    discipline: 'Artificial Intelligence & Machine Learning',
+    kind: 'certificate',
+    visualTitle: 'AI / ML',
+    visualSubtitle: 'ENGINEERING',
+    description:
+      'Foundations of AI/ML, neural networks, computer vision and NLP using Python, TensorFlow and Keras.',
+    credentialUrl:
+      'https://code.sliit.org/certificates/vcmanupgzg',
+    icon: Brain,
+    accent: '#A64C61',
+    iconColor: '#D8C7A1',
   },
 ] as const;
 
@@ -907,8 +930,11 @@ export function Experience() {
   {/* SINGLE CREDENTIALS GALLERY */}
 
   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-    {credentials.map((credential, index) => {
-      const isMongoDB = credential.kind === 'certificate';
+{credentials.map((credential, index) => {
+      const isCertificate =
+        credential.kind === 'certificate';
+
+      const CredentialIcon = credential.icon;
 
       return (
         <motion.a
@@ -964,11 +990,9 @@ export function Experience() {
               transition-transform duration-700
               group-hover/credential:scale-125
             "
-            style={{
-              backgroundColor: isMongoDB
-                ? '#326C60'
-                : '#5A3B8C',
-            }}
+style={{
+  backgroundColor: credential.accent,
+}}
           />
 
           {/* TOP METADATA */}
@@ -1014,19 +1038,14 @@ export function Experience() {
             >
               <div className="absolute inset-[8px] rounded-full border border-dashed border-[#C9C2E3]/20" />
 
-              {isMongoDB ? (
-                <Database
-                  size={34}
-                  strokeWidth={1.3}
-                  className="text-[#A9D7C2]"
-                />
-              ) : (
-                <ShieldCheck
-                  size={34}
-                  strokeWidth={1.3}
-                  className="text-[#D5B6F0]"
-                />
-              )}
+<CredentialIcon
+  size={34}
+  strokeWidth={1.3}
+  aria-hidden="true"
+  style={{
+    color: credential.iconColor,
+  }}
+/>
             </div>
           </div>
 
@@ -1056,11 +1075,11 @@ export function Experience() {
 
             <div className="mt-4 flex items-center justify-between gap-3">
 <span className="font-pogonia text-[12px] text-[#F1DDE0]">
-  {isMongoDB ? 'View certificate' : 'View credential'}
+  {isCertificate ? 'View certificate' : 'View credential'}
 </span>
 
 <span className="font-pogonia text-[10px] uppercase tracking-[0.12em] text-[#C9C2E3]/65">
-  {isMongoDB ? 'Proof of completion' : 'Digital badge'}
+  {isCertificate ? 'Proof of completion' : 'Digital badge'}
 </span>
             </div>
           </div>

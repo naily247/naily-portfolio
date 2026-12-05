@@ -7,6 +7,7 @@ import { ArrowUpRight } from 'lucide-react';
 import {
   ShieldCheck,
   Database,
+  Brain,
 } from '@phosphor-icons/react';
 
 import {
@@ -58,7 +59,6 @@ const experiences = [
   },
 ] as const;
 
-
 const credentials = [
   {
     title: 'Introduction to Cybersecurity',
@@ -70,6 +70,9 @@ const credentials = [
       'Foundations of cybersecurity, digital threats, and protecting connected systems.',
     credentialUrl:
       'https://www.credly.com/badges/bf2e9830-db08-4f0e-9c2a-25e23a485b11',
+    icon: ShieldCheck,
+    accent: '#C9C2E3',
+    secondaryAccent: '#9D71E8',
   },
   {
     title: 'MongoDB Atlas Administrator Path',
@@ -81,6 +84,23 @@ const credentials = [
       'Completed the MongoDB Atlas Administrator learning path.',
     credentialUrl:
       '/certificates/mongodb-atlas-administrator-path.pdf',
+    icon: Database,
+    accent: '#E18FAC',
+    secondaryAccent: '#B65B83',
+  },
+  {
+    title: 'AI/ML Engineer – Stage 1',
+    issuer: 'SLIIT',
+    issued: 'Dec 2026',
+    category: 'Artificial Intelligence & Machine Learning',
+    kind: 'certificate',
+    description:
+      'Foundations of AI/ML, neural networks, computer vision and NLP using Python, TensorFlow and Keras.',
+    credentialUrl:
+      'https://code.sliit.org/certificates/vcmanupgzg',
+    icon: Brain,
+    accent: '#D8C7A1',
+    secondaryAccent: '#A64C61',
   },
 ] as const;
 
@@ -1337,21 +1357,13 @@ tabIndex={0}
               ${gridColumns}
             `}
           >
-            {credentials.map((credential) => {
-              const isMongoDB =
+{credentials.map((credential) => {
+              const isCertificate =
                 credential.kind === 'certificate';
 
-              const accent = isMongoDB
-                ? '#E18FAC'
-                : '#C9C2E3';
-
-              const secondaryAccent = isMongoDB
-                ? '#B65B83'
-                : '#9D71E8';
-
-                const CredentialIcon = isMongoDB
-  ? Database
-  : ShieldCheck;
+              const accent = credential.accent;
+              const secondaryAccent = credential.secondaryAccent;
+              const CredentialIcon = credential.icon;
 
               return (
                 <a
@@ -1629,9 +1641,9 @@ tabIndex={0}
                           group-hover/credential:text-[#E9B5C7]
                         "
                       >
-                        {isMongoDB
-                          ? 'View certificate'
-                          : 'View credential'}
+{isCertificate
+  ? 'View certificate'
+  : 'View credential'}
                       </span>
 
                       <span
@@ -1643,9 +1655,9 @@ tabIndex={0}
                           text-[#EBC3D0]/60
                         "
                       >
-                        {isMongoDB
-                          ? 'Completion'
-                          : 'Digital badge'}
+{isCertificate
+  ? 'Completion'
+  : 'Digital badge'}
                       </span>
                     </div>
                   </div>
