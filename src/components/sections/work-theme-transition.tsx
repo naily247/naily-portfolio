@@ -1,130 +1,106 @@
+"use client";
 
-'use client';
-
-import { useRef } from 'react';
+import { useRef } from "react";
 
 import {
   motion,
-  useMotionValueEvent,
   useScroll,
   useTransform,
-} from 'motion/react';
+  useMotionValueEvent,
+} from "motion/react";
 
-import { FeaturedWork } from '@/components/sections/featured-work';
+import { FeaturedWork } from "@/components/sections/featured-work";
 
-/* ============================================================
-   WORK THEME TRANSITION — STABLE BASELINE
-
-   Original Light → Dark → Light transition.
-
-   No synchronization with the horizontal project stage.
-   No additional scroll controllers or event bridges.
-
-   Preserves:
-   - Original Work entrance
-   - Original dark overlay
-   - Original text color interpolation
-   - Portfolio telemetry theme event
-   - Existing Experience handoff
-   ============================================================ */
+// ============================================================
+// WORK THEME TRANSITION
+//
+// Light editorial entrance
+//      ↓
+// Progressive darkening
+//      ↓
+// Fully dark pinned exhibition
+//      ↓
+// Controlled release into Experience
+// ============================================================
 
 export function WorkThemeTransition() {
-  const workRef = useRef<HTMLDivElement>(null);
+  const exhibitionRef =
+    useRef<HTMLDivElement>(null);
 
-  const publishedDarkStateRef = useRef(false);
+  const publishedDarkStateRef =
+    useRef(false);
 
-  /* ============================================================
-     WORK SCROLL PROGRESS
-     ============================================================ */
+  // ==========================================================
+  // ENTER DARKNESS AS THE FRAME APPROACHES
+  // ==========================================================
 
-  const { scrollYProgress } = useScroll({
-    target: workRef,
-    offset: ['start 95%', 'end 10%'],
-  });
+  const { scrollYProgress: entrance } =
+    useScroll({
+      target: exhibitionRef,
+      offset: [
+        "start end",
+        "start start",
+      ],
+    });
 
-/* ============================================================
-   SYNCHRONIZED WORK THEME PROGRESS
+  // ==========================================================
+  // REMAIN DARK UNTIL THE EXHIBITION ENDS
+  // ==========================================================
 
-   Lenis already interpolates document scrolling.
-   Keep the background transition synchronized with
-   the actual scroll position in both directions.
-   ============================================================ */
+  const { scrollYProgress: departure } =
+    useScroll({
+      target: exhibitionRef,
+      offset: [
+        "end end",
+        "end 15%",
+      ],
+    });
 
-const smoothProgress = scrollYProgress;
-
-  /* ============================================================
-     DARK OVERLAY — ORIGINAL TIMING
-
-     0.10 → 0.25 : Light to dark
-     0.25 → 0.75 : Full dark
-     0.75 → 0.92 : Dark to light
-     ============================================================ */
-
-  const darkOverlayOpacity = useTransform(
-    smoothProgress,
-    [
-      0,
-      0.1,
-      0.14,
-      0.19,
-      0.25,
-      0.83,
-      0.95,
-      1,
-    ],
-    [
-      0,
-      0,
-      0.14,
-      0.58,
-      1,
-      1,
-      0,
-      0,
-    ],
+  const entranceOpacity = useTransform(
+    entrance,
+    [0, 0.15, 0.40, 0.75, 1],
+    [0, 0, 0.25, 0.85, 1]
   );
 
-  /* ============================================================
-     TEXT COLOR — MATCHED TO OVERLAY
+  const departureOpacity = useTransform(
+    departure,
+    [0, 0.15, 0.55, 1],
+    [1, 1, 0.45, 0]
+  );
 
-     The project text remains readable as the
-     background changes between light and dark.
-     ============================================================ */
+  const darkOverlayOpacity =
+    useTransform(() =>
+      Math.min(
+        entranceOpacity.get(),
+        departureOpacity.get()
+      )
+    );
+
+  // ==========================================================
+  // CONTRAST-AWARE EDITORIAL TEXT
+  //
+  // The exhibit itself always uses its own fixed,
+  // readable ivory-on-dark text palette.
+  // ==========================================================
 
   const textColor = useTransform(
-    smoothProgress,
+    darkOverlayOpacity,
+    [0, 0.47, 0.53, 1],
     [
-      0,
-      0.1,
-      0.14,
-      0.19,
-      0.25,
-      0.75,
-      0.92,
-      1,
-    ],
-    [
-      '#0d1113',
-      '#0d1113',
-      '#38393b',
-      '#b9b8bb',
-      '#f7f7f7',
-      '#f7f7f7',
-      '#0d1113',
-      '#0d1113',
-    ],
+      "#292321",
+      "#292321",
+      "#F6F0E7",
+      "#F6F0E7",
+    ]
   );
 
-  /* ============================================================
-     PORTFOLIO TELEMETRY THEME EVENT
-
-     Published only when the visible overlay crosses
-     the dark/light threshold.
-     ============================================================ */
+  // ==========================================================
+  // ORIGINAL TELEMETRY EVENT
+  // ==========================================================
 
   useMotionValueEvent(
     darkOverlayOpacity,
-    'change',
+    "change",
     (opacity) => {
       const nextIsDark = opacity >= 0.5;
 
@@ -140,48 +116,59 @@ const smoothProgress = scrollYProgress;
 
       window.dispatchEvent(
         new CustomEvent(
-          'portfolio-surface-theme',
+          "portfolio-surface-theme",
           {
             detail: {
               isDark: nextIsDark,
             },
-          },
-        ),
+          }
+        )
       );
-    },
+    }
   );
-
-  /* ============================================================
-     ORIGINAL SECTION STRUCTURE
-     ============================================================ */
 
   return (
     <div className="portfolio-rose-canvas relative">
-      {/* Scroll-controlled darkening layer */}
+      {/* EXISTING FULL-VIEWPORT DARK ATMOSPHERE */}
 
       <motion.div
         aria-hidden="true"
-        style={{
-          opacity: darkOverlayOpacity,
-        }}
         className="
           pointer-events-none
-          fixed inset-0
-          z-[30]
-          bg-[#0d1113]
+          fixed inset-0 z-[30]
         "
+        style={{
+          opacity: darkOverlayOpacity,
+          background: `
+            radial-gradient(
+              ellipse at 78% 85%,
+              rgba(88,38,48,0.17),
+              transparent 58%
+            ),
+            radial-gradient(
+              ellipse at 8% 15%,
+              rgba(83,84,89,0.12),
+              transparent 55%
+            ),
+            linear-gradient(
+              135deg,
+              #171311,
+              #222123 60%,
+              #211817
+            )
+          `,
+        }}
       />
 
-      {/* Featured Work */}
+      {/* ORIGINAL WORK STACKING CONTEXT */}
 
       <motion.div
-        ref={workRef}
-        style={{
-          color: textColor,
-        }}
         className="relative z-[40]"
+        style={{ color: textColor }}
       >
-        <FeaturedWork />
+        <FeaturedWork
+          exhibitionRef={exhibitionRef}
+        />
       </motion.div>
     </div>
   );

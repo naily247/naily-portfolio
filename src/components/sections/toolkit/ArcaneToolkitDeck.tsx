@@ -406,7 +406,7 @@ export function ArcaneToolkitDeck({ progress }: Props) {
           -translate-x-1/2
           -translate-y-1/2
           rounded-full
-          bg-[#C9C2E3]/35
+          bg-[#CDC1B4]/35
           blur-[95px]
         "
       />

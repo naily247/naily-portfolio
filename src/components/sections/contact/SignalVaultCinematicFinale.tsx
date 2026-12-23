@@ -1,369 +1,204 @@
-
 'use client';
 
-import {
-  useRef,
-  type CSSProperties,
-  type PointerEvent,
-} from 'react';
+import { useRef, type CSSProperties } from 'react';
 
 import {
   motion,
+  useInView,
   useReducedMotion,
-  useScroll,
-  useTransform,
+  useMotionValue,
+  useSpring,
 } from 'motion/react';
 
 import {
-  ArrowUpRight,
   ArrowUp,
+  ArrowUpRight,
   EnvelopeSimple,
   LinkedinLogo,
   GithubLogo,
   FileText,
 } from '@phosphor-icons/react';
-import { LiquidNocturneBackground } from './LiquidNocturneBackground';
+
+import ClayRobot from '@/components/originkit/ClayRobot';
 import { siteConfig } from '@/data/site';
-import { FloatingContactIcons } from './FloatingContactIcons';
-import { ContactColorBloom } from './ContactColorBloom';
+import styles from './ContactMedallion.module.css';
+import { CheekyBotMark } from './CheekyBotMark';
+
 /* ============================================================
    NAILY ASHVITHA
-   CONTACT V5 — THE CONVERSATION
-
-   One compact contact section.
-   Four horizontal cards.
-   Brighter Nocturne Bloom palette.
-   Personal hover interactions.
-   Back to top.
-
-   No WebGL.
-   No scroll pinning.
-   No card switching.
-   No additional assets.
+   AETHER & ALLOY — CONTACT
    ============================================================ */
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const SCENE_COLOR = '#171311';
 
 const CONTACTS = [
   {
     id: 'email',
-    number: '01',
     label: 'EMAIL',
-    first: 'Write',
-    second: 'to me.',
+    title: 'Write to me.',
     description:
-      'Questions, ideas, collaborations — or a good old-fashioned hello.',
-    action: 'DROP ME A LINE',
-    handwritten: 'I love a good conversation.',
+      'Ideas, questions, collaborations — or a good old-fashioned hello.',
+    action: 'SEND AN EMAIL',
     href: `mailto:${siteConfig.email}`,
     external: false,
     icon: EnvelopeSimple,
-    base: '#754057',
-    deep: '#45253F',
-    light: '#F2C1CE',
-    glow: 'rgba(244,170,192,0.33)',
-    motif: 'mail',
+    accent: '#E7D2B2',
+    glow: 'rgba(231, 210, 178, 0.20)',
+    tint: 'rgba(130, 100, 75, 0.20)',
+    placement: 'lg:col-start-1 lg:row-start-1',
   },
   {
     id: 'linkedin',
-    number: '02',
     label: 'LINKEDIN',
-    first: "Let's",
-    second: 'connect.',
+    title: "Let's connect.",
     description:
-      'Interesting people, shared ideas, and opportunities worth exploring.',
-    action: 'SAY HELLO THERE',
-    handwritten: 'Good things begin somewhere.',
+      'Interesting people, shared ideas and opportunities worth exploring.',
+    action: 'CONNECT WITH ME',
     href: siteConfig.links.linkedin,
     external: true,
     icon: LinkedinLogo,
-    base: '#624A83',
-    deep: '#392C58',
-    light: '#E0CCFA',
-    glow: 'rgba(190,159,245,0.34)',
-    motif: 'connect',
+    accent: '#C38A60',
+    glow: 'rgba(195, 138, 96, 0.24)',
+    tint: 'rgba(172, 105, 68, 0.19)',
+    placement: 'lg:col-start-3 lg:row-start-1',
   },
   {
     id: 'github',
-    number: '03',
     label: 'GITHUB',
-    first: 'See what',
-    second: 'I build.',
+    title: 'See what I build.',
     description:
-      'Code, experiments, side quests, and ideas that became real.',
-    action: 'FOLLOW THE CODE',
-    handwritten: 'Curiosity, committed.',
+      'Code, experiments, side quests and ideas that became real.',
+    action: 'EXPLORE MY WORK',
     href: siteConfig.links.github,
     external: true,
     icon: GithubLogo,
-    base: '#4A456B',
-    deep: '#2B2947',
-    light: '#DAD1F5',
-    glow: 'rgba(177,168,237,0.32)',
-    motif: 'build',
+    accent: '#A7ADB5',
+    glow: 'rgba(167, 173, 181, 0.22)',
+    tint: 'rgba(83, 84, 89, 0.27)',
+    placement: 'lg:col-start-1 lg:row-start-2',
   },
   {
     id: 'resume',
-    number: '04',
     label: 'RÉSUMÉ',
-    first: 'The story',
-    second: 'so far.',
+    title: 'The story so far.',
     description:
-      'A closer look at my experience, strengths, and technical journey.',
-    action: 'EXPLORE MY CV',
-    handwritten: 'A little more about me.',
+      'A closer look at my experience, strengths and technical journey.',
+    action: 'VIEW MY RÉSUMÉ',
     href: '/Naily_Ashvitha_CV.pdf',
     external: true,
     icon: FileText,
-    base: '#915269',
-    deep: '#563147',
-    light: '#F6CCD6',
-    glow: 'rgba(249,183,205,0.34)',
-    motif: 'story',
+    accent: '#D8A1A6',
+    glow: 'rgba(135, 60, 72, 0.32)',
+    tint: 'rgba(88, 38, 48, 0.30)',
+    placement: 'lg:col-start-3 lg:row-start-2',
   },
 ] as const;
 
 type ContactItem = (typeof CONTACTS)[number];
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 /* ============================================================
-   CARD ARTWORK
-
-   Background icon, glow, and individual line details.
+   AETHER & ALLOY — MATERIAL LIBRARY
    ============================================================ */
 
-function CardArtwork({
-  item,
-}: {
-  item: ContactItem;
-}) {
-  const Icon = item.icon;
+const ALLOY_MATERIALS = {
+  email: {
+    base: '#C9AA83',
+    mid: '#A88961',
+    light: '#F8E8CD',
+    dark: '#51402C',
 
-  return (
-    <div
-      aria-hidden="true"
-      className="
-        pointer-events-none
-        absolute inset-0
-        overflow-hidden
-      "
-    >
-      {/* Pointer-responsive glow */}
+    enamel: '#494031',
+    enamelDark: '#171512',
 
-      <div
-        className="
-          absolute inset-0
-          opacity-0
-          transition-opacity duration-500
-          group-hover:opacity-100
-          group-focus-visible:opacity-100
-        "
-        style={{
-          background: `
-            radial-gradient(
-              230px circle at
-              var(--mx, 50%) var(--my, 30%),
-              ${item.glow},
-              transparent 76%
-            )
-          `,
-        }}
-      />
+    glow: 'rgba(231, 210, 178, 0.40)',
+  },
 
-      {/* Permanent ambient highlight */}
+  linkedin: {
+    base: '#AC6944',
+    mid: '#C38A60',
+    light: '#FFCEAA',
+    dark: '#4A2114',
 
-      <div
-        className="
-          absolute -right-12 top-5
-          h-44 w-44 rounded-full
-          blur-[65px]
-        "
-        style={{
-          backgroundColor: item.light,
-          opacity: 0.075,
-        }}
-      />
+    enamel: '#422C24',
+    enamelDark: '#1E1513',
 
-      {/* Giant background identity icon */}
+    glow: 'rgba(195, 138, 96, 0.45)',
+  },
 
-      <Icon
-        size={165}
-        weight="thin"
-        color={item.light}
-        className="
-          absolute -right-6 top-[58px]
-          opacity-[0.17]
-          transition-[transform,opacity]
-          duration-700
-          group-hover:-translate-x-3
-          group-hover:-translate-y-2
-          group-hover:scale-110
-          group-hover:rotate-[-5deg]
-          group-hover:opacity-[0.34]
-          group-focus-visible:opacity-[0.34]
-        "
-      />
+  github: {
+    base: '#A7ADB5',
+    mid: '#666D78',
+    light: '#F1F3F7',
+    dark: '#343840',
 
-      {/* Email line detail */}
+    enamel: '#34363D',
+    enamelDark: '#17181B',
 
-      {item.motif === 'mail' && (
-        <svg
-          viewBox="0 0 180 120"
-          fill="none"
-          className="
-            absolute right-0 top-[32%]
-            h-28 w-40 opacity-25
-          "
-        >
-          <path
-            d="M-10 109 C35 92 83 32 190 16"
-            stroke={item.light}
-          />
-          <path
-            d="M-10 121 C48 103 95 51 190 32"
-            stroke={item.light}
-            strokeOpacity=".6"
-          />
-        </svg>
-      )}
+    glow: 'rgba(167, 173, 181, 0.40)',
+  },
 
-      {/* LinkedIn connection detail */}
+  resume: {
+    base: '#B77880',
+    mid: '#99515D',
+    light: '#F2CDC1',
+    dark: '#48212B',
 
-      {item.motif === 'connect' && (
-        <svg
-          viewBox="0 0 160 170"
-          fill="none"
-          className="
-            absolute right-0 top-[25%]
-            h-36 w-36 opacity-35
-          "
-        >
-          <path
-            d="M16 115 L76 28 L140 87 L95 150 Z"
-            stroke={item.light}
-            strokeWidth=".9"
-          />
-          <path
-            d="M76 28 L95 150 M16 115 L140 87"
-            stroke={item.light}
-            strokeOpacity=".65"
-          />
+    enamel: '#582630',
+    enamelDark: '#211419',
 
-          {[
-            [16, 115],
-            [76, 28],
-            [140, 87],
-            [95, 150],
-          ].map(([x, y], index) => (
-            <circle
-              key={index}
-              cx={x}
-              cy={y}
-              r="3"
-              fill={item.light}
-            />
-          ))}
-        </svg>
-      )}
+    glow: 'rgba(183, 108, 123, 0.44)',
+  },
+} as const;
 
-      {/* GitHub code detail */}
-
-      {item.motif === 'build' && (
-        <div
-          className="
-            absolute right-4 top-[44%]
-            -rotate-[8deg]
-            font-mono text-[9px]
-            leading-[1.8] opacity-25
-          "
-          style={{
-            color: item.light,
-          }}
-        >
-          <div>const naily = &#123;</div>
-          <div className="pl-3">
-            curious: true,
-          </div>
-          <div className="pl-3">
-            building: true
-          </div>
-          <div>&#125;;</div>
-        </div>
-      )}
-
-      {/* Resume line detail */}
-
-      {item.motif === 'story' && (
-        <div
-          className="
-            absolute right-5 top-[37%]
-            w-24 rotate-[12deg]
-            space-y-4 opacity-30
-          "
-        >
-          {[100, 68, 86, 54].map(
-            (width, index) => (
-              <div
-                key={index}
-                className="h-px"
-                style={{
-                  width: `${width}%`,
-                  backgroundColor: item.light,
-                }}
-              />
-            ),
-          )}
-        </div>
-      )}
-
-      {/* Interior frame */}
-
-      <div
-        className="
-          absolute inset-[9px]
-          rounded-[8px]
-          border border-white/[0.11]
-          transition-colors duration-500
-          group-hover:border-white/[0.23]
-        "
-      />
-
-      {/* Lower contrast */}
-
-      <div
-        className="
-          absolute inset-x-0 bottom-0
-          h-[50%]
-          bg-gradient-to-t
-          from-[#130D21]/35
-          to-transparent
-        "
-      />
-    </div>
-  );
-}
 
 /* ============================================================
-   COMPACT INTERACTIVE CARD
+   CONTACT MEDALLION
+
+   Original metallic emblem.
+   Native clickable destination.
+   Spring-driven depth and cursor tracking.
    ============================================================ */
 
 function ContactCard({
   item,
-  index,
 }: {
   item: ContactItem;
-  index: number;
 }) {
-  const reducedMotion = Boolean(
-    useReducedMotion(),
-  );
+  const cardRef = useRef<HTMLAnchorElement>(null);
 
   const Icon = item.icon;
 
-  const cardRef =
-    useRef<HTMLAnchorElement>(null);
+  const material = ALLOY_MATERIALS[item.id];
+
+  const reducedMotion = Boolean(useReducedMotion());
+
+  /* ----------------------------------------------------------
+     SPRING-DRIVEN ROTATION
+     ---------------------------------------------------------- */
+
+  const targetX = useMotionValue(0);
+  const targetY = useMotionValue(0);
+
+  const rotateX = useSpring(targetX, {
+    stiffness: 170,
+    damping: 22,
+    mass: 0.7,
+  });
+
+  const rotateY = useSpring(targetY, {
+    stiffness: 170,
+    damping: 22,
+    mass: 0.7,
+  });
+
+  /* ----------------------------------------------------------
+     CURSOR TRACKING
+     ---------------------------------------------------------- */
 
   const handlePointerMove = (
-    event: PointerEvent<HTMLAnchorElement>,
+    event: React.PointerEvent<HTMLAnchorElement>,
   ) => {
     if (
       reducedMotion ||
@@ -376,500 +211,548 @@ function ContactCard({
 
     if (!element) return;
 
-    const rect =
-      element.getBoundingClientRect();
+    const rect = element.getBoundingClientRect();
 
-    const x =
-      ((event.clientX - rect.left) /
-        rect.width) *
-      100;
+    const x = Math.max(
+      0,
+      Math.min(
+        1,
+        (event.clientX - rect.left) / rect.width,
+      ),
+    );
 
-    const y =
-      ((event.clientY - rect.top) /
-        rect.height) *
-      100;
+    const y = Math.max(
+      0,
+      Math.min(
+        1,
+        (event.clientY - rect.top) / rect.height,
+      ),
+    );
+
+    /* Physical tilt */
+
+    targetX.set((0.5 - y) * 24);
+    targetY.set((x - 0.5) * 24);
+
+    /* Light follows the same pointer */
 
     element.style.setProperty(
       '--mx',
-      `${x}%`,
+      `${x * 100}%`,
     );
 
     element.style.setProperty(
       '--my',
-      `${y}%`,
+      `${y * 100}%`,
     );
   };
 
   const resetPointer = () => {
-    const element = cardRef.current;
+    targetX.set(0);
+    targetY.set(0);
 
-    if (!element) return;
-
-    element.style.setProperty(
+    cardRef.current?.style.setProperty(
       '--mx',
-      '50%',
+      '35%',
     );
 
-    element.style.setProperty(
+    cardRef.current?.style.setProperty(
       '--my',
-      '30%',
+      '25%',
     );
   };
+
+  const entranceDelay = {
+    email: 0,
+    linkedin: 0.09,
+    github: 0.18,
+    resume: 0.27,
+  }[item.id];
+
+  /* ----------------------------------------------------------
+     MEDALLION
+     ---------------------------------------------------------- */
 
   return (
     <motion.a
       ref={cardRef}
       href={item.href}
-      target={
-        item.external
-          ? '_blank'
-          : undefined
-      }
+      target={item.external ? '_blank' : undefined}
       rel={
         item.external
           ? 'noopener noreferrer'
           : undefined
       }
+      aria-label={`${item.label}: ${item.action}`}
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointer}
+      onBlur={resetPointer}
       initial={
         reducedMotion
           ? false
           : {
               opacity: 0,
-              y: 34,
+              y: 24,
+              scale: 0.92,
             }
       }
       whileInView={{
         opacity: 1,
         y: 0,
+        scale: 1,
       }}
       viewport={{
         once: true,
-        amount: 0.2,
+        amount: 0.25,
       }}
       transition={{
-        duration: reducedMotion
-          ? 0
-          : 0.65,
-        delay: reducedMotion
-          ? 0
-          : index * 0.075,
+        duration: reducedMotion ? 0 : 0.75,
+        delay: reducedMotion ? 0 : entranceDelay,
         ease: EASE,
       }}
-      whileHover={
-        reducedMotion
-          ? undefined
-          : {
-              y: -6,
-            }
-      }
-      style={
-        {
-          '--mx': '50%',
-          '--my': '30%',
-          background: `linear-gradient(
-            150deg,
-            ${item.base} 0%,
-            ${item.deep} 100%
-          )`,
-        } as CSSProperties
-      }
-      className="
-        group relative isolate
-        flex h-[345px] w-[270px]
-        shrink-0 snap-center
-        flex-col overflow-hidden
-        rounded-[17px]
-        border border-white/[0.20]
-        px-5 pb-5 pt-5
-        text-[#F7E9EE]
-        shadow-[0_18px_50px_rgba(9,5,22,0.24)]
-        outline-none
-        transition-[border-color,box-shadow]
-        duration-500
-        hover:border-white/[0.40]
-        hover:shadow-[0_24px_65px_rgba(9,5,22,0.36)]
-        focus-visible:ring-2
-        focus-visible:ring-[#EED3EB]
-        focus-visible:ring-offset-4
-        focus-visible:ring-offset-[#37233F]
-        sm:h-[355px] sm:w-[280px]
-        lg:h-[330px] lg:w-auto
-        lg:px-5 lg:pb-5
-        xl:h-[345px] xl:px-6
-      "
+      className={`
+        ${styles.link}
+        ${item.placement}
+        font-pogonia
+      `}
+      style={{
+        '--metal-base': material.base,
+        '--metal-mid': material.mid,
+        '--metal-light': material.light,
+        '--metal-dark': material.dark,
+
+        '--enamel': material.enamel,
+        '--enamel-dark': material.enamelDark,
+
+        '--metal-glow': material.glow,
+      } as CSSProperties}
     >
-      <CardArtwork item={item} />
+      {/* ====================================================
+          PHYSICAL MEDALLION
+          ==================================================== */}
 
-      {/* Top row */}
+      <motion.div
+        aria-hidden="true"
+        className={styles.coin}
+        style={{
+          rotateX: reducedMotion ? 0 : rotateX,
+          rotateY: reducedMotion ? 0 : rotateY,
 
-      <div
-        className="
-          relative z-10
-          flex items-center
-          justify-between gap-3
-        "
+          transformPerspective: 600,
+        }}
+        whileHover={
+          reducedMotion
+            ? undefined
+            : {
+                scale: 1.065,
+                y: -5,
+              }
+        }
+        whileTap={
+          reducedMotion
+            ? undefined
+            : {
+                scale: 0.97,
+                y: 1,
+              }
+        }
+        transition={{
+          type: 'spring',
+          stiffness: 220,
+          damping: 22,
+        }}
       >
-        <div className="flex items-center gap-3">
-          <span
-            className="
-              font-pogonia
-              text-[10px]
-              tracking-[0.19em]
-            "
-            style={{
-              color: item.light,
-            }}
-          >
-            {item.number}
-          </span>
+        {/* Solid metallic thickness */}
 
-          <span
-            className="
-              h-px w-6
-              bg-white/35
-            "
-          />
+        <div className={styles.edge} />
+
+        {/* Outer forged metal */}
+
+        <div className={styles.rim} />
+
+        {/* Moving specular reflection */}
+
+        <div className={styles.rimReflection} />
+
+        {/* Machined circular detailing */}
+
+        <div className={styles.machinedRing} />
+
+        {/* Polished inner ridge */}
+
+        <div className={styles.innerBevel} />
+
+        {/* Dark enamel face */}
+
+        <div className={styles.face}>
+          <div className={styles.faceReflection} />
+
+          {/* Actual recognizable contact symbol */}
+
+          <span className={styles.icon}>
+            <Icon
+              weight={
+                item.id === 'github' ||
+                item.id === 'linkedin'
+                  ? 'fill'
+                  : 'regular'
+              }
+            />
+          </span>
         </div>
 
-        <span
-          className="
-            flex h-9 w-9
-            items-center justify-center
-            rounded-full
-            border border-white/25
-            bg-white/[0.07]
-            transition-transform duration-500
-            group-hover:rotate-[10deg]
-            group-hover:scale-110
-          "
-        >
-          <Icon
-            size={18}
-            weight="light"
-            color={item.light}
-          />
-        </span>
-      </div>
+        {/* Fine metallic edge highlight */}
 
-      {/* Main text */}
+        <span className={styles.highlight} />
+      </motion.div>
 
-      <div
-        className="
-          relative z-10
-          mt-auto
-        "
-      >
-        <p
-          className="
-            mb-3 font-pogonia
-            text-[10px] uppercase
-            tracking-[0.21em]
-            text-white/70
-          "
-        >
-          {item.label}
-        </p>
+      {/* ====================================================
+          CONTACT IDENTITY
+          ==================================================== */}
 
-        <h3
-          className="
-            font-belyga
-            text-[clamp(39px,3.4vw,53px)]
-            leading-[0.96]
-            tracking-[-0.045em]
-            text-[#F8EAF0]
-          "
-        >
-          <span className="block">
-            {item.first}
-          </span>
-
-          <span
-            className="
-              mt-0.5 block italic
-            "
-            style={{
-              color: item.light,
-            }}
-          >
-            {item.second}
-          </span>
-        </h3>
-
-        <p
-          className="
-            mt-4 min-h-[39px]
-            font-pogonia
-            text-[11px]
-            leading-[1.55]
-            text-white/75
-            xl:text-[12px]
-          "
-        >
-          {item.description}
-        </p>
-
-        {/* Personal hover note */}
-
-        <div
-          className="
-            relative mt-2
-            h-6 overflow-hidden
-          "
-        >
-          <span
-            className="
-              absolute left-0 top-0
-              font-belyga
-              text-[17px] italic
-              opacity-0 translate-y-2
-              transition-[opacity,transform]
-              duration-400
-              group-hover:translate-y-0
-              group-hover:opacity-100
-              group-focus-visible:translate-y-0
-              group-focus-visible:opacity-100
-            "
-            style={{
-              color: item.light,
-            }}
-          >
-            {item.handwritten}
-          </span>
-        </div>
-      </div>
-
-      {/* Destination footer */}
-
-      <div
-        className="
-          relative z-10
-          mt-3 flex items-center
-          justify-between gap-3
-          border-t border-white/25
-          pt-3
-        "
-      >
-        <span
-          className="
-            font-pogonia
-            text-[9px] uppercase
-            tracking-[0.15em]
-            text-white/85
-          "
-        >
-          {item.action}
-        </span>
+      <div className={styles.label}>
+        <span>{item.label}</span>
 
         <ArrowUpRight
-          size={19}
+          size={13}
           weight="light"
-          color={item.light}
-          className="
-            shrink-0
-            transition-transform duration-300
-            group-hover:-translate-y-1
-            group-hover:translate-x-1
-          "
+          className={styles.arrow}
         />
       </div>
 
-      {/* Active card edge */}
+      {/* Revealed without changing the surrounding layout */}
 
-      <div
-        aria-hidden="true"
-        className="
-          absolute inset-x-0 bottom-0
-          h-[2px] origin-left
-          scale-x-0
-          transition-transform duration-500
-          group-hover:scale-x-100
-          group-focus-visible:scale-x-100
-        "
-        style={{
-          background: `linear-gradient(
-            90deg,
-            transparent,
-            ${item.light},
-            transparent
-          )`,
-        }}
-      />
+      <p className={styles.description}>
+        {item.description}
+      </p>
     </motion.a>
   );
 }
 
 /* ============================================================
-   MAIN CONTACT SECTION
+   CENTRAL ROBOT STAGE
+
+   No walking.
+   No pointer interception.
+   No additional WebGL dependencies.
    ============================================================ */
 
-export function SignalVaultCinematicFinale() {
-  const sectionRef = useRef<HTMLElement>(null);
+function CompanionStage({
+  active,
+}: {
+  active: boolean;
+}) {
+  const reducedMotion = Boolean(useReducedMotion());
 
-  const reducedMotion = Boolean(
-    useReducedMotion(),
-  );
+  const robotRef = useRef<HTMLDivElement>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
+  const triggerHop = () => {
+    const robotHost = robotRef.current?.firstElementChild;
 
-  const headingY = useTransform(
-    scrollYProgress,
-    [0, 0.35, 0.8, 1],
-    reducedMotion
-      ? [0, 0, 0, 0]
-      : [12, 0, 0, -8],
-  );
+    if (
+      !robotHost ||
+      reducedMotion
+    ) {
+      return;
+    }
 
-  const colorProgress = useTransform(
-    scrollYProgress,
-    [0, 0.30, 0.95, 1],
-    [0, 0, 1, 1],
-  );
+    const rect = robotHost.getBoundingClientRect();
 
-  const liquidOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.30, 0.58, 0.88, 1],
-    [0, 0, 0.48, 1, 1],
-  );
-
-  const backToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: reducedMotion ? 'auto' : 'smooth',
-    });
+    robotHost.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+        pointerType: 'mouse',
+        bubbles: false,
+      }),
+    );
   };
 
   return (
+    <div
+      className="
+        pointer-events-none
+        relative
+        col-span-full
+        h-[290px]
+        sm:h-[350px]
+        lg:absolute
+        lg:inset-0
+        lg:h-auto
+        lg:z-0
+      "
+    >
+      {active && (
+        <>
+          <div
+            ref={robotRef}
+            aria-hidden="true"
+            className="
+              pointer-events-none
+              absolute inset-0
+            "
+          >
+            <ClayRobot
+              background={{
+                top: SCENE_COLOR,
+                bottom: SCENE_COLOR,
+                shadow: '#080606',
+                shadowDepth: 24,
+              }}
+              colors={{
+                clay: '#D6B394',
+                visor: '#21191C',
+                eyes: '#FFF0DD',
+              }}
+              scale={108}
+              placement={{
+                x: 0,
+                y: 0,
+                angle: 0,
+                tilt: 0,
+              }}
+              animate={!reducedMotion}
+              delay={0.2}
+              walk={false}
+              wave={!reducedMotion}
+              blink={!reducedMotion}
+              glance={reducedMotion ? 0 : 5}
+              response={{
+                track: 'page',
+                headTurn: reducedMotion ? 0 : 7,
+                eyeTravel: reducedMotion ? 0 : 6,
+                followSpeed: 6,
+                hop: reducedMotion ? 0 : 5,
+              }}
+              advanced={{
+                cameraDistance: 30,
+                sunAngle: 55,
+                sunElevation: 40,
+                sunStrength: 1.6,
+                skyStrength: 1,
+                shadowSoftness: 6,
+                occlusion: 1,
+                eyeGlow: 0.85,
+                gradientCurve: 1.3,
+              }}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                aspectRatio: 'auto',
+                pointerEvents: 'none',
+                background: SCENE_COLOR,
+              }}
+            />
+          </div>
+
+          {/* Only the central character responds to taps */}
+
+          {!reducedMotion && (
+            <button
+              type="button"
+              aria-label="Make the robot jump"
+              onClick={triggerHop}
+              className="
+                pointer-events-auto
+                absolute
+                left-1/2 top-1/2
+                z-10
+                h-[75%]
+                w-[min(100%,28rem)]
+                -translate-x-1/2
+                -translate-y-1/2
+                cursor-pointer
+                rounded-[48%]
+                border-0
+                bg-transparent
+                outline-none
+                focus-visible:ring-1
+                focus-visible:ring-[#E7D2B2]/40
+              "
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   CONTACT — MAIN SECTION
+   ============================================================ */
+
+export function SignalVaultCinematicFinale() {
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const reducedMotion = Boolean(useReducedMotion());
+
+  const stageVisible = useInView(stageRef, {
+    once: true,
+    amount: 0.25,
+  });
+
+  function backToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: reducedMotion
+        ? 'auto'
+        : 'smooth',
+    });
+  }
+
+  return (
     <section
-      ref={sectionRef}
       id="contact"
       aria-labelledby="contact-heading"
       className="
         relative isolate
-        flex min-h-[91svh]
+        flex min-h-[100svh]
         flex-col justify-center
         overflow-hidden
-        bg-transparent
-        text-[#F1DDE0]
+        text-[#F6F0E7]
       "
+      style={{
+        background: `
+          linear-gradient(
+            to bottom,
+            transparent 0px,
+            ${SCENE_COLOR} 112px,
+            ${SCENE_COLOR} 100%
+          )
+        `,
+      }}
     >
-{/* CONTACT'S OWN ATMOSPHERE GRADUALLY TAKES OVER */}
+      {/* One continuous surface from Toolkit to Contact */}
 
-<motion.div
-  aria-hidden="true"
-  className="
-    pointer-events-none
-    absolute inset-0
-    z-0
-  "
-  style={{
-    opacity: liquidOpacity,
-  }}
->
-<LiquidNocturneBackground
-  progress={colorProgress}
-/>
-</motion.div>
-{/* Floating contact identities */}
-
-<FloatingContactIcons />
-{/* ================================================
-    COMPACT SECTION CONTENT
-    ================================================ */}
-{/* One-sided color bloom across Contact */}
-
-<ContactColorBloom
-  progress={colorProgress}
-/>
       <div
         className="
-          relative z-10
-          mx-auto w-full
-          max-w-[1530px]
-          px-6
-          pb-7 pt-20
-          sm:px-10 sm:pb-9 sm:pt-24
-          lg:px-14 lg:pb-8 lg:pt-24
+          relative
+          mx-auto
+          flex w-full max-w-[1700px]
+          flex-col
+          px-6 pb-7 pt-28
+          sm:px-10
+          lg:px-14 lg:pt-28
           xl:px-20
         "
       >
-        {/* Smaller editorial heading */}
-
-        <motion.div
-          style={{
-            y: headingY,
-          }}
-          className="
-            mb-6
-            max-w-[1000px]
-            lg:mb-8
-          "
-        >
-          <h2
-            id="contact-heading"
-            className="
-              font-belyga
-              text-[clamp(42px,5vw,69px)]
-              leading-[1.04]
-              tracking-[-0.045em]
-              text-[#F9EBF0]
-            "
-          >
-            Let's start
-            <span
-              className="
-                italic
-                text-[#F0B8CA]
-              "
-            >
-              {' '}a conversation.
-            </span>
-          </h2>
-        </motion.div>
-
-        {/* ================================================
-            FOUR HORIZONTAL CONTACT CARDS
-            ================================================ */}
+        {/* Section marker */}
 
         <div
           className="
-            -mx-6 flex
-            snap-x snap-mandatory
-            gap-4 overflow-x-auto
-            px-6 pb-5 pt-3
-            [scrollbar-width:none]
-            [&::-webkit-scrollbar]:hidden
-            sm:-mx-10 sm:px-10
-            lg:mx-0 lg:grid
-            lg:grid-cols-4
-            lg:gap-4
-            lg:overflow-visible
-            lg:px-0
-            xl:gap-5
+            flex items-center justify-between
+            border-b border-[#E7D2B2]/20
+            pb-4
+            font-pogonia
+            text-[10px]
+            uppercase tracking-[0.19em]
+            text-[#CDC1B4]
           "
         >
-          {CONTACTS.map((item, index) => (
+          <span>Contact</span>
+        </div>
+
+        {/* Heading */}
+
+        <motion.div
+          initial={
+            reducedMotion
+              ? false
+              : { opacity: 0, y: 18 }
+          }
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{
+            duration: 0.8,
+            ease: EASE,
+          }}
+          className="
+            relative z-20
+            mb-4 mt-8
+            text-center
+            sm:mb-6
+            lg:mt-6
+          "
+        >
+<h2
+  id="contact-heading"
+  className="
+    font-cranes
+    text-[clamp(2.3rem,4.6vw,5rem)]
+    relative top-[20px] text-center
+    leading-[0.98]
+    tracking-[-0.045em]
+  "
+>
+  <span
+    className={`
+      ${styles.metalChampagne}
+      inline-block
+    `}
+  >
+    The next idea
+  </span>
+
+  {' '}
+
+  <span
+    className={`
+      ${styles.metalCopper}
+      block italic
+      sm:inline-block
+    `}
+  >
+    could be{' '}
+
+    <span className={styles.headingEnding}>
+      ours
+      <CheekyBotMark />
+    </span>
+  </span>
+</h2>
+        </motion.div>
+
+        {/* ====================================================
+            INTERACTIVE CONTACT SCENE
+            ==================================================== */}
+
+        <div
+          ref={stageRef}
+          className="
+            relative isolate
+            grid grid-cols-1
+            gap-4
+            sm:grid-cols-2
+            lg:min-h-[clamp(390px,48svh,520px)]
+            lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]
+            lg:grid-rows-2
+            lg:gap-x-6
+            lg:gap-y-5
+          "
+        >
+          {/* The robot sees the whole scene */}
+
+          <CompanionStage active={stageVisible} />
+
+          {CONTACTS.map((item) => (
             <ContactCard
               key={item.id}
               item={item}
-              index={index}
             />
           ))}
         </div>
 
-        {/* ================================================
-            MINIMAL FOOTER + BACK TO TOP
-            ================================================ */}
+        {/* Footer */}
 
-        <div
+        <footer
           className="
-            mt-4 flex
-            flex-col gap-4
-            border-t border-white/20
+            relative z-20
+            mt-8
+            flex flex-col
+            gap-4
+            border-t border-[#E7D2B2]/20
             pt-5
             sm:flex-row
             sm:items-center
@@ -880,7 +763,7 @@ export function SignalVaultCinematicFinale() {
             className="
               font-pogonia
               text-[11px]
-              text-[#E4CEDC]/75
+              text-[#CDC1B4]/75
             "
           >
             © {new Date().getFullYear()} Naily Ashvitha.
@@ -892,47 +775,44 @@ export function SignalVaultCinematicFinale() {
             whileHover={
               reducedMotion
                 ? undefined
-                : {
-                    y: -3,
-                  }
+                : { y: -3 }
             }
             transition={{
-              duration: 0.25,
+              duration: 0.3,
+              ease: EASE,
             }}
             className="
-              group inline-flex
-              w-fit items-center gap-3
+              group
+              inline-flex w-fit
+              items-center gap-3
               rounded-full
-              border border-white/25
-              bg-white/[0.08]
-              px-4 py-2.5
+              border border-[#E7D2B2]/20
+              bg-[#F6F0E7]/[0.035]
+              px-5 py-3
               font-pogonia
-              text-[11px]
-              uppercase
-              tracking-[0.15em]
-              text-[#F7E8EF]
+              text-[10px]
+              uppercase tracking-[0.15em]
+              text-[#E7D2B2]
               outline-none
-              transition-[background-color,border-color]
-              duration-300
-              hover:border-white/45
-              hover:bg-white/[0.15]
+              transition-colors duration-300
+              hover:border-[#C38A60]
+              hover:bg-[#AC6944]/10
               focus-visible:ring-2
-              focus-visible:ring-[#F3C6DF]
+              focus-visible:ring-[#E7D2B2]
             "
           >
-            <span>Back to top</span>
+            Back to top
 
             <ArrowUp
               size={16}
               weight="light"
               className="
-                transition-transform
-                duration-300
+                transition-transform duration-300
                 group-hover:-translate-y-1
               "
             />
           </motion.button>
-        </div>
+        </footer>
       </div>
     </section>
   );

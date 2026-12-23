@@ -1,303 +1,312 @@
-
 'use client';
 
-import type { RefObject } from 'react';
+import dynamic from 'next/dynamic';
 
 import {
   motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 
+import type {
+  MotionValue,
+} from 'motion/react';
+
+import {
+  getSurfacePose,
+} from './hero/hero-chain-motion';
+
 /* ============================================================
-   NAILY — HERO → ABOUT
-   ROSE NOCTURNE / SEAMLESS COLOR TAKEOVER
+   AETHER & ALLOY — MECHANICAL ASCENSION
 
-   No standalone scroll section.
-   No duplicated ABOUT ME typography.
-   No additional scroll height.
+   The Hero remains stationary while the chains
+   descend towards the bottom of the viewport.
 
-   The animation is driven by the approach
-   of the REAL About section.
+   The About surface cannot move until BOTH
+   forged hooks have engaged.
 
-   01 — Hero is still visible.
-   02 — Rose rises from the bottom.
-   03 — Burgundy and aubergine take over.
-   04 — The dark wash dissolves into blush.
-   05 — The real About title becomes visible.
+   The original diagonal surface is then lifted
+   by the attached chains.
    ============================================================ */
 
-type HeroToAboutBloomProps = {
-  targetRef: RefObject<HTMLDivElement | null>;
+type Props = {
+  progress: MotionValue<number>;
 };
 
-const ABOUT_BACKGROUND = `
-  radial-gradient(
-    ellipse 72% 68% at 88% 26%,
-    rgba(188,85,111,0.18) 0%,
-    rgba(188,85,111,0.06) 46%,
-    transparent 78%
-  ),
-  radial-gradient(
-    ellipse 55% 62% at 8% 82%,
-    rgba(109,18,63,0.06) 0%,
-    transparent 74%
-  ),
-  linear-gradient(
-    115deg,
-    #F0DDE1 0%,
-    #E8D5DF 48%,
-    #DED0DF 100%
-  )
-`;
+/* ============================================================
+   CLIENT-ONLY THREE.JS MECHANISM
+
+   Matches the approach used in Toolkit.
+   ============================================================ */
+
+const HeroChainMechanism = dynamic(
+  () =>
+    import(
+      './hero/hero-chain-mechanism'
+    ).then(
+      (module) =>
+        module.HeroChainMechanism,
+    ),
+  {
+    ssr: false,
+  },
+);
+
+/* ============================================================
+   COMPONENT
+   ============================================================ */
 
 export function HeroToAboutBloom({
-  targetRef,
-}: HeroToAboutBloomProps) {
-  const reduceMotion = Boolean(useReducedMotion());
-
-  /*
-   * The timeline is the final viewport of scrolling
-   * BEFORE the About section reaches the top.
-   *
-   * Progress = 0:
-   *   About begins entering the bottom of the viewport.
-   *
-   * Progress = 1:
-   *   About reaches the top of the viewport.
-   *
-   * No new section or empty scrolling interval.
-   */
-// Begin the bloom 20vh BEFORE About enters the viewport.
-// About's actual position and scroll height stay unchanged.
-const { scrollYProgress } = useScroll({
-  target: targetRef,
-  offset: ['start 120vh', 'start start'],
-});
-
-// Direct scroll control prevents spring lag from exposing
-// the next section's background during faster scrolling.
-const progress = scrollYProgress;
-
-
+  progress,
+}: Props) {
   /* ==========================================================
-     OVERALL TRANSITION VISIBILITY
+     PRIMARY METALLIC SURFACE
+
+     Geometry derives entirely from the shared
+     mechanical timeline.
      ========================================================== */
 
-const transitionOpacity = useTransform(
+  const surfaceClip = useTransform(
+    progress,
+    (p) => {
+      const {
+        left,
+        right,
+      } = getSurfacePose(p);
+
+      return `polygon(
+        0% ${left}%,
+        100% ${right}%,
+        100% 100%,
+        0% 100%
+      )`;
+    },
+  );
+
+  /* ==========================================================
+     PRECISION-CUT LEADING EDGE
+     ========================================================== */
+
+  const edgeClip = useTransform(
+    progress,
+    (p) => {
+      const {
+        left,
+        right,
+      } = getSurfacePose(p);
+
+      return `polygon(
+        0% ${left - 0.12}%,
+        100% ${right - 0.12}%,
+        100% ${right + 0.48}%,
+        0% ${left + 0.48}%
+      )`;
+    },
+  );
+
+  /* ==========================================================
+     REFLECTIVE BEVEL
+     ========================================================== */
+
+  const reflectionClip = useTransform(
+    progress,
+    (p) => {
+      const {
+        left,
+        right,
+      } = getSurfacePose(p);
+
+      return `polygon(
+        0% ${left + 0.48}%,
+        100% ${right + 0.48}%,
+        100% ${right + 6.2}%,
+        0% ${left + 6.2}%
+      )`;
+    },
+  );
+
+  /* ==========================================================
+     MATERIAL THICKNESS
+     ========================================================== */
+
+  const undersideClip = useTransform(
+    progress,
+    (p) => {
+      const {
+        left,
+        right,
+      } = getSurfacePose(p);
+
+      return `polygon(
+        0% ${left + 0.48}%,
+        100% ${right + 0.48}%,
+        100% ${right + 1.1}%,
+        0% ${left + 1.1}%
+      )`;
+    },
+  );
+
+  /* ==========================================================
+     MECHANICAL SCENE VISIBILITY
+
+     Retain the existing About handoff.
+     ========================================================== */
+
+  const sceneOpacity = useTransform(
+    progress,
+
+    [
+      0,
+      0.04,
+      0.959,
+      1,
+    ],
+
+    [
+      0,
+      1,
+      1,
+      0,
+    ],
+  );
+
+  const sceneVisibility = useTransform(
   progress,
-  [0, 0.03, 0.12, 0.7, 0.88, 1],
-  [0, 0.65, 1, 1, 1, 0],
+  (value) =>
+    value <= 0 || value >= 1
+      ? ('hidden' as const)
+      : ('visible' as const),
 );
 
   /* ==========================================================
-     ACT 01 — ROSE WAVE GROWS FROM THE BOTTOM
+     EDGE REFLECTION
+
+     No moving reflection or rising plate during
+     the chain descent.
      ========================================================== */
 
-const roseRise = useTransform(
-  progress,
-  [0, 0.04, 0.16, 0.45, 0.66, 1],
-  [0.02, 0.14, 0.65, 1, 1.15, 1.15],
-);
-
-const roseOpacity = useTransform(
-  progress,
-  [0, 0.04, 0.14, 0.48, 0.69, 0.89, 1],
-  [0, 0.7, 1, 1, 0.75, 0, 0],
-);
-
-  /* ==========================================================
-     ACT 02 — DARK AUBERGINE TAKEOVER
-     ========================================================== */
-
-  const darknessOpacity = useTransform(
+  const edgeOpacity = useTransform(
     progress,
-    [0, 0.14, 0.34, 0.52, 0.7, 0.86, 1],
-    [0, 0.02, 0.62, 1, 1, 1, 1],
+
+    [
+      0,
+      0.60,
+      0.64,
+      0.78,
+      0.90,
+      1,
+    ],
+
+    [
+      0,
+      0,
+      1,
+      0.85,
+      0,
+      0,
+    ],
   );
 
-  /* ==========================================================
-     ACT 03 — SOFT COLOR DEPTH
-
-     Violet is a minor atmospheric reflection.
-     Rose and burgundy remain dominant.
-     ========================================================== */
-
-  const atmosphericOpacity = useTransform(
+  const reflectionOpacity = useTransform(
     progress,
-    [0, 0.15, 0.4, 0.62, 0.82, 1],
-    [0, 0.1, 0.38, 0.44, 0.12, 0],
+
+    [
+      0,
+      0.60,
+      0.69,
+      0.79,
+      0.90,
+      1,
+    ],
+
+    [
+      0,
+      0,
+      0.45,
+      0.30,
+      0,
+      0,
+    ],
   );
-
-  const atmosphericScale = useTransform(
-    progress,
-    [0, 0.4, 0.75, 1],
-    [0.9, 1.15, 1.5, 1.5],
-  );
-
-  /* ==========================================================
-     ACT 04 — RETURN TO ABOUT'S ORIGINAL BLUSH
-     ========================================================== */
-
-  const blushOpacity = useTransform(
-    progress,
-    [0, 0.68, 0.8, 0.94, 1],
-    [0, 0, 0, 0, 0],
-  );
-
-  /* ==========================================================
-     SUBTLE LIGHT LEFT BEHIND
-     ========================================================== */
-
-  const residualLight = useTransform(
-    progress,
-    [0, 0.64, 0.83, 0.97, 1],
-    [0, 0, 0.22, 0.08, 0],
-  );
-
-  /* ==========================================================
-     ACCESSIBILITY
-     ========================================================== */
-
-  if (reduceMotion) {
-    return null;
-  }
 
   return (
     <motion.div
       aria-hidden="true"
       className="
         pointer-events-none
-        fixed inset-0
+        fixed
+        inset-0
         z-[30]
+        hidden
         overflow-hidden
+        lg:block
+        aether-mechanical-boundary
       "
       style={{
-        opacity: transitionOpacity,
+        opacity: sceneOpacity,
+        visibility: sceneVisibility,
       }}
     >
-      {/* ====================================================== */}
-      {/* BASE — TRANSPARENT UNTIL THE ROSE WAVE ARRIVES         */}
-      {/* ====================================================== */}
+      {/* ======================================================
+          ORIGINAL ABOUT MATERIAL
 
-      {/* ====================================================== */}
-      {/* ACT 01 — RISING ROSE COLOR                            */}
-      {/* ====================================================== */}
+          Completely below the viewport while
+          the chain mechanisms descend.
+          ====================================================== */}
 
       <motion.div
         className="
-          pointer-events-none
-          absolute inset-0
-          origin-bottom
+          aether-transition-material
         "
         style={{
-          scaleY: roseRise,
-          opacity: roseOpacity,
-
-          background: `
-            linear-gradient(
-              to top,
-              #6D123F 0%,
-              #91435D 17%,
-              #BC556F 43%,
-              #D6A0B1 68%,
-              rgba(232,213,223,0) 100%
-            )
-          `,
+          clipPath: surfaceClip,
         }}
       />
 
-      {/* ====================================================== */}
-      {/* ACT 02 — FULL-SCREEN BURGUNDY / AUBERGINE             */}
-      {/* ====================================================== */}
+      {/* Reflective bevel. */}
 
       <motion.div
         className="
-          pointer-events-none
-          absolute inset-0
+          aether-transition-reflection
         "
         style={{
-          opacity: darknessOpacity,
-
-          background: `
-            radial-gradient(
-              ellipse 88% 90% at 51% 78%,
-              #722F46 0%,
-              #6D123F 32%,
-              #48233F 62%,
-              #32203F 100%
-            )
-          `,
+          clipPath: reflectionClip,
+          opacity: reflectionOpacity,
         }}
       />
 
-      {/* ====================================================== */}
-      {/* ACT 03 — ATMOSPHERIC COLOR REFLECTION                 */}
-      {/* ====================================================== */}
+      {/* Dark underside. */}
 
       <motion.div
         className="
-          pointer-events-none
-          absolute inset-0
+          aether-transition-underside
         "
         style={{
-          opacity: atmosphericOpacity,
-          scale: atmosphericScale,
-
-          background: `
-            radial-gradient(
-              ellipse 54% 62% at 70% 45%,
-              rgba(196,124,105,0.32) 0%,
-              rgba(188,85,111,0.17) 45%,
-              transparent 78%
-            ),
-            radial-gradient(
-              ellipse 44% 60% at 15% 74%,
-              rgba(157,113,232,0.15) 0%,
-              transparent 78%
-            )
-          `,
+          clipPath: undersideClip,
+          opacity: edgeOpacity,
         }}
       />
 
-      {/* ====================================================== */}
-      {/* ACT 04 — EXACT ABOUT BACKGROUND RETURNS              */}
-      {/* ====================================================== */}
+      {/* Polished leading edge. */}
 
       <motion.div
         className="
-          pointer-events-none
-          absolute inset-0
+          aether-transition-edge
         "
         style={{
-          opacity: blushOpacity,
-          background: ABOUT_BACKGROUND,
+          clipPath: edgeClip,
+          opacity: edgeOpacity,
         }}
       />
 
-      {/* ====================================================== */}
-      {/* ACT 05 — LAST SOFT ROSE REFLECTION                    */}
-      {/* ====================================================== */}
+      {/* ======================================================
+          REAL THREE-DIMENSIONAL ALLOY CHAINS
 
-      <motion.div
-        className="
-          pointer-events-none
-          absolute inset-0
-        "
-        style={{
-          opacity: residualLight,
+          Both assemblies are rendered within
+          a single WebGL canvas.
+          ====================================================== */}
 
-          background: `
-            radial-gradient(
-              ellipse 58% 42% at 50% 62%,
-              rgba(188,85,111,0.26) 0%,
-              rgba(196,124,105,0.08) 46%,
-              transparent 80%
-            )
-          `,
-        }}
+      <HeroChainMechanism
+        progress={progress}
       />
     </motion.div>
   );

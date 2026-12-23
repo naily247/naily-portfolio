@@ -36,20 +36,20 @@ type ToolkitContactTransitionProps = {
 const SHARED_BACKGROUND = `
   radial-gradient(
     ellipse 70% 75% at 3% 28%,
-    rgba(166,76,97,0.19),
+    rgba(88,38,48,0.14),
     transparent 78%
   ),
   radial-gradient(
     ellipse 65% 85% at 95% 62%,
-    rgba(90,59,140,0.15),
+    rgba(172,105,68,0.08),
     transparent 80%
   ),
   linear-gradient(
     115deg,
-    #D5A6B4 0%,
-    #CC9FB4 27%,
-    #BFA0BD 62%,
-    #AA91B9 100%
+    #211B18 0%,
+    #1D1815 27%,
+    #191513 62%,
+    #171311 100%
   )
 `;
 

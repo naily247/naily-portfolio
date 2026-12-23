@@ -1,0 +1,1085 @@
+/* ============================================================
+   AETHER & ALLOY
+   PROJECT EXHIBITION
+   ============================================================ */
+
+
+/* ============================================================
+   LOCAL OVERFLOW CONTAINMENT
+
+   Clip horizontal overflow without introducing another
+   scroll container around the existing sticky stage.
+   ============================================================ */
+
+.section {
+  width: 100%;
+  min-width: 0;
+
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+
+/* ============================================================
+   PROJECT MATERIAL VARIABLES
+   ============================================================ */
+
+.artwork,
+.details {
+  --metal-light: #fff1d8;
+  --metal-mid: #c5ad88;
+  --metal-dark: #6d5b44;
+
+  --metal-glow: rgba(231, 210, 178, 0.13);
+}
+
+.artwork[data-alloy="copper"],
+.details[data-alloy="copper"] {
+  --metal-light: #ffd8b4;
+  --metal-mid: #c38a60;
+  --metal-dark: #75452f;
+
+  --metal-glow: rgba(195, 138, 96, 0.14);
+}
+
+.artwork[data-alloy="titanium"],
+.details[data-alloy="titanium"] {
+  --metal-light: #edf0f3;
+  --metal-mid: #a7adb5;
+  --metal-dark: #57616b;
+
+  --metal-glow: rgba(167, 173, 181, 0.13);
+}
+
+.artwork[data-alloy="rose"],
+.details[data-alloy="rose"] {
+  --metal-light: #f4c5cf;
+  --metal-mid: #b77b88;
+  --metal-dark: #673341;
+
+  --metal-glow: rgba(183, 123, 136, 0.14);
+}
+
+
+/* ============================================================
+   EXHIBITION HEADER
+   ============================================================ */
+
+.exhibitionHeader {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  gap: 20px;
+
+  margin-bottom: 20px;
+
+  padding-inline: 8px;
+
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+
+  color: #cdc1b4;
+}
+
+.headerLabel {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.headerDot {
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  transform: rotate(45deg);
+
+  border-radius: 1px;
+
+  box-shadow: 0 0 10px currentColor;
+
+  transition:
+    background-color 500ms ease,
+    color 500ms ease;
+}
+
+
+/* ============================================================
+   EXHIBITION FRAME
+   ============================================================ */
+
+.stageFrame {
+  position: relative;
+
+  isolation: isolate;
+
+  display: block;
+
+  width: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  flex: 1;
+  border-radius: clamp(30px, 4vw, 65px);
+}
+
+.stage {
+  position: absolute;
+
+  inset: 0;
+
+  isolation: isolate;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+border-radius: inherit;
+
+  color: #f6f0e7;
+
+  background:
+    radial-gradient(
+      ellipse 80% 100% at 0% 60%,
+      rgba(195, 138, 96, 0.055),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 70% 100% at 100% 100%,
+      rgba(135, 60, 72, 0.07),
+      transparent 80%
+    ),
+    linear-gradient(
+      125deg,
+      #25211f,
+      #201d1c 52%,
+      #191614
+    );
+}
+
+
+
+
+/* ============================================================
+   PROJECT SCENE
+   ============================================================ */
+
+.scene {
+  position: absolute;
+
+  inset: 0;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 0.88fr)
+    minmax(0, 1.12fr);
+
+  align-items: center;
+
+  gap: clamp(24px, 3.5vw, 64px);
+
+  padding:
+    clamp(20px, 3.5vh, 42px)
+    clamp(24px, 3.2vw, 56px);
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.artworkPerspective {
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  perspective: 1400px;
+}
+
+.artworkMotion {
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  transform-style: preserve-3d;
+
+  backface-visibility: hidden;
+}
+
+.detailsMotion {
+  min-width: 0;
+}
+
+
+/* ============================================================
+   ARTWORK ENVIRONMENT
+   ============================================================ */
+
+.artwork {
+  position: relative;
+
+  isolation: isolate;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 20px;
+}
+
+
+/* Soft metallic ambience.
+   Not a visible container or background box. */
+
+.artworkAtmosphere {
+  position: absolute;
+
+  z-index: -2;
+
+  inset: 4%;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      var(--metal-glow) 0%,
+      transparent 70%
+    );
+
+  filter: blur(25px);
+}
+
+
+/* Physical depth beneath the artwork */
+
+.artworkShadow {
+  position: absolute;
+
+  z-index: -1;
+
+  left: 18%;
+  bottom: 14%;
+
+  width: 64%;
+  height: 11%;
+
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.6);
+
+  filter: blur(22px);
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   PRECISION-MACHINED PLAQUE
+   ============================================================ */
+
+.plaque {
+  position: relative;
+
+  isolation: isolate;
+
+  width: min(88%, 365px);
+
+  aspect-ratio: 1;
+
+  padding: 10px;
+
+  border-radius: 12%;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--metal-dark) 0%,
+      var(--metal-mid) 12%,
+      var(--metal-light) 22%,
+      var(--metal-mid) 36%,
+      #352e29 47%,
+      var(--metal-mid) 62%,
+      var(--metal-light) 75%,
+      var(--metal-dark) 100%
+    );
+
+  box-shadow:
+    0 1px 0 var(--metal-light),
+    0 4px 0 var(--metal-dark),
+    0 7px 0 #211b18,
+    0 22px 42px rgba(0, 0, 0, 0.38),
+    0 42px 65px rgba(0, 0, 0, 0.23);
+
+  transform:
+    perspective(1100px)
+    rotateY(-6deg)
+    rotateX(3deg);
+
+  transition:
+    transform 700ms
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* Fine polished perimeter */
+
+.plaqueRim {
+  position: absolute;
+
+  inset: 3px;
+
+  border-radius: inherit;
+
+  border:
+    1px solid rgba(255, 255, 255, 0.48);
+
+  pointer-events: none;
+}
+
+.plaqueRim::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 3px;
+
+  border-radius: inherit;
+
+  border:
+    1px solid rgba(0, 0, 0, 0.62);
+}
+
+
+/* Original artwork surface */
+
+.plaqueFace {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  border-radius: 10%;
+
+  background:
+    linear-gradient(
+      145deg,
+      #faf6ef,
+      #ded6ca
+    );
+
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.25),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.72);
+}
+
+.plaqueFace::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 2;
+
+  border-radius: inherit;
+
+  pointer-events: none;
+
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+}
+
+.artworkImage {
+  object-fit: contain;
+}
+
+
+/* Fallback if the project artwork is missing */
+
+.artworkFallback {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 16px;
+
+  text-align: center;
+
+  color: #292321;
+}
+
+.artworkFallback span {
+  font-size: 64px;
+  line-height: 1;
+}
+
+.artworkFallback p {
+  font-size: 16px;
+}
+
+
+/* Subtle object response. The surrounding
+   exhibition itself remains stationary. */
+
+@media
+  (hover: hover)
+  and (prefers-reduced-motion: no-preference) {
+
+  .artwork:hover .plaque {
+    transform:
+      perspective(1100px)
+      translateY(-6px)
+      rotateY(0deg)
+      rotateX(0deg);
+  }
+}
+
+
+/* ============================================================
+   PROJECT INFORMATION
+   ============================================================ */
+
+.details {
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  width: 100%;
+
+  min-width: 0;
+
+  padding-block: 8px;
+}
+
+.eyebrow {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  color: var(--metal-mid);
+
+  font-size: 10px;
+
+  line-height: 1.5;
+
+  letter-spacing: 0.15em;
+
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  transform: rotate(45deg);
+
+  border-radius: 1px;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--metal-light),
+      var(--metal-dark)
+    );
+}
+
+
+/* Uses the existing global alloy text gradients */
+
+.title {
+  width: fit-content;
+
+  max-width: 100%;
+
+  margin-top: 12px;
+
+  font-size:
+    clamp(
+      2.3rem,
+      min(4.1vw, 7svh),
+      4.8rem
+    );
+
+  font-weight: 400;
+
+  line-height: 1.1;
+
+  letter-spacing: -0.035em;
+
+  overflow-wrap: anywhere;
+
+  color: var(--metal-light);
+}
+
+.titleRule {
+  width: 85px;
+  height: 1px;
+
+  margin-top: 18px;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--metal-light),
+      var(--metal-mid),
+      transparent
+    );
+}
+
+.summary {
+  max-width: 580px;
+
+  margin-top: 20px;
+
+  color: #cec5ba;
+
+  font-size:
+    clamp(14px, 1.05vw, 17px);
+
+  line-height: 1.7;
+}
+
+
+/* ============================================================
+   CONTRIBUTION
+   ============================================================ */
+
+.contribution {
+  margin-top: 22px;
+
+  padding-top: 15px;
+
+  border-top:
+    1px solid rgba(231, 210, 178, 0.12);
+}
+
+.metaLabel {
+  color: #b8ada1;
+
+  font-size: 10px;
+
+  line-height: 1.5;
+
+  letter-spacing: 0.14em;
+
+  text-transform: uppercase;
+}
+
+.role {
+  margin-top: 8px;
+
+  color: #ede5d9;
+
+  font-size:
+    clamp(14px, 1vw, 16px);
+
+  line-height: 1.55;
+}
+
+
+/* ============================================================
+   TECHNOLOGY SIGNATURES
+   ============================================================ */
+
+.technologies {
+  margin-top: 21px;
+}
+
+.techList {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 7px 15px;
+
+  margin-top: 10px;
+
+  padding: 0;
+
+  list-style: none;
+}
+
+.tech {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  color: #ded5ca;
+
+  font-size: 11px;
+
+  line-height: 1.6;
+}
+
+.tech::before {
+  content: "";
+
+  width: 3px;
+  height: 3px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--metal-mid);
+}
+
+
+/* ============================================================
+   STATUS AND YEAR
+   ============================================================ */
+
+.detailsFooter {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 22px;
+
+  padding-top: 15px;
+
+  border-top:
+    1px solid rgba(231, 210, 178, 0.12);
+
+  color: #bcb2a6;
+
+  font-size: 11px;
+}
+
+.status {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+.year {
+  font-variant-numeric: tabular-nums;
+
+  letter-spacing: 0.1em;
+}
+
+
+/* ============================================================
+   EXHIBITION PROGRESS
+   ============================================================ */
+
+.exhibitionFooter {
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  flex-shrink: 0;
+
+  gap: 12px;
+
+  margin-top: 24px;
+
+  padding-inline: 8px;
+}
+
+.progressSegments {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+}
+
+.progressTrack {
+  position: relative;
+
+  height: 2px;
+
+  flex: 1;
+
+  overflow: hidden;
+
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.progressFill {
+  position: absolute;
+
+  inset: 0;
+
+  transform-origin: left;
+
+  background:
+    linear-gradient(
+      90deg,
+      #ac6944,
+      #e7d2b2,
+      #c38a60
+    );
+}
+
+.progressActive {
+  position: absolute;
+
+  inset: 0;
+
+  background: rgba(195, 138, 96, 0.14);
+}
+
+.progressInformation {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  font-size: 10px;
+
+  color: rgba(205, 193, 180, 0.8);
+
+  letter-spacing: 0.13em;
+
+  text-transform: uppercase;
+}
+
+.activeProjectName {
+  text-transform: none;
+}
+
+
+/* ============================================================
+   STATIC EXHIBITION
+   ============================================================ */
+
+.staticExhibition {
+  display: grid;
+
+  width: 100%;
+
+  max-width: 1160px;
+
+  min-width: 0;
+
+  gap: 30px;
+
+  margin-inline: auto;
+
+  padding: 0 20px 80px;
+}
+
+.staticCard {
+  display: grid;
+
+  min-width: 0;
+
+  align-items: center;
+
+  gap: 24px;
+
+  padding: 28px;
+
+  overflow: hidden;
+
+  border-radius: 24px;
+
+  background:
+    radial-gradient(
+      ellipse at 0% 50%,
+      rgba(195, 138, 96, 0.05),
+      transparent 65%
+    ),
+    linear-gradient(
+      135deg,
+      #292421,
+      #1c1917
+    );
+
+  border:
+    1px solid rgba(231, 210, 178, 0.13);
+}
+
+.staticCard .artwork {
+  min-height: 300px;
+}
+
+
+/* ============================================================
+   RESPONSIVE LAYOUTS
+   ============================================================ */
+
+@media (min-width: 768px) {
+  .staticExhibition {
+    padding-inline: 40px;
+  }
+
+  .staticCard {
+    grid-template-columns:
+      minmax(0, 0.85fr)
+      minmax(0, 1.15fr);
+
+    gap: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .scene .plaque {
+    width: min(88%, 365px, 38svh);
+  }
+}
+
+@media (min-width: 1280px) {
+  .exhibitionHeader,
+  .progressInformation {
+    font-size: 11px;
+  }
+}
+
+
+/* Compact desktop viewports */
+
+@media
+  (min-width: 1024px)
+  and (max-height: 850px) {
+
+  .scene {
+    gap: 24px;
+
+    padding: 20px 26px;
+  }
+
+  .scene .title {
+    font-size:
+      clamp(2rem, 3.5vw, 3.4rem);
+
+    margin-top: 9px;
+  }
+
+  .scene .titleRule {
+    margin-top: 12px;
+  }
+
+  .scene .summary {
+    margin-top: 13px;
+
+    font-size: 14px;
+
+    line-height: 1.55;
+  }
+
+  .scene .contribution,
+  .scene .technologies,
+  .scene .detailsFooter {
+    margin-top: 13px;
+  }
+
+  .scene .contribution,
+  .scene .detailsFooter {
+    padding-top: 10px;
+  }
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+  .staticExhibition {
+    gap: 24px;
+  }
+
+  .staticCard {
+    padding: 22px;
+  }
+
+  .staticCard .artwork {
+    min-height: 240px;
+  }
+
+  .plaque {
+    width: min(85%, 270px);
+  }
+
+  .title {
+    font-size:
+      clamp(2.25rem, 8vw, 3rem);
+  }
+
+  .summary {
+    font-size: 14px;
+  }
+}
+
+
+/* Reduced motion */
+
+@media
+  (prefers-reduced-motion: reduce) {
+
+  .plaque {
+    transform: none;
+
+    transition: none;
+  }
+}
+
+/* ============================================================
+   EDITORIAL ENTRANCE — ADAPTIVE METALLIC TYPOGRAPHY
+   ============================================================ */
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .entranceTitanium {
+    background-image:
+      linear-gradient(
+        155deg,
+        currentColor 0%,
+        color-mix(in srgb, currentColor 65%, #939CA7) 24%,
+        currentColor 42%,
+        color-mix(in srgb, currentColor 55%, #A7ADB5) 56%,
+        currentColor 76%,
+        color-mix(in srgb, currentColor 80%, #939CA7) 100%
+      );
+  }
+
+  .entranceCopper {
+    background-image:
+      linear-gradient(
+        155deg,
+        color-mix(in srgb, currentColor 45%, #C38A60) 0%,
+        color-mix(in srgb, currentColor 35%, #D6A17A) 24%,
+        color-mix(in srgb, currentColor 55%, #AC6944) 42%,
+        color-mix(in srgb, currentColor 45%, #E7D2B2) 56%,
+        color-mix(in srgb, currentColor 35%, #C38A60) 76%,
+        color-mix(in srgb, currentColor 45%, #A66C4C) 100%
+      );
+  }
+
+  .entranceTitanium,
+  .entranceCopper {
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .entranceTitanium,
+  .entranceCopper {
+    background-image: none;
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
+/* ============================================================
+   PROJECT ENTRANCE COMPANION
+   ============================================================ */
+
+.entranceEnding {
+  display: inline-flex;
+
+  align-items: baseline;
+
+  gap: 0.24em;
+
+  white-space: nowrap;
+}
+
+.entranceCompanion {
+  display: inline-block;
+
+  width: 0.92em;
+  height: 0.72em;
+
+  flex-shrink: 0;
+
+  align-self: flex-end;
+
+  margin-bottom: 0.035em;
+
+  overflow: visible;
+
+  filter:
+    drop-shadow(
+      0 2px 3px rgba(80, 43, 23, 0.18)
+    );
+
+  transition:
+    transform 400ms
+    cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: relative;
+top: -0.21em;
+}
+
+@media
+  (hover: hover)
+  and (prefers-reduced-motion: no-preference) {
+
+  .entranceCompanion:hover {
+    transform: translateY(-3px) rotate(-5deg);
+  }
+}
+
+.entranceCopper {
+  display: inline-block;
+  padding-inline-end: 0.14em;
+}

@@ -34,11 +34,11 @@ type SignalPacket = {
 };
 
 const palette = {
-  violet: '#7c6cf2',
-  lavender: '#a99cff',
-  brightLavender: '#d2ccff',
-  blue: '#6d9ee8',
-  paleBlue: '#a8c7f0',
+  violet: '#AC6944',
+  lavender: '#C38A60',
+  brightLavender: '#CDC1B4',
+  blue: '#AC6944',
+  paleBlue: '#B4AFAB',
 };
 
 function FieldScene({

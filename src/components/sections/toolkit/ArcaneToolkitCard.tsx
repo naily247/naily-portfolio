@@ -26,23 +26,23 @@ const cardStyles: Record<
   }
 > = {
   interface: {
-    glow: 'rgba(201,194,227,0.5)',
-    accent: '#E4D9FF',
+    glow: 'rgba(205,193,180,0.5)',
+    accent: '#CDC1B4',
     subtitle: 'THE EXPERIENCE',
   },
   application: {
-    glow: 'rgba(166,76,97,0.52)',
-    accent: '#E6B5C6',
+    glow: 'rgba(154,77,72,0.52)',
+    accent: '#D6A787',
     subtitle: 'THE LOGIC',
   },
   data: {
-    glow: 'rgba(216,199,161,0.48)',
-    accent: '#D8C7A1',
+    glow: 'rgba(231,210,178,0.48)',
+    accent: '#E7D2B2',
     subtitle: 'THE FOUNDATION',
   },
   workflow: {
-    glow: 'rgba(157,113,232,0.48)',
-    accent: '#C9B0F0',
+    glow: 'rgba(195,138,96,0.48)',
+    accent: '#C5B6A6',
     subtitle: 'THE PROCESS',
   },
 };
@@ -79,9 +79,9 @@ const gradientId =
           x2="1"
           y2="1"
         >
-          <stop stopColor="#F1DDE0" />
+          <stop stopColor="#F6F0E7" />
           <stop offset=".5" stopColor={color} />
-          <stop offset="1" stopColor="#A64C61" />
+          <stop offset="1" stopColor="#9A4D48" />
         </linearGradient>
       </defs>
 
@@ -155,7 +155,7 @@ const gradientId =
             cx="100"
             cy="110"
             r="12"
-            fill="#A64C61"
+            fill="#9A4D48"
             fillOpacity=".25"
           />
           <path d="M90 110 H110 M100 100 V120" />
@@ -221,10 +221,10 @@ export function ArcaneToolkitCard({
         overflow-hidden
         rounded-[18px]
         border
-        border-[#D8C7A1]/55
-        bg-[#21162F]
-        text-[#F1DDE0]
-        shadow-[0_18px_50px_rgba(14,11,29,0.3)]
+        border-[#E7D2B2]/55
+        bg-[#222123]
+        text-[#F6F0E7]
+        shadow-[0_18px_50px_rgba(23,19,17,0.3)]
       "
       style={{
         ['--arcane-glow' as string]: visual.glow,
@@ -236,7 +236,7 @@ export function ArcaneToolkitCard({
         className="
           absolute
           inset-0
-          bg-[radial-gradient(ellipse_at_45%_15%,rgba(201,194,227,0.24),transparent_55%),linear-gradient(150deg,#50366C_0%,#21162F_52%,#482B4C_100%)]
+          bg-[radial-gradient(ellipse_at_45%_15%,rgba(205,193,180,0.24),transparent_55%),linear-gradient(150deg,#3B2923_0%,#222123_52%,#582630_100%)]
         "
       />
 
@@ -249,7 +249,7 @@ export function ArcaneToolkitCard({
           inset-[7px]
           rounded-[13px]
           border
-          border-[#D8C7A1]/35
+          border-[#E7D2B2]/35
         "
       />
 
@@ -260,7 +260,7 @@ export function ArcaneToolkitCard({
           inset-[12px]
           rounded-[9px]
           border
-          border-[#C9C2E3]/15
+          border-[#CDC1B4]/15
         "
       />
 
@@ -304,7 +304,7 @@ export function ArcaneToolkitCard({
           font-pogonia
           text-[10px]
           tracking-[0.13em]
-          text-[#D8C7A1]
+          text-[#E7D2B2]
         "
       >
         <span>{number} / 04</span>
@@ -368,7 +368,7 @@ export function ArcaneToolkitCard({
             text-[9px]
             uppercase
             tracking-[0.15em]
-            text-[#D8C7A1]/80
+            text-[#E7D2B2]/80
           "
         >
           {visual.subtitle}
@@ -401,7 +401,7 @@ export function ArcaneToolkitCard({
           inset-0
           rounded-[18px]
           opacity-0
-          shadow-[inset_0_0_24px_rgba(216,199,161,0.18),0_0_32px_var(--arcane-glow)]
+          shadow-[inset_0_0_24px_rgba(231,210,178,0.18),0_0_32px_var(--arcane-glow)]
           transition-opacity
           duration-500
           group-hover/arcane:opacity-100

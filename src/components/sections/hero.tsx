@@ -1,7 +1,11 @@
 
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -20,15 +24,19 @@ import {
 import { LivingEditorial } from '@/components/sections/hero/living-editorial';
 import { ProfessionTypography } from '@/components/sections/hero/profession-typography';
 import { HumanReveal } from '@/components/sections/hero/human-reveal';
+import { AetherHeroEnvironment } from '@/components/sections/hero/aether-hero-environment';
 import { HeroScrollTheatre } from '@/components/sections/hero/hero-scroll-theatre';
 import { Container } from '@/components/ui/container';
 import { siteConfig } from '@/data/site';
 
 import {
   HeroScrollIntroStory,
-  HeroScrollPortraitStory,
   HeroScrollTarotShowcase,
 } from '@/components/sections/hero/hero-scroll-portrait-story';
+
+import {
+  HeroAlloyDescent,
+} from '@/components/sections/hero/hero-alloy-descent';
 
 type ArchitectureLayer =
   | 'interface'
@@ -51,11 +59,25 @@ export function Hero() {
   // ============================================================
 
   // The outer section provides the scroll distance.
-  const heroRef = useRef<HTMLElement>(null);
+const heroRef = useRef<HTMLElement>(null);
+
+/* ============================================================
+   ORIGINAL HERO TIMELINE
+
+   Preserves the approved 480svh animation geometry.
+
+   The physical Hero section will be extended separately
+   to accommodate the mechanical About entrance.
+   ============================================================ */
+
+const heroTimelineRef = useRef<HTMLDivElement>(null);
 
   // The inner stage remains visible while the Hero is pinned.
   // This is also what the signature/glasses observe.
   const heroStageRef = useRef<HTMLDivElement>(null);
+
+  const alloyPortraitRef =
+  useRef<HTMLDivElement>(null);
 
 
 
@@ -105,7 +127,7 @@ const [isDesktop, setIsDesktop] = useState(true);
 
 
 const { scrollYProgress } = useScroll({
-  target: heroRef,
+  target: heroTimelineRef,
   offset: ['start start', 'end end'],
 });
 
@@ -215,26 +237,6 @@ const storyProgress = useSpring(scrollYProgress, {
     once: false,
   });
 
-
-
-const [professionSignal, setProfessionSignal] = useState(false);
-
-const igniteProfessionSignal = useCallback(() => {
-  if (reduceMotion) return;
-
-  setProfessionSignal(true);
-}, [reduceMotion]);
-
-useEffect(() => {
-  if (!professionSignal) return;
-
-  const timer = window.setTimeout(() => {
-    setProfessionSignal(false);
-  }, 1100);
-
-  return () => window.clearTimeout(timer);
-}, [professionSignal]);
-
   const [activeLayer, setActiveLayer] =
     useState<ArchitectureLayer>(null);
 
@@ -281,7 +283,6 @@ const professionDriftY =
   return (
     <section
       ref={heroRef}
-      data-portfolio-hero
       className={
         scrollStory
           ? `
@@ -290,7 +291,7 @@ const professionDriftY =
               min-h-screen
               bg-nocturne-ivory
               text-nocturne-midnight
-              lg:h-[480svh]
+              lg:h-[620svh]
             `
           : `
               relative
@@ -327,6 +328,34 @@ const professionDriftY =
         }));
       }}
     >
+
+      {/* ============================================================
+    ORIGINAL HERO TIMELINE GEOMETRY
+
+    Existing Hero animations and header handoff continue
+    measuring the original 480svh narrative.
+
+    The additional 140svh belongs to the mechanical
+    Hero → About transition.
+    ============================================================ */}
+
+<div
+  ref={heroTimelineRef}
+  data-portfolio-hero
+  aria-hidden="true"
+  className={`
+    pointer-events-none
+    invisible
+    absolute
+    inset-x-0
+    top-0
+    ${
+      scrollStory
+        ? 'h-[480svh]'
+        : 'h-full'
+    }
+  `}
+/>
       {/* ======================================================== */}
       {/* CINEMATIC HERO — EXPLICITLY PINNED SCROLL STAGE            */}
       {/* ======================================================== */}
@@ -359,536 +388,31 @@ const professionDriftY =
         {/* ====================================================== */}
 
 
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0"
-    >
+<div
+  aria-hidden="true"
+  className={`
+    pointer-events-none
+    absolute inset-0 z-0
+
+    ${
+      scrollStory
+        ? 'hero-alloy-environment--desktop'
+        : ''
+    }
+  `}
+>
 
 {/* -------------------------------------------------------------- */}
 {/* LIVING NOCTURNE — CINEMATIC EDITORIAL ATMOSPHERE                */}
 {/* -------------------------------------------------------------- */}
 
-{/* Rich blush, lavender, and restrained plum depth */}
-<div
-  className="absolute inset-0"
-  style={{
-    background: `
-      radial-gradient(
-        ellipse 72% 66% at 86% 27%,
-        rgba(164, 139, 200, 0.34) 0%,
-        rgba(164, 139, 200, 0.10) 48%,
-        transparent 78%
-      ),
-      radial-gradient(
-        ellipse 57% 65% at 12% 78%,
-        rgba(166, 76, 97, 0.11) 0%,
-        transparent 77%
-      ),
-      linear-gradient(
-        116deg,
-        #F2DEE3 0%,
-        #EBDCEB 43%,
-        #DED1E8 74%,
-        #D9CAE5 100%
-      )
-    `,
-  }}
+
+<AetherHeroEnvironment
+  progress={scrollYProgress}
+  pointer={signalPointer}
+  cinematic={scrollStory}
+  reducedMotion={Boolean(reduceMotion)}
 />
-
-{/* Slow-moving orchid atmosphere */}
-<motion.div
-  className="
-    absolute
-    -right-[18%]
-    -top-[23%]
-    h-[90%]
-    w-[82%]
-    rounded-full
-    will-change-transform
-  "
-  style={{
-    background:
-      'radial-gradient(ellipse, rgba(139,105,188,0.24) 0%, rgba(172,148,207,0.12) 35%, transparent 72%)',
-    filter: 'blur(76px)',
-  }}
-  animate={
-    reduceMotion
-      ? undefined
-      : {
-          x: [0, -38, 12, 0],
-          y: [0, 22, -17, 0],
-          scale: [1, 1.09, 0.97, 1],
-        }
-  }
-  transition={{
-    duration: 24,
-    repeat: Infinity,
-    ease: 'easeInOut',
-  }}
-/>
-
-{/* Soft rose diffusion */}
-<motion.div
-  className="
-    absolute
-    -bottom-[34%]
-    -left-[20%]
-    h-[90%]
-    w-[85%]
-    rounded-full
-    will-change-transform
-  "
-  style={{
-    background:
-      'radial-gradient(ellipse, rgba(169,91,118,0.16) 0%, rgba(196,133,153,0.08) 42%, transparent 74%)',
-    filter: 'blur(86px)',
-  }}
-  animate={
-    reduceMotion
-      ? undefined
-      : {
-          x: [0, 32, -16, 0],
-          y: [0, -18, 12, 0],
-          scale: [1, 1.06, 0.98, 1],
-        }
-  }
-  transition={{
-    duration: 29,
-    repeat: Infinity,
-    ease: 'easeInOut',
-  }}
-/>
-
-{/* Gentle pearl illumination */}
-<div
-  className="absolute inset-0"
-  style={{
-    background:
-      'radial-gradient(ellipse 48% 48% at 41% 9%, rgba(255,250,252,0.40), transparent 78%)',
-  }}
-/>
-
-{/* Very subtle editorial vignette */}
-<div
-  className="absolute inset-0"
-  style={{
-    background:
-      'radial-gradient(ellipse 85% 90% at 51% 45%, transparent 50%, rgba(80,49,105,0.075) 100%)',
-  }}
-/>
-
-
-      {/* -------------------------------------------------------------- */}
-      {/* POINTER ENERGY                                                 */}
-      {/* -------------------------------------------------------------- */}
-
-      <motion.div
-        animate={{
-          opacity:
-            signalPointer.active && !reduceMotion
-              ? 1
-              : 0,
-        }}
-        transition={{
-          opacity: {
-            duration: reduceMotion ? 0 : 0.45,
-            ease: "easeOut",
-          },
-        }}
-        className="
-          absolute
-          h-[25rem] w-[25rem]
-          -translate-x-1/2
-          -translate-y-1/2
-          rounded-full
-        "
-
-style={{
-  left: `${signalPointer.x}%`,
-  top: `${signalPointer.y}%`,
-  background:
-    'radial-gradient(circle, rgba(155,111,211,0.18) 0%, rgba(139,98,190,0.095) 30%, rgba(166,76,97,0.035) 53%, transparent 74%)',
-  filter: 'blur(38px)',
-}}
-
-      />
-
-
-
-  {/* -------------------------------------------------------------- */}
-  {/* GLOBAL SIGNAL ROUTE                                             */}
-  {/* -------------------------------------------------------------- */}
-
-  <svg
-    viewBox="0 0 1440 760"
-    preserveAspectRatio="none"
-    className="absolute inset-0 hidden h-full w-full lg:block"
-  >
-    <defs>
-
-
-<linearGradient
-  id="hero-global-route"
-  x1="0%"
-  y1="0%"
-  x2="100%"
-  y2="100%"
->
-  <stop
-    offset="0%"
-    stopColor="#5A3B8C"
-    stopOpacity="0"
-  />
-
-  <stop
-    offset="34%"
-    stopColor="#5A3B8C"
-    stopOpacity="0.12"
-  />
-
-  <stop
-    offset="68%"
-    stopColor="#854F6C"
-    stopOpacity="0.22"
-  />
-
-  <stop
-    offset="100%"
-    stopColor="#5A3B8C"
-    stopOpacity="0"
-  />
-</linearGradient>
-
-<linearGradient
-  id="hero-global-pulse"
-  x1="0%"
-  y1="0%"
-  x2="100%"
-  y2="0%"
->
-  <stop
-    offset="0%"
-    stopColor="#5A3B8C"
-    stopOpacity="0"
-  />
-
-  <stop
-    offset="42%"
-    stopColor="#5A3B8C"
-    stopOpacity="0.42"
-  />
-
-  <stop
-    offset="56%"
-    stopColor="#9D71E8"
-    stopOpacity="0.85"
-  />
-
-  <stop
-    offset="70%"
-    stopColor="#5A3B8C"
-    stopOpacity="0.42"
-  />
-
-  <stop
-    offset="100%"
-    stopColor="#5A3B8C"
-    stopOpacity="0"
-  />
-</linearGradient>
-
-
-
-      <filter
-        id="hero-global-glow"
-        x="-50%"
-        y="-50%"
-        width="200%"
-        height="200%"
-      >
-        <feGaussianBlur
-          stdDeviation="2"
-          result="blur"
-        />
-
-        <feMerge>
-          <feMergeNode in="blur" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
-    </defs>
-
-    {/* quiet line entering the spatial system */}
-
-    {/* Upper identity-to-system connection */}
-    <motion.path
-      d="M 570 280 C 690 265, 760 220, 870 235 C 945 245, 1010 275, 1090 250"
-      fill="none"
-      stroke="url(#hero-global-route)"
-      strokeWidth="0.85"
-      strokeLinecap="round"
-      strokeDasharray="3 9"
-      initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
-animate={{
-  pathLength: 1,
-  opacity: professionSignal
-    ? 0.95
-    : activeLayer !== null
-      ? 0.65
-      : 0.38,
-  strokeWidth: professionSignal ? 1.8 : 0.85,
-}}
-      transition={{
-        pathLength: {
-          duration: reduceMotion ? 0 : 1.8,
-          delay: reduceMotion ? 0 : 0.7,
-          ease: [0.22, 1, 0.36, 1],
-        },
-        opacity: { duration: 0.4 },
-      }}
-    />
-    {/* Violet signal released by the completed typography */}
-<motion.circle
-  cx="0"
-  cy="0"
-  r="3"
-  fill="#c5adff"
-  style={{
-    offsetPath:
-      'path("M 570 280 C 690 265, 760 220, 870 235 C 945 245, 1010 275, 1090 250")',
-    offsetRotate: '0deg',
-    filter: 'drop-shadow(0 0 6px rgba(143,102,255,0.95))',
-  }}
-  initial={false}
-  animate={{
-    offsetDistance: professionSignal ? '100%' : '0%',
-    opacity: professionSignal && !reduceMotion ? [0, 1, 1, 0] : 0,
-  }}
-  transition={{
-    duration: 1.05,
-    ease: 'easeInOut',
-  }}
-/>
-
-    <motion.circle
-      cx="870"
-      cy="235"
-      r="2.5"
-      fill="#7c6cf2"
-      animate={{
-        opacity: reduceMotion ? 0.3 : [0.15, 0.5, 0.15],
-        scale: reduceMotion ? 1 : [1, 1.3, 1],
-      }}
-      transition={{
-        duration: 3.6,
-        repeat: reduceMotion ? 0 : Infinity,
-        ease: 'easeInOut',
-      }}
-      style={{ transformOrigin: '870px 235px' }}
-    />
-
-    <motion.path
-      d="
-        M80 570
-        C285 540 390 470 560 485
-        C700 498 775 565 900 545
-        C1010 528 1090 465 1170 420
-      "
-      fill="none"
-      stroke="url(#hero-global-route)"
-      strokeLinecap="round"
-      animate={{
-        strokeWidth:
-          signalPointer.active &&
-          !reduceMotion
-            ? 1.35
-            : 0.9,
-        opacity:
-          activeLayer !== null
-            ? 0.95
-            : 0.58,
-      }}
-      transition={{
-        duration: 0.45,
-        ease: 'easeOut',
-      }}
-    />
-
-    {!reduceMotion && (
-      <motion.path
-        d="
-          M80 570
-          C285 540 390 470 560 485
-          C700 498 775 565 900 545
-          C1010 528 1090 465 1170 420
-        "
-        fill="none"
-        stroke="url(#hero-global-pulse)"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-        strokeDasharray="42 520"
-        filter="url(#hero-global-glow)"
-        animate={{
-          strokeDashoffset: [
-            560,
-            -560,
-          ],
-        }}
-        transition={{
-          duration:
-            activeLayer !== null
-              ? 4.8
-              : 7.2,
-          repeat: Infinity,
-          ease: 'linear',
-        }}
-      />
-    )}
-
-
-    {/* hand-off node into the portrait system */}
-
-    {/* soft receiver bloom */}
-
-<motion.circle
-  cx="1170"
-  cy="420"
-  r="16"
-  fill="#7c6cf2"
-  filter="url(#hero-global-glow)"
-  animate={
-    reduceMotion
-      ? {
-          opacity: 0.05,
-          scale: 1,
-        }
-      : {
-          opacity:
-            activeLayer !== null
-              ? [0.03, 0.13, 0.03]
-              : [0.015, 0.07, 0.015],
-
-          scale:
-            activeLayer !== null
-              ? [0.82, 1.2, 0.82]
-              : [0.9, 1.08, 0.9],
-        }
-  }
-  transition={{
-    duration:
-      activeLayer !== null
-        ? 2.4
-        : 4.2,
-    repeat: Infinity,
-    ease: 'easeInOut',
-  }}
-  style={{
-    transformOrigin: '1170px 420px',
-  }}
-/>
-
-{/* receiver ripple */}
-
-<motion.circle
-  cx="1170"
-  cy="420"
-  r="7"
-  fill="none"
-  stroke="#7c6cf2"
-  strokeWidth="1"
-  animate={
-    reduceMotion
-      ? {
-          opacity: 0.12,
-          scale: 1,
-        }
-      : {
-          opacity:
-            activeLayer !== null
-              ? [0, 0.32, 0]
-              : [0, 0.16, 0],
-
-          scale:
-            activeLayer !== null
-              ? [0.65, 1.75, 2.1]
-              : [0.72, 1.4, 1.7],
-        }
-  }
-  transition={{
-    duration:
-      activeLayer !== null
-        ? 2.4
-        : 4.2,
-    repeat: Infinity,
-    ease: 'easeOut',
-  }}
-  style={{
-    transformOrigin: '1170px 420px',
-  }}
-/>
-
-{/* tiny inner receiver */}
-
-<motion.circle
-  cx="1170"
-  cy="420"
-  r="5"
-  fill="none"
-  stroke="#8b7cff"
-  strokeWidth="0.75"
-  animate={{
-    opacity:
-      activeLayer !== null
-        ? 0.36
-        : 0.16,
-
-    scale:
-      activeLayer !== null
-        ? 1.08
-        : 1,
-  }}
-  transition={{
-    duration: 0.45,
-    ease: 'easeOut',
-  }}
-  style={{
-    transformOrigin: '1170px 420px',
-  }}
-/>
-
-    <motion.circle
-      cx="1170"
-      cy="420"
-      r="3"
-      fill="#7c6cf2"
-      animate={
-        reduceMotion
-          ? {
-              opacity: 0.42,
-            }
-          : {
-              opacity:
-                activeLayer !== null
-                  ? [0.35, 0.95, 0.35]
-                  : [0.18, 0.45, 0.18],
-              scale:
-                activeLayer !== null
-                  ? [1, 1.35, 1]
-                  : [1, 1.15, 1],
-            }
-      }
-      transition={{
-        duration: 2.4,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      }}
-      style={{
-        transformOrigin:
-          '1170px 420px',
-      }}
-    />
-
-  </svg>
   </div>
 
 {/* ================================================================ */}
@@ -897,6 +421,20 @@ animate={{
 
 {cinematicMotion && (
   <HeroScrollTheatre progress={scrollYProgress} />
+)}
+
+
+
+{/* ============================================================
+    AETHER & ALLOY — THREE PHYSICAL METAL SURFACES
+    ============================================================ */}
+
+{scrollStory && (
+  <HeroAlloyDescent
+    progress={storyProgress}
+    stageRef={heroStageRef}
+    portraitRef={alloyPortraitRef}
+  />
 )}
 
 {/* ================================================================ */}
@@ -921,7 +459,6 @@ animate={{
   driftX={professionDriftX}
   driftY={professionDriftY}
   progress={scrollYProgress}
-  onIgnite={igniteProfessionSignal}
   onHumanPreviewChange={setHumanPreview}
   onHumanToggle={() => {
     setHumanLocked((current) => !current);
@@ -1174,14 +711,14 @@ animate={{
 {/* ============================================================ */}
 
 <motion.div
-  initial={
-    reduceMotion
-      ? false
-      : {
-          opacity: 0,
-          x: 20,
-        }
-  }
+initial={
+  reduceMotion || scrollStory
+    ? false
+    : {
+        opacity: 0,
+        x: 20,
+      }
+}
   animate={{
     opacity: 1,
     x: 0,
@@ -1225,22 +762,35 @@ animate={{
     {/* DESKTOP — COMPLETE SCROLL-DRIVEN HERO STORY                */}
     {/* ======================================================== */}
 
-    {scrollStory ? (
-      <div
-        className="
-          absolute
-          inset-0
-          z-20
-          h-full
-          w-full
-          overflow-visible
-        "
-      >
-<HeroScrollPortraitStory
-  progress={storyProgress}
-/>
-      </div>
-    ) : (
+{scrollStory ? (
+  <div
+    ref={alloyPortraitRef}
+    aria-hidden="true"
+    className="
+      pointer-events-none
+      absolute
+      origin-bottom
+
+      bottom-[8%]
+      right-[-7%]
+      h-[96%]
+      w-[96%]
+
+      sm:bottom-[11%]
+      sm:right-[-9%]
+      sm:h-[105%]
+      sm:w-[100%]
+
+      lg:bottom-[18%]
+      lg:right-[-16%]
+      lg:h-[112%]
+      lg:w-[108%]
+
+      xl:bottom-[19%]
+      xl:right-[-16%]
+    "
+  />
+) : (
       <>
         {/* ==================================================== */}
         {/* ORIGINAL PORTRAIT ATMOSPHERE                          */}
@@ -1283,7 +833,7 @@ animate={{
               "
               style={{
                 background:
-                  'radial-gradient(ellipse, rgba(153,111,194,0.25) 0%, rgba(184,143,198,0.13) 38%, transparent 75%)',
+                  'radial-gradient(ellipse, rgba(172,105,68,0.16) 0%, rgba(235,225,211,0.13) 38%, transparent 75%)',
                 filter: 'blur(43px)',
               }}
             />
@@ -1319,7 +869,7 @@ animate={{
               "
               style={{
                 background:
-                  'radial-gradient(ellipse, rgba(171,91,127,0.11), transparent 72%)',
+                  'radial-gradient(ellipse, rgba(88,38,48,0.08), transparent 72%)',
                 filter: 'blur(36px)',
               }}
             />

@@ -76,8 +76,8 @@ const credentials = [
     credentialUrl:
       'https://www.credly.com/badges/bf2e9830-db08-4f0e-9c2a-25e23a485b11',
     icon: ShieldCheck,
-    accent: '#5A3B8C',
-    iconColor: '#D5B6F0',
+    accent: '#765040',
+    iconColor: '#C38A60',
   },
   {
     number: '02',
@@ -110,8 +110,8 @@ const credentials = [
     credentialUrl:
       'https://code.sliit.org/certificates/vcmanupgzg',
     icon: Brain,
-    accent: '#A64C61',
-    iconColor: '#D8C7A1',
+    accent: '#9A4D48',
+    iconColor: '#E7D2B2',
   },
 ] as const;
 
@@ -133,7 +133,7 @@ function ExperienceEntry({
   const number = String(index + 1).padStart(2, '0');
 
   const accent =
-    index === 1 ? '#A64C61' : '#5A3B8C';
+    index === 1 ? '#9A4D48' : '#765040';
 
   const reveal = {
     initial: reduceMotion
@@ -209,10 +209,10 @@ function ExperienceEntry({
           inset-y-2
           -z-10
           rounded-[20px]
-          bg-[#C9C2E3]/0
+          bg-[#CDC1B4]/0
           transition-colors
           duration-500
-          group-hover/experience:bg-[#C9C2E3]/15
+          group-hover/experience:bg-[#CDC1B4]/15
         "
       />
 
@@ -313,12 +313,12 @@ function ExperienceEntry({
             border
             border-nocturne-orchid/20
             bg-white/55
-            shadow-[0_8px_28px_rgba(90,59,140,0.06)]
+            shadow-[0_8px_28px_rgba(118,80,64,0.06)]
             transition-[border-color,transform,box-shadow]
             duration-500
             group-hover/experience:-translate-y-1
             group-hover/experience:border-nocturne-orchid/45
-            group-hover/experience:shadow-[0_15px_36px_rgba(90,59,140,0.11)]
+            group-hover/experience:shadow-[0_15px_36px_rgba(118,80,64,0.11)]
             lg:h-[105px]
             lg:w-[118px]
           "
@@ -340,7 +340,7 @@ function ExperienceEntry({
               h-px
               bg-gradient-to-r
               from-transparent
-              via-[#D8C7A1]/70
+              via-[#E7D2B2]/70
               to-transparent
             "
           />
@@ -539,7 +539,7 @@ export function Experience() {
             h-[35rem]
             w-[35rem]
             rounded-full
-            bg-[#C9C2E3]/25
+            bg-[#CDC1B4]/25
             blur-[145px]
           "
         />
@@ -552,7 +552,7 @@ export function Experience() {
             h-[30rem]
             w-[30rem]
             rounded-full
-            bg-[#A64C61]/[0.055]
+            bg-[#9A4D48]/[0.055]
             blur-[140px]
           "
         />
@@ -828,9 +828,9 @@ export function Experience() {
                   origin-top
                   rounded-full
                   bg-gradient-to-b
-                  from-[#5A3B8C]
-                  via-[#A64C61]
-                  to-[#C9C2E3]
+                  from-[#765040]
+                  via-[#9A4D48]
+                  to-[#CDC1B4]
                 "
               />
 
@@ -965,17 +965,17 @@ export function Experience() {
             relative flex min-h-[340px] min-w-0
             flex-col justify-between overflow-hidden
             rounded-[24px] border
-            border-[#5A3B8C]/20
-            bg-[#1B1429]
-            p-5 text-[#F1DDE0]
+            border-[#765040]/20
+            bg-[#171311]
+            p-5 text-[#F6F0E7]
             transition-[border-color,box-shadow,transform]
             duration-500
             hover:-translate-y-1
-            hover:border-[#C9C2E3]/55
-            hover:shadow-[0_22px_45px_rgba(14,11,29,0.20)]
+            hover:border-[#CDC1B4]/55
+            hover:shadow-[0_22px_45px_rgba(23,19,17,0.20)]
             focus-visible:outline-2
             focus-visible:outline-offset-4
-            focus-visible:outline-[#9D71E8]
+            focus-visible:outline-[#C38A60]
             sm:p-6
           "
         >
@@ -999,13 +999,13 @@ style={{
 
           <div className="relative z-10 flex items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-pogonia text-[11px] tracking-[0.12em] text-[#C9C2E3]">
+              <span className="font-pogonia text-[11px] tracking-[0.12em] text-[#CDC1B4]">
                 {credential.number}
               </span>
 
-              <span className="h-px w-5 bg-[#C9C2E3]/40" />
+              <span className="h-px w-5 bg-[#CDC1B4]/40" />
 
-              <span className="font-pogonia text-[10px] uppercase tracking-[0.1em] text-[#C9C2E3]">
+              <span className="font-pogonia text-[10px] uppercase tracking-[0.1em] text-[#CDC1B4]">
                 {credential.discipline}
               </span>
             </div>
@@ -1013,7 +1013,7 @@ style={{
             <ArrowUpRight
               size={20}
               className="
-                shrink-0 text-[#C9C2E3]
+                shrink-0 text-[#CDC1B4]
                 transition-transform duration-300
                 group-hover/credential:-translate-y-1
                 group-hover/credential:translate-x-1
@@ -1029,14 +1029,14 @@ style={{
               className="
                 relative flex h-[86px] w-[86px]
                 items-center justify-center
-                rounded-full border border-[#C9C2E3]/25
+                rounded-full border border-[#CDC1B4]/25
                 transition-[transform,border-color]
                 duration-500
                 group-hover/credential:scale-105
-                group-hover/credential:border-[#C9C2E3]/60
+                group-hover/credential:border-[#CDC1B4]/60
               "
             >
-              <div className="absolute inset-[8px] rounded-full border border-dashed border-[#C9C2E3]/20" />
+              <div className="absolute inset-[8px] rounded-full border border-dashed border-[#CDC1B4]/20" />
 
 <CredentialIcon
   size={34}
@@ -1052,7 +1052,7 @@ style={{
           {/* CREDENTIAL DETAILS */}
 
           <div className="relative z-10">
-            <span className="font-pogonia text-[11px] uppercase tracking-[0.12em] text-[#C9C2E3]/80">
+            <span className="font-pogonia text-[11px] uppercase tracking-[0.12em] text-[#CDC1B4]/80">
               {credential.issuer} · {credential.issued}
             </span>
 
@@ -1061,24 +1061,24 @@ style={{
                 mt-3 font-belyga
                 text-[clamp(1.55rem,2.2vw,2.25rem)]
                 leading-[1.1] tracking-[-0.025em]
-                text-[#F1DDE0]
+                text-[#F6F0E7]
               "
             >
               {credential.title}
             </h4>
 
-            <p className="mt-3 font-pogonia text-[12px] leading-[1.65] text-[#C9C2E3]/85">
+            <p className="mt-3 font-pogonia text-[12px] leading-[1.65] text-[#CDC1B4]/85">
               {credential.description}
             </p>
 
-            <div className="mt-6 h-px w-full bg-[#C9C2E3]/20" />
+            <div className="mt-6 h-px w-full bg-[#CDC1B4]/20" />
 
             <div className="mt-4 flex items-center justify-between gap-3">
-<span className="font-pogonia text-[12px] text-[#F1DDE0]">
+<span className="font-pogonia text-[12px] text-[#F6F0E7]">
   {isCertificate ? 'View certificate' : 'View credential'}
 </span>
 
-<span className="font-pogonia text-[10px] uppercase tracking-[0.12em] text-[#C9C2E3]/65">
+<span className="font-pogonia text-[10px] uppercase tracking-[0.12em] text-[#CDC1B4]/65">
   {isCertificate ? 'Proof of completion' : 'Digital badge'}
 </span>
             </div>
@@ -1091,7 +1091,7 @@ style={{
   {/* FUTURE-FRIENDLY COLLECTION FOOTNOTE */}
 
   <div className="mt-5 flex items-center gap-3">
-    <span className="h-px w-8 bg-[#A64C61]/55" />
+    <span className="h-px w-8 bg-[#9A4D48]/55" />
 
     <p className="font-pogonia text-[12px] text-nocturne-midnight/60">
       The collection keeps growing.

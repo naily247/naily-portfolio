@@ -33,11 +33,11 @@ type CardIndex = 0 | 1 | 2;
 // ============================================================
 
 const COLORS = {
-  midnight: '#0E0B1D',
-  orchid: '#5A3B8C',
-  rose: '#A64C61',
-  lilac: '#C9C2E3',
-  ivory: '#F1DDE0',
+  midnight: '#171311',
+  orchid: '#87472E',
+  rose: '#AC6944',
+  lilac: '#D4C4B4',
+  ivory: '#F6F0E7',
 } as const;
 
 // ============================================================
@@ -63,7 +63,7 @@ const CARDS = [
     Icon: GraduationCapIcon,
 
     surface:
-      'linear-gradient(150deg, #FAF7FF 0%, #EAE1F5 100%)',
+      'linear-gradient(150deg, #FAF5ED 0%, #DDD0C1 100%)',
 
     accent: COLORS.orchid,
   },
@@ -75,7 +75,7 @@ const CARDS = [
     Icon: CodeBlockIcon,
 
     surface:
-      'linear-gradient(150deg, #FFF9FA 0%, #F1DDE6 100%)',
+      'linear-gradient(150deg, #F9F0E6 0%, #E5CDBB 100%)',
 
     accent: COLORS.rose,
   },
@@ -87,7 +87,7 @@ const CARDS = [
     Icon: RocketLaunchIcon,
 
     surface:
-      'linear-gradient(150deg, #F9F7FF 0%, #DDD5F0 100%)',
+      'linear-gradient(150deg, #F5EEE3 0%, #D0C4B8 100%)',
 
     accent: COLORS.orchid,
   },
@@ -105,12 +105,9 @@ function scrollValue(
   return useTransform(progress, input, output);
 }
 
-
-
-  // ============================================================
-  // CHAPTER 01 — REFINED EDITORIAL GREETING TRANSITIONS
-  // ============================================================
-
+/* ============================================================
+   AETHER & ALLOY — CHAMPAGNE GREETING
+   ============================================================ */
 
 function ScrollGreeting({
   progress,
@@ -119,7 +116,11 @@ function ScrollGreeting({
 }) {
   const greeting = GREETINGS[0];
 
-  // Preserve the existing scroll exit timing.
+  const [opening, continuation] =
+    greeting.title.split('! ');
+
+  /* Original transition timeline */
+
   const opacity = scrollValue(
     progress,
     [0, 0.26, 0.33, 1],
@@ -132,18 +133,8 @@ function ScrollGreeting({
     [0, 0, -12, -12],
   );
 
-  const greetingClass = `
-    font-belyga
-    text-[clamp(1.85rem,2.55vw,2.65rem)]
-    font-normal
-    leading-[1.15]
-    tracking-[-0.045em]
-    text-[#5A3B8C]
-  `;
-
   return (
     <motion.div
-      aria-hidden="true"
       className="
         pointer-events-none
         absolute
@@ -151,38 +142,53 @@ function ScrollGreeting({
         top-0
         mt-[58px]
       "
-      style={{ opacity, y }}
+      style={{
+        opacity,
+        y,
+      }}
     >
       <h2
-        className={`${greetingClass} whitespace-nowrap`}
+        className="
+          hero-alloy-greeting
+          font-belyga
+          font-normal
+        "
       >
-        {greeting.title}
+        <span className="hero-alloy-ink">
+          {opening}!
+        </span>
+
+        {' '}
+
+        <span className="hero-alloy-copper-ink italic">
+          {continuation}
+        </span>
       </h2>
     </motion.div>
   );
 }
-
-
  // ============================================================
  // FOUR-STATE LEFT-SIDE INTRODUCTION
  // ============================================================
 
-  // ============================================================
-  // HERO INTRO STORY — GREETING TO TAROT HANDOFF
-  // ============================================================
+/* ============================================================
+   AETHER & ALLOY — EDITORIAL SCROLL INVITATION
+
+   Original scroll choreography retained.
+
+   Refined typography and metallic ink treatment.
+   ============================================================ */
 
 export function HeroScrollIntroStory({
   progress,
 }: {
   progress: MotionValue<number>;
 }) {
-const smoothProgress = progress;
+  const smoothProgress = progress;
 
-  // ============================================================
-  // FINAL INVITATION — EDITORIAL SCROLL SEQUENCE
-  // ============================================================
-
-  // 01 — "Still here?" arrives with the open-palms portrait.
+  /* ==========================================================
+     01 — STILL HERE?
+     ========================================================== */
 
   const titleOpacity = scrollValue(
     smoothProgress,
@@ -207,7 +213,9 @@ const smoothProgress = progress;
     ],
   );
 
-  // 02 — The invitation follows.
+  /* ==========================================================
+     02 — SCROLL INVITATION
+     ========================================================== */
 
   const invitationOpacity = scrollValue(
     smoothProgress,
@@ -221,7 +229,9 @@ const smoothProgress = progress;
     [22, 22, 0, 0],
   );
 
-  // 03 — Main statement reveals in two connected parts.
+  /* ==========================================================
+     03 — MAIN EDITORIAL STATEMENT
+     ========================================================== */
 
   const statementOpacity = scrollValue(
     smoothProgress,
@@ -258,7 +268,7 @@ const smoothProgress = progress;
     [14, 14, 0, 0],
   );
 
-  // 04 — Final accent draws beneath the statement.
+  /* Original accent animation */
 
   const accentScale = scrollValue(
     smoothProgress,
@@ -278,9 +288,9 @@ const smoothProgress = progress;
       "
       aria-label="Scroll-driven introduction"
     >
-      {/* ====================================================== */}
-      {/* OPENING GREETING — PRESERVED                            */}
-      {/* ====================================================== */}
+      {/* ======================================================
+          FRAME 01 — CHAMPAGNE GREETING
+          ====================================================== */}
 
       <div
         className="
@@ -292,25 +302,31 @@ const smoothProgress = progress;
           sm:h-[180px]
         "
       >
-        <ScrollGreeting progress={smoothProgress} />
+        <ScrollGreeting
+          progress={smoothProgress}
+        />
       </div>
 
-      {/* ====================================================== */}
-      {/* FINAL INVITATION — NO ARROW OR EXTRA HEADING             */}
-      {/* ====================================================== */}
+      {/* ======================================================
+          FRAME 03 — ESPRESSO INVITATION
+          ====================================================== */}
 
       <div
         className="
+          hero-alloy-invitation
+
           pointer-events-none
           absolute
           inset-x-0
           top-0
+
           w-full
           max-w-[650px]
+
           lg:-translate-y-[130px]
         "
       >
-        {/* 01 — OPENING QUESTION */}
+        {/* Opening question */}
 
         <motion.div
           className="relative w-fit"
@@ -322,20 +338,19 @@ const smoothProgress = progress;
         >
           <h2
             className="
+              hero-alloy-question
+              hero-alloy-ink
+
               whitespace-nowrap
               font-belyga
-              text-[clamp(3.4rem,4.8vw,5.1rem)]
               font-normal
-              leading-[1]
-              tracking-[-0.055em]
-              text-[#2F2930]
             "
           >
             Still here?
           </h2>
         </motion.div>
 
-        {/* 02 — SCROLL INVITATION */}
+        {/* Original invitation */}
 
         <motion.div
           className="mt-5"
@@ -346,20 +361,18 @@ const smoothProgress = progress;
         >
           <p
             className="
+              hero-alloy-invitation-copy
               font-pogonia
-              text-[clamp(16px,1.35vw,20px)]
-              font-medium
-              tracking-[-0.015em]
-              text-[#763228]
             "
           >
             Go on, scroll a little.
           </p>
         </motion.div>
 
-        {/* 03 — THE MAIN STATEMENT */}
+        {/* Main statement */}
 
         <div className="relative mt-3">
+
           <motion.div
             style={{
               opacity: statementOpacity,
@@ -369,12 +382,9 @@ const smoothProgress = progress;
           >
             <p
               className="
+                hero-alloy-statement
+                hero-alloy-ink
                 font-belyga
-                text-[clamp(2rem,2.9vw,3.15rem)]
-                font-normal
-                leading-[1.14]
-                tracking-[-0.045em]
-                text-[#2F2930]
               "
             >
               I didn&apos;t build all this
@@ -390,35 +400,30 @@ const smoothProgress = progress;
           >
             <p
               className="
+                hero-alloy-statement
+                hero-alloy-copper-ink
+
                 font-belyga
-                text-[clamp(2rem,2.9vw,3.15rem)]
-                font-normal
-                leading-[1.14]
-                tracking-[-0.045em]
-                text-[#BC556F]
+                italic
               "
             >
               for you to stop at hello.
             </p>
           </motion.div>
 
-          {/* DRAWN ACCENT — FOLLOWS THE WORD REVEAL */}
+          {/* Retained metallic accent choreography */}
 
           <motion.div
             aria-hidden="true"
             className="
-              mt-4
-              h-[2px]
-              w-[220px]
+              hero-alloy-invitation-edge
               origin-left
-              rounded-full
             "
             style={{
               scaleX: accentScale,
-              background:
-                'linear-gradient(90deg, #BC556F 0%, #6D123F 65%, transparent 100%)',
             }}
           />
+
         </div>
       </div>
     </div>
@@ -673,8 +678,8 @@ function ScrollTarotCard({
             opacity: spotlightOpacity,
             background:
               index === 1
-                ? 'rgba(166,76,97,0.15)'
-                : 'rgba(90,59,140,0.12)',
+                ? 'rgba(172,105,68,0.12)'
+                : 'rgba(59,41,35,0.08)',
             filter: 'blur(22px)',
           }}
         />
@@ -689,7 +694,7 @@ function ScrollTarotCard({
             overflow-hidden
             rounded-[18px]
             border
-            border-[#5A3B8C]/20
+            border-[#87472E]/20
             p-[6px]
             shadow-[0_12px_32px_rgba(48,30,85,0.14)]
           "
@@ -724,7 +729,7 @@ function ScrollTarotCard({
               justify-between
               rounded-[12px]
               border
-              border-[#5A3B8C]/20
+              border-[#87472E]/20
               px-4
               py-4
               text-center
@@ -742,7 +747,7 @@ function ScrollTarotCard({
                   text-[9px]
                   font-semibold
                   tracking-[0.14em]
-                  text-[#5A3B8C]/70
+                  text-[#87472E]/70
                 "
               >
                 <span>NAILY</span>
@@ -755,7 +760,7 @@ function ScrollTarotCard({
                   mt-4
                   h-px
                   w-12
-                  bg-[#A64C61]/45
+                  bg-[#AC6944]/45
                 "
               />
             </div>
@@ -773,7 +778,7 @@ function ScrollTarotCard({
                 justify-center
                 rounded-full
                 border
-                border-[#5A3B8C]/25
+                border-[#87472E]/25
                 bg-white/35
               "
               style={{
@@ -787,7 +792,7 @@ function ScrollTarotCard({
                   inset-[5px]
                   rounded-full
                   border
-                  border-[#5A3B8C]/10
+                  border-[#87472E]/10
                 "
               />
 
@@ -822,7 +827,7 @@ function ScrollTarotCard({
                   text-[22px]
                   leading-[1.06]
                   tracking-[-0.025em]
-                  text-[#0E0B1D]
+                  text-[#171311]
                 "
               >
                 {card.title}
@@ -834,7 +839,7 @@ function ScrollTarotCard({
                   font-pogonia
                   text-[11px]
                   leading-[1.4]
-                  text-[#5A3B8C]
+                  text-[#87472E]
                 "
               >
                 {card.description}
@@ -850,7 +855,7 @@ function ScrollTarotCard({
                 flex
                 items-center
                 gap-2
-                text-[#A64C61]/65
+                text-[#AC6944]/65
               "
             >
               <span className="h-px w-5 bg-current" />
@@ -864,11 +869,17 @@ function ScrollTarotCard({
   );
 }
 
+/* ============================================================
+   AETHER & ALLOY — MACHINED EDITORIAL TAROT
 
- // ============================================================
- // LEFT-SIDE TAROT SHOWCASE — REPLACES HERO TYPOGRAPHY
- // ============================================================
+   Three individual material finishes.
 
+   01 — Pale Champagne
+   02 — Satin Copper
+   03 — Smoked Espresso
+
+   Original staggered scroll choreography retained.
+   ============================================================ */
 
 function EditorialTarotCard({
   progress,
@@ -880,12 +891,27 @@ function EditorialTarotCard({
   const card = CARDS[index];
   const Icon = card.Icon;
 
-  // ============================================================
-  // ORIGINAL SCROLL CHOREOGRAPHY — PRESERVED
-  // ============================================================
+  const material = [
+    'champagne',
+    'copper',
+    'espresso',
+  ] as const;
 
-  const entryStarts = [0.32, 0.365, 0.41] as const;
-  const exitStarts = [0.625, 0.60, 0.575] as const;
+  /* ==========================================================
+     ORIGINAL ENTRY AND EXIT TIMELINE
+     ========================================================== */
+
+  const entryStarts = [
+    0.32,
+    0.365,
+    0.41,
+  ] as const;
+
+  const exitStarts = [
+    0.625,
+    0.60,
+    0.575,
+  ] as const;
 
   const enter = entryStarts[index];
   const exit = exitStarts[index];
@@ -923,16 +949,39 @@ function EditorialTarotCard({
     [90, 90, 0, 0, -90, -90],
   );
 
-  // ============================================================
-  // NOCTURNE ARCHIVE — SHARED CARD DESIGN
-  // ============================================================
+  /* ==========================================================
+     MATERIAL REFLECTION
+
+     Reflection travels across the surface during the existing
+     entrance and reverses naturally when scrolling backwards.
+     ========================================================== */
+
+  const reflectionX = useTransform(
+    progress,
+    range,
+    ['-140%', '-140%', '130%', '130%', '-140%', '-140%'],
+  );
+
+  const reflectionOpacity = scrollValue(
+    progress,
+    [
+      enter,
+      enter + 0.012,
+      enter + 0.04,
+      enter + 0.055,
+      exit,
+      exit + 0.025,
+      exit + 0.055,
+    ],
+    [0, 0.65, 0.4, 0, 0, 0.35, 0],
+  );
 
   return (
     <motion.div
-      aria-hidden="true"
       className="
         relative
         min-w-0
+
         [transform-style:preserve-3d]
       "
       style={{
@@ -940,232 +989,82 @@ function EditorialTarotCard({
         y,
         scale,
         rotateY,
+
         transformPerspective: 1200,
         transformOrigin: 'center center',
       }}
     >
-      {/* ======================================================== */}
-      {/* OUTER CARD — DARK AUBERGINE SURFACE                       */}
-      {/* ======================================================== */}
+      {/* ======================================================
+          OUTER MACHINED METAL BODY
+          ====================================================== */}
 
-      <div
-        className="
-          group
-          relative
-          h-[252px]
-          overflow-hidden
-          rounded-[18px]
-          border
-          border-[#BC556F]/35
-          p-[6px]
-          shadow-[0_18px_38px_rgba(47,41,48,0.24)]
-        "
-        style={{
-          background: `
-            linear-gradient(
-              145deg,
-              #44343F 0%,
-              #2F2930 48%,
-              #272128 100%
-            )
-          `,
-        }}
+      <article
+        className={`
+          hero-metal-tarot
+
+          hero-metal-tarot--${material[index]}
+        `}
       >
-        {/* Dusty rose ambient illumination */}
+        {/* Actual material texture */}
 
         <div
           aria-hidden="true"
-          className="
-            pointer-events-none
-            absolute
-            -right-[35%]
-            -top-[45%]
-            h-[85%]
-            w-[100%]
-            rounded-full
-          "
-          style={{
-            background:
-              'radial-gradient(circle, rgba(188,85,111,0.22), transparent 72%)',
-            filter: 'blur(22px)',
-          }}
+          className="hero-metal-tarot-grain"
         />
 
-        {/* Subtle burgundy depth */}
+        {/* Scroll-driven surface reflection */}
 
-        <div
+        <motion.div
           aria-hidden="true"
-          className="
-            pointer-events-none
-            absolute
-            -bottom-[40%]
-            -left-[40%]
-            h-[90%]
-            w-[110%]
-            rounded-full
-          "
+          className="hero-metal-tarot-reflection"
           style={{
-            background:
-              'radial-gradient(circle, rgba(109,18,63,0.22), transparent 72%)',
-            filter: 'blur(20px)',
+            x: reflectionX,
+            opacity: reflectionOpacity,
           }}
         />
 
-        {/* ====================================================== */}
-        {/* INNER EDITORIAL FRAME                                  */}
-        {/* ====================================================== */}
+        {/* Precision-cut inner surface */}
 
-        <div
-          className="
-            relative
-            flex
-            h-full
-            flex-col
-            items-center
-            justify-between
-            overflow-hidden
-            rounded-[12px]
-            border
-            border-[#E7BBC5]/25
-            px-4
-            py-4
-            text-center
-          "
-        >
-          {/* Oversized archival number watermark */}
+        <div className="hero-metal-tarot-content">
 
-          <span
-            aria-hidden="true"
+          {/* Existing content label */}
+
+          <p
             className="
-              pointer-events-none
-              absolute
-              -right-2
-              top-2
-              font-belyga
-              text-[104px]
-              leading-none
-              tracking-[-0.07em]
-              text-[#BC556F]/10
+              hero-metal-tarot-eyebrow
+              font-pogonia
             "
           >
-            {card.number}
-          </span>
+            {card.eyebrow}
+          </p>
 
-          {/* ==================================================== */}
-          {/* CARD HEADER                                          */}
-          {/* ==================================================== */}
+          {/* ==================================================
+              ENGRAVED METALLIC EMBLEM
 
-          <div className="relative z-10 flex w-full items-center justify-between">
-            <span
-              className="
-                font-pogonia
-                text-[9px]
-                font-semibold
-                uppercase
-                tracking-[0.19em]
-                text-[#E6C0CA]
-              "
-            >
-              NAILY
-            </span>
+              No old pink icon.
+              No circular ornamental badge.
+              ================================================== */}
 
-            <span
-              className="
-                font-pogonia
-                text-[10px]
-                tracking-[0.12em]
-                text-[#D596A8]
-              "
-            >
-              / {card.number}
-            </span>
+          <div
+            aria-hidden="true"
+            className="hero-metal-tarot-emblem"
+          >
+            <Icon
+              weight="regular"
+              size={54}
+            />
           </div>
 
-          {/* ==================================================== */}
-          {/* CENTER — ORNAMENTAL ICON                             */}
-          {/* ==================================================== */}
+          {/* ==================================================
+              ORIGINAL PROFESSIONAL INFORMATION
+              ================================================== */}
 
-          <div className="relative z-10 mt-2 flex flex-col items-center">
-            <div
-              className="
-                relative
-                flex
-                h-[65px]
-                w-[65px]
-                items-center
-                justify-center
-                rounded-full
-                border
-                border-[#BC556F]/50
-              "
-            >
-              {/* Inner circular detailing */}
-
-              <div
-                aria-hidden="true"
-                className="
-                  pointer-events-none
-                  absolute
-                  inset-[5px]
-                  rounded-full
-                  border
-                  border-[#E6B5C2]/20
-                "
-              />
-
-              <Icon
-                size={42}
-                weight="duotone"
-                color="#E5A8B9"
-                className="relative z-10"
-              />
-            </div>
-
-            {/* Fine ornamental divider */}
-
-            <div
-              aria-hidden="true"
-              className="
-                mt-3
-                flex
-                items-center
-                gap-[7px]
-                text-[#BC556F]
-              "
-            >
-              <span className="h-px w-7 bg-current opacity-65" />
-              <span className="text-[11px] leading-none">✦</span>
-              <span className="h-px w-7 bg-current opacity-65" />
-            </div>
-          </div>
-
-          {/* ==================================================== */}
-          {/* EDITORIAL CONTENT                                    */}
-          {/* ==================================================== */}
-
-          <div className="relative z-10 mt-2 w-full">
-            <p
-              className="
-                font-pogonia
-                text-[9px]
-                font-semibold
-                uppercase
-                tracking-[0.17em]
-                text-[#D98FA5]
-              "
-            >
-              {card.eyebrow}
-            </p>
+          <div className="hero-metal-tarot-information">
 
             <h3
               className="
-                mt-[7px]
+                hero-metal-tarot-title
                 font-belyga
-                text-[clamp(20px,1.65vw,26px)]
-                font-normal
-                leading-[1.05]
-                tracking-[-0.025em]
-                text-[#F1DDE0]
               "
             >
               {card.title}
@@ -1173,95 +1072,20 @@ function EditorialTarotCard({
 
             <p
               className="
-                mt-[7px]
+                hero-metal-tarot-description
                 font-pogonia
-                text-[11px]
-                leading-[1.35]
-                text-[#E2BCC5]
               "
             >
               {card.description}
             </p>
+
           </div>
 
-          {/* ==================================================== */}
-          {/* BOTTOM ARCHIVE ORNAMENT                              */}
-          {/* ==================================================== */}
-
-          <div
-            aria-hidden="true"
-            className="
-              relative
-              z-10
-              mt-3
-              flex
-              w-full
-              items-center
-              justify-center
-              gap-2
-            "
-          >
-            <span
-              className="
-                h-px
-                w-8
-                bg-gradient-to-r
-                from-transparent
-                to-[#BC556F]/65
-              "
-            />
-
-            <span className="h-[4px] w-[4px] rotate-45 bg-[#763228]" />
-
-            <span
-              className="
-                h-px
-                w-8
-                bg-gradient-to-l
-                from-transparent
-                to-[#BC556F]/65
-              "
-            />
-          </div>
-
-          {/* Corner details */}
-
-          <span
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              bottom-[9px]
-              left-[9px]
-              h-[10px]
-              w-[10px]
-              border-b
-              border-l
-              border-[#BC556F]/45
-            "
-          />
-
-          <span
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              bottom-[9px]
-              right-[9px]
-              h-[10px]
-              w-[10px]
-              border-b
-              border-r
-              border-[#BC556F]/45
-            "
-          />
         </div>
-      </div>
+      </article>
     </motion.div>
   );
 }
-
-
 export function HeroScrollTarotShowcase({
   progress,
 }: {
@@ -1713,7 +1537,7 @@ const winkScale = useTransform(
           "
           style={{
             background:
-              'radial-gradient(ellipse, rgba(153,111,194,0.18), rgba(184,143,198,0.08) 42%, transparent 75%)',
+              'radial-gradient(ellipse, rgba(172,105,68,0.12), rgba(235,225,211,0.08) 42%, transparent 75%)',
             filter: 'blur(43px)',
           }}
         />
