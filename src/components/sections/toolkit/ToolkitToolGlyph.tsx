@@ -23,24 +23,24 @@ const tones: Record<
   }
 > = {
   interface: {
-    surface: 'linear-gradient(145deg,#65518A,#30223F)',
-    glow: 'rgba(201,194,227,0.5)',
-    edge: '#C9C2E3',
+    surface: 'linear-gradient(145deg,#535459,#3B2923)',
+    glow: 'rgba(205,193,180,0.5)',
+    edge: '#CDC1B4',
   },
   application: {
-    surface: 'linear-gradient(145deg,#783F62,#291C3A)',
-    glow: 'rgba(166,76,97,0.5)',
-    edge: '#E6B5C6',
+    surface: 'linear-gradient(145deg,#582630,#222123)',
+    glow: 'rgba(154,77,72,0.5)',
+    edge: '#D6A787',
   },
   data: {
-    surface: 'linear-gradient(145deg,#72516C,#312339)',
-    glow: 'rgba(216,199,161,0.48)',
-    edge: '#D8C7A1',
+    surface: 'linear-gradient(145deg,#535459,#312339)',
+    glow: 'rgba(231,210,178,0.48)',
+    edge: '#E7D2B2',
   },
   workflow: {
-    surface: 'linear-gradient(145deg,#5A3B8C,#26203E)',
-    glow: 'rgba(157,113,232,0.45)',
-    edge: '#C9B0F0',
+    surface: 'linear-gradient(145deg,#765040,#222123)',
+    glow: 'rgba(195,138,96,0.45)',
+    edge: '#C5B6A6',
   },
 };
 
@@ -84,13 +84,13 @@ export function ToolkitToolGlyph({
           overflow-hidden
           rounded-[22px]
           border
-          border-[#D8C7A1]/55
-          shadow-[0_12px_28px_rgba(14,11,29,0.22),0_0_24px_var(--glyph-glow)]
+          border-[#E7D2B2]/55
+          shadow-[0_12px_28px_rgba(23,19,17,0.22),0_0_24px_var(--glyph-glow)]
           transition-[transform,box-shadow]
           duration-500
           group-hover/glyph:-translate-y-1
           group-hover/glyph:rotate-[3deg]
-          group-hover/glyph:shadow-[0_18px_36px_rgba(14,11,29,0.3),0_0_38px_var(--glyph-glow)]
+          group-hover/glyph:shadow-[0_18px_36px_rgba(23,19,17,0.3),0_0_38px_var(--glyph-glow)]
           ${compact
             ? 'h-[64px] w-[64px]'
             : 'h-[78px] w-[78px]'}
@@ -151,7 +151,7 @@ export function ToolkitToolGlyph({
           className={`
             relative
             z-10
-            drop-shadow-[0_0_12px_rgba(241,221,224,0.28)]
+            drop-shadow-[0_0_12px_rgba(246,240,231,0.28)]
             ${compact
               ? 'h-[27px] w-[27px]'
               : 'h-[32px] w-[32px]'}
@@ -159,7 +159,7 @@ export function ToolkitToolGlyph({
           style={{
             color:
               visual.color === '#FFFFFF'
-                ? '#F1DDE0'
+                ? '#F6F0E7'
                 : visual.color,
           }}
         />
@@ -174,8 +174,8 @@ export function ToolkitToolGlyph({
               h-1.5
               w-1.5
               rounded-full
-              bg-[#F1DDE0]
-              shadow-[0_0_10px_#D8C7A1]
+              bg-[#F6F0E7]
+              shadow-[0_0_10px_#E7D2B2]
             "
           />
         )}
@@ -189,7 +189,7 @@ export function ToolkitToolGlyph({
           text-[10px]
           font-medium
           leading-[1.3]
-          text-[#0E0B1D]
+          text-[#171311]
         "
       >
         {name}

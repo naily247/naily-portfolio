@@ -156,19 +156,19 @@ const bloomOpacity = useTransform(
           background: `
             radial-gradient(
               ellipse 72% 85% at 18% 100%,
-              rgba(213,95,126,0.62) 0%,
+              rgba(172,105,68,0.62) 0%,
               transparent 72%
             ),
             radial-gradient(
               ellipse 78% 86% at 86% 10%,
-              rgba(132,92,184,0.34) 0%,
+              rgba(83,84,89,0.34) 0%,
               transparent 76%
             ),
             linear-gradient(
               120deg,
-              rgba(216,132,153,0.42) 0%,
-              rgba(176,123,184,0.32) 48%,
-              rgba(122,90,167,0.28) 100%
+              rgba(172,105,68,0.42) 0%,
+              rgba(156,129,114,0.32) 48%,
+              rgba(83,84,89,0.28) 100%
             )
           `,
           mixBlendMode: 'multiply',
@@ -202,12 +202,12 @@ const bloomOpacity = useTransform(
               background: `
                 linear-gradient(
                    to top,
-                  rgba(109,18,63,0.96) 0%,
-                  rgba(159,72,126,0.94) 23%,
-                  rgba(193,87,136,0.95) 47%,
-                  rgba(147,79,154,0.86) 72%,
-                  rgba(185,136,199,0.62) 90%,
-                  rgba(211,165,215,0.36) 100%,
+                  rgba(88,38,48,0.96) 0%,
+                  rgba(117,64,72,0.94) 23%,
+                  rgba(117,64,72,0.95) 47%,
+                  rgba(83,84,89,0.86) 72%,
+                  rgba(156,129,114,0.62) 90%,
+                  rgba(205,193,180,0.36) 100%,
                   transparent 100%
                 )
               `,
@@ -230,9 +230,9 @@ const bloomOpacity = useTransform(
               background: `
                 radial-gradient(
                   ellipse 86% 88% at 50% 100%,
-                  rgba(116,28,74,0.7) 0%,
-                  rgba(159,72,126,0.62) 32%,
-                  rgba(125,70,158,0.34) 62%,
+                  rgba(88,38,48,0.7) 0%,
+                  rgba(117,64,72,0.62) 32%,
+                  rgba(83,84,89,0.34) 62%,
                   transparent 86%
                 )
               `,
@@ -255,9 +255,9 @@ const bloomOpacity = useTransform(
               background: `
                 radial-gradient(
                   ellipse 74% 78% at 50% 100%,
-                  rgba(238,204,228,0.44) 0%,
-                  rgba(214,166,219,0.34) 28%,
-                  rgba(168,126,204,0.2) 54%,
+                  rgba(205,193,180,0.44) 0%,
+                  rgba(205,193,180,0.34) 28%,
+                  rgba(156,129,114,0.2) 54%,
                   transparent 82%
                 )
               `,
@@ -281,8 +281,8 @@ const bloomOpacity = useTransform(
               background: `
                 radial-gradient(
                   ellipse 62% 70% at 50% 100%,
-                  rgba(255,239,244,0.42) 0%,
-                  rgba(244,193,215,0.18) 46%,
+                  rgba(246,240,231,0.42) 0%,
+                  rgba(214,167,135,0.18) 46%,
                   transparent 82%
                 )
               `,

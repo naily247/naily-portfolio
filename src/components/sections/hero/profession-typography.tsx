@@ -40,10 +40,10 @@ const SPRING = 0.12;
 const DAMPING = 0.62;
 
 const COLORS = {
-  orchid: [80, 43, 129],
-  burgundy: [133, 46, 79],
-  violet: [157, 113, 232],
-  pearl: [241, 221, 224],
+  orchid: [59, 41, 35],
+  burgundy: [88, 38, 48],
+  violet: [172, 105, 68],
+  pearl: [235, 225, 211],
 } as const;
 
 function interpolate(
@@ -377,9 +377,9 @@ const reactive = Math.min(
 
 // Soft violet bloom behind the ASCII glyph.
 ctx!.shadowColor = `rgba(
-  157, 113, 232, ${0.55 + reactive * 0.4}
+  195, 138, 96, ${0.24 + reactive * 0.40}
 )`;
-ctx!.shadowBlur = 4 + reactive * 12;
+ctx!.shadowBlur = 2 + reactive * 7;
 
 ctx!.fillStyle =
   `rgba(${r}, ${g}, ${b}, ${alpha})`;

@@ -88,7 +88,7 @@ function MagneticAction({
         x: springX,
         y: springY,
       }}
-      className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-foreground bg-foreground px-5 py-3 text-sm font-semibold text-background shadow-[0_14px_36px_rgba(20,24,35,0.10)] transition-shadow duration-300 hover:shadow-[0_18px_44px_rgba(20,24,35,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-violet/40"
+      className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-foreground bg-foreground px-5 py-3 text-sm font-semibold text-background shadow-[0_14px_36px_rgba(41,35,33,0.10)] transition-shadow duration-300 hover:shadow-[0_18px_44px_rgba(41,35,33,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-violet/40"
     >
       <span
         aria-hidden="true"
@@ -237,7 +237,7 @@ const { scrollYProgress } =
                   panelScale,
               }
         }
-        className="relative overflow-hidden rounded-t-[2rem] border-t border-soft-violet/[0.16] bg-soft-lavender/95 shadow-[0_-28px_80px_rgba(76,61,145,0.08)] backdrop-blur-xl sm:rounded-t-[2.4rem]"
+        className="relative overflow-hidden rounded-t-[2rem] border-t border-soft-violet/[0.16] bg-soft-lavender/95 shadow-[0_-28px_80px_rgba(59,41,35,0.08)] backdrop-blur-xl sm:rounded-t-[2.4rem]"
       >
         {/* ==================================================== */}
         {/* FROSTED OVERLAP EDGE                                 */}
@@ -293,7 +293,7 @@ const { scrollYProgress } =
       1,
     ],
   }}
-  className="pointer-events-none absolute left-[12%] top-[-1px] h-[3px] w-28 rounded-full bg-soft-violet/70 shadow-[0_0_18px_rgba(124,108,242,0.65)] blur-[1px]"
+  className="pointer-events-none absolute left-[12%] top-[-1px] h-[3px] w-28 rounded-full bg-soft-violet/70 shadow-[0_0_18px_rgba(172,105,68,0.65)] blur-[1px]"
 />
 
 {/* ==================================================== */}
@@ -358,31 +358,31 @@ const { scrollYProgress } =
     >
       <stop
         offset="0%"
-        stopColor="#7c6cf2"
+        stopColor="#AC6944"
         stopOpacity="0"
       />
 
       <stop
         offset="18%"
-        stopColor="#7c6cf2"
+        stopColor="#AC6944"
         stopOpacity="0.18"
       />
 
       <stop
         offset="62%"
-        stopColor="#8b7cf6"
+        stopColor="#C38A60"
         stopOpacity="0.26"
       />
 
       <stop
         offset="88%"
-        stopColor="#6d9ee8"
+        stopColor="#AC6944"
         stopOpacity="0.18"
       />
 
       <stop
         offset="100%"
-        stopColor="#6d9ee8"
+        stopColor="#AC6944"
         stopOpacity="0"
       />
     </linearGradient>
@@ -427,7 +427,7 @@ const { scrollYProgress } =
     cx="205"
     cy="232"
     r="2.5"
-    fill="#7c6cf2"
+    fill="#AC6944"
     opacity="0.38"
   />
 
@@ -435,7 +435,7 @@ const { scrollYProgress } =
     cx="1015"
     cy="330"
     r="2"
-    fill="#6d9ee8"
+    fill="#AC6944"
     opacity="0.3"
   />
 
@@ -443,7 +443,7 @@ const { scrollYProgress } =
     <>
       <circle
         r="3.2"
-        fill="#8b7cf6"
+        fill="#C38A60"
         filter="url(#contact-pulse-glow)"
       >
         <animateMotion
@@ -460,7 +460,7 @@ const { scrollYProgress } =
 
       <circle
         r="1.7"
-        fill="#9dc1ff"
+        fill="#B4AFAB"
         opacity="0.85"
       >
         <animateMotion
@@ -568,7 +568,7 @@ const { scrollYProgress } =
                     className="absolute inset-0 rounded-full bg-soft-violet/35"
                   />
 
-                  <span className="relative h-1.5 w-1.5 rounded-full bg-soft-violet/75 shadow-[0_0_8px_rgba(124,108,242,0.32)]" />
+                  <span className="relative h-1.5 w-1.5 rounded-full bg-soft-violet/75 shadow-[0_0_8px_rgba(172,105,68,0.32)]" />
                 </span>
 
                 <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/40">

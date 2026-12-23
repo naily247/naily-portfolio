@@ -337,7 +337,7 @@ export function AboutGlassReveal({
     <div
       ref={rootRef}
       className={`
-        relative h-full w-full
+        aether-portrait-integration relative h-full w-full
         ${
           ready
             ? 'pointer-events-auto'

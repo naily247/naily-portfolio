@@ -61,7 +61,7 @@ export function MoreProjects() {
             h-[30rem]
             w-[30rem]
             rounded-full
-            bg-[#C9C2E3]/25
+            bg-[#CDC1B4]/25
             blur-[135px]
           "
         />
@@ -74,7 +74,7 @@ export function MoreProjects() {
             h-[25rem]
             w-[25rem]
             rounded-full
-            bg-[#A64C61]/[0.055]
+            bg-[#9A4D48]/[0.055]
             blur-[120px]
           "
         />
@@ -146,7 +146,7 @@ export function MoreProjects() {
                   h-px
                   w-14
                   bg-gradient-to-r
-                  from-[#A64C61]/75
+                  from-[#9A4D48]/75
                   to-transparent
                 "
               />
@@ -228,8 +228,8 @@ export function MoreProjects() {
 
             const accentColor =
               index % 2 === 0
-                ? '#5A3B8C'
-                : '#A64C61';
+                ? '#765040'
+                : '#9A4D48';
 
             return (
               <motion.div
@@ -290,13 +290,13 @@ export function MoreProjects() {
                       absolute
                       inset-0
                       bg-gradient-to-r
-                      from-[#C9C2E3]/0
-                      via-[#C9C2E3]/0
+                      from-[#CDC1B4]/0
+                      via-[#CDC1B4]/0
                       to-transparent
                       transition-[background-color,opacity]
                       duration-500
-                      group-hover/project:from-[#C9C2E3]/25
-                      group-hover/project:via-[#F1DDE0]/30
+                      group-hover/project:from-[#CDC1B4]/25
+                      group-hover/project:via-[#F6F0E7]/30
                     "
                   />
 
@@ -498,7 +498,7 @@ export function MoreProjects() {
                           group-hover/project:border-nocturne-orchid
                           group-hover/project:bg-nocturne-orchid
                           group-hover/project:text-nocturne-ivory
-                          group-hover/project:shadow-[0_8px_25px_rgba(90,59,140,0.18)]
+                          group-hover/project:shadow-[0_8px_25px_rgba(118,80,64,0.18)]
                         "
                       >
                         <ArrowUpRight
@@ -526,8 +526,8 @@ export function MoreProjects() {
                       origin-left
                       scale-x-0
                       bg-gradient-to-r
-                      from-[#5A3B8C]
-                      via-[#A64C61]
+                      from-[#765040]
+                      via-[#9A4D48]
                       to-transparent
                       transition-transform
                       duration-700

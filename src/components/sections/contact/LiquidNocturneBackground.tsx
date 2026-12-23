@@ -152,23 +152,23 @@ float curve(float x, float centre, float width) {
        ---------------------------------------------- */
 
     vec3 shadow = vec3(
-      0.155, 0.082, 0.183
+      0.1333, 0.1294, 0.1373
     );
 
     vec3 aubergine = vec3(
-      0.260, 0.144, 0.306
+      0.2314, 0.1608, 0.1373
     );
 
     vec3 burgundy = vec3(
-      0.410, 0.190, 0.290
+      0.3451, 0.1490, 0.1882
     );
 
     vec3 dustyRose = vec3(
-      0.620, 0.315, 0.455
+      0.6745, 0.4118, 0.2667
     );
 
     vec3 lilac = vec3(
-      0.540, 0.400, 0.690
+      0.3255, 0.3294, 0.3490
     );
 
     /* Base gradient that already looks attractive
@@ -211,11 +211,11 @@ float curve(float x, float centre, float width) {
     /* Defined satin reflections */
 
     vec3 roseLight = vec3(
-      0.95, 0.64, 0.73
+      0.9059, 0.8235, 0.6980
     );
 
     vec3 violetLight = vec3(
-      0.72, 0.59, 0.91
+      0.7647, 0.5412, 0.3765
     );
 
     vec3 highlight = mix(
@@ -642,7 +642,7 @@ export function LiquidNocturneBackground({
       <div
         className="
           absolute inset-0
-          bg-[linear-gradient(115deg,#683D58_0%,#4B305E_55%,#644061_100%)]
+          bg-[linear-gradient(115deg,#582630_0%,#302B29_55%,#654638_100%)]
         "
       />
 

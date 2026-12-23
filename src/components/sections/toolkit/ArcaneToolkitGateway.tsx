@@ -61,10 +61,10 @@ type Props = {
 };
 
 const ACCENTS = {
-  interface: '#C9C2E3',
-  application: '#E6B5C6',
-  data: '#D8C7A1',
-  workflow: '#C9B0F0',
+  interface: '#CDC1B4',
+  application: '#D6A787',
+  data: '#E7D2B2',
+  workflow: '#C5B6A6',
 } as const;
 
 const REVEAL_ICONS = {
@@ -113,17 +113,17 @@ function AwakenedFace({
         relative isolate flex h-full w-full
         flex-col items-center justify-center
         overflow-hidden rounded-[18px]
-        border border-[#D8C7A1]/75
-        bg-[#21162F]
-        px-4 text-center text-[#F1DDE0]
-        shadow-[inset_0_0_42px_rgba(216,199,161,0.14),0_0_35px_rgba(90,59,140,0.3)]
+        border border-[#E7D2B2]/75
+        bg-[#222123]
+        px-4 text-center text-[#F6F0E7]
+        shadow-[inset_0_0_42px_rgba(231,210,178,0.14),0_0_35px_rgba(118,80,64,0.3)]
       "
     >
       <div
         aria-hidden="true"
         className="
           pointer-events-none absolute inset-0
-          bg-[radial-gradient(ellipse_at_center,rgba(201,194,227,0.22),transparent_65%),linear-gradient(145deg,#573775,#21162F_75%)]
+          bg-[radial-gradient(ellipse_at_center,rgba(205,193,180,0.22),transparent_65%),linear-gradient(145deg,#3B2923,#222123_75%)]
         "
       />
 
@@ -132,7 +132,7 @@ function AwakenedFace({
         className="
           pointer-events-none absolute inset-[8px]
           rounded-[12px]
-          border border-[#D8C7A1]/45
+          border border-[#E7D2B2]/45
         "
       />
 
@@ -141,7 +141,7 @@ function AwakenedFace({
         className="
           pointer-events-none absolute inset-[15px]
           rounded-[9px]
-          border border-[#C9C2E3]/20
+          border border-[#CDC1B4]/20
         "
       />
 
@@ -159,7 +159,7 @@ function AwakenedFace({
           pointer-events-none absolute
           aspect-square h-[65%]
           rounded-full border border-dashed
-          border-[#D8C7A1]/30
+          border-[#E7D2B2]/30
         "
       />
 
@@ -196,7 +196,7 @@ function AwakenedFace({
           className="
             font-pogonia text-[10px]
             uppercase tracking-[0.17em]
-            text-[#D8C7A1]
+            text-[#E7D2B2]
           "
         >
           The revealed face
@@ -217,9 +217,9 @@ function AwakenedFace({
             my-6 flex h-[76px] w-[76px]
             items-center justify-center
             rounded-full border
-            border-[#D8C7A1]/45
-            bg-[#5A3B8C]/45
-            shadow-[0_0_35px_rgba(216,199,161,0.15)]
+            border-[#E7D2B2]/45
+            bg-[#765040]/45
+            shadow-[0_0_35px_rgba(231,210,178,0.15)]
           "
         >
           <Icon
@@ -245,7 +245,7 @@ function AwakenedFace({
             mt-4 font-pogonia
             text-[9px] uppercase
             tracking-[0.15em]
-            text-[#D8C7A1]/75
+            text-[#E7D2B2]/75
           "
         >
           The tools awaken
@@ -303,7 +303,7 @@ function CollectionContent({
             h-[250px] w-[65%]
             -translate-x-1/2 -translate-y-1/2
             rounded-full
-            bg-[#C9C2E3]/30
+            bg-[#CDC1B4]/30
             blur-[80px]
           "
           animate={
@@ -333,7 +333,7 @@ function CollectionContent({
       >
         <Sparkles
           size={16}
-          className="text-[#A64C61]"
+          className="text-[#9A4D48]"
           aria-hidden="true"
         />
 
@@ -341,7 +341,7 @@ function CollectionContent({
           className="
             font-pogonia text-[11px]
             uppercase tracking-[0.15em]
-            text-[#5A3B8C]
+            text-[#765040]
           "
         >
           {selected?.label} / awakened collection
@@ -350,10 +350,10 @@ function CollectionContent({
         <span
           className="
             rounded-full
-            border border-[#5A3B8C]/20
+            border border-[#765040]/20
             px-3 py-1
             font-pogonia text-[10px]
-            text-[#5A3B8C]
+            text-[#765040]
           "
         >
           {names.length} tools
@@ -681,12 +681,12 @@ function DormantConstellation({
           background: `
             radial-gradient(
               ellipse 46% 75% at 5% 50%,
-              rgba(184, 116, 98, 0.10),
+              rgba(172, 105, 68, 0.10),
               transparent 80%
             ),
             radial-gradient(
               ellipse 52% 78% at 95% 52%,
-              rgba(90, 59, 140, 0.10),
+              rgba(118, 80, 64, 0.10),
               transparent 82%
             )
           `,
@@ -709,8 +709,8 @@ function DormantConstellation({
               380px circle
               at var(--toolkit-x, 50%)
                  var(--toolkit-y, 50%),
-              rgba(255, 246, 246, 0.28),
-              rgba(166, 76, 97, 0.07) 42%,
+              rgba(246, 240, 231, 0.28),
+              rgba(154, 77, 72, 0.07) 42%,
               transparent 76%
             )
           `,
@@ -731,7 +731,7 @@ function DormantConstellation({
           h-px w-[17%]
           origin-left
           bg-gradient-to-r
-          from-[#A64C61]/35
+          from-[#9A4D48]/35
           to-transparent
         "
         animate={
@@ -757,7 +757,7 @@ function DormantConstellation({
           h-px w-[17%]
           origin-right
           bg-gradient-to-l
-          from-[#5A3B8C]/35
+          from-[#765040]/35
           to-transparent
         "
         animate={
@@ -797,12 +797,12 @@ function DormantConstellation({
               height: point.size,
               backgroundColor:
                 index % 3 === 0
-                  ? '#A64C61'
+                  ? '#9A4D48'
                   : index % 3 === 1
-                    ? '#5A3B8C'
-                    : '#B87462',
+                    ? '#765040'
+                    : '#AC6944',
               boxShadow:
-                '0 0 12px rgba(166,76,97,0.3)',
+                '0 0 12px rgba(154,77,72,0.3)',
             }}
             animate={
               reduceMotion
@@ -874,7 +874,7 @@ function DormantConstellation({
               aria-hidden="true"
               className="
                 h-px w-9
-                bg-[#A64C61]/50
+                bg-[#9A4D48]/50
               "
             />
 
@@ -883,7 +883,7 @@ function DormantConstellation({
                 font-pogonia
                 text-[12px]
                 tracking-[0.09em]
-                text-[#754B69]
+                text-[#765040]
               "
             >
               Beyond the surface
@@ -893,7 +893,7 @@ function DormantConstellation({
               aria-hidden="true"
               className="
                 h-px w-9
-                bg-[#A64C61]/50
+                bg-[#9A4D48]/50
               "
             />
           </div>
@@ -906,7 +906,7 @@ function DormantConstellation({
               text-[clamp(2.7rem,4.7vw,5.1rem)]
               leading-[0.99]
               tracking-[-0.048em]
-              text-[#2B1828]
+              text-[#292321]
             "
           >
             <span className="block">
@@ -916,7 +916,7 @@ function DormantConstellation({
             <span
               className="
                 mt-2 block italic
-                text-[#874B67]
+                text-[#87472E]
               "
             >
               part of the story.
@@ -931,7 +931,7 @@ function DormantConstellation({
               font-pogonia
               text-[clamp(15px,1.35vw,19px)]
               leading-[1.65]
-              text-[#493344]/90
+              text-[#665951]/90
             "
           >
             It&apos;s how they come together
@@ -951,7 +951,7 @@ function DormantConstellation({
               aria-hidden="true"
               className="
                 h-px w-8
-                bg-[#A64C61]/55
+                bg-[#9A4D48]/55
               "
             />
 
@@ -959,7 +959,7 @@ function DormantConstellation({
               className="
                 font-pogonia
                 text-[14px]
-                text-[#75536E]
+                text-[#765040]
               "
             >
               Explore a card to see what
@@ -970,7 +970,7 @@ function DormantConstellation({
               aria-hidden="true"
               className="
                 h-px w-8
-                bg-[#A64C61]/55
+                bg-[#9A4D48]/55
               "
             />
           </div>
@@ -1203,7 +1203,7 @@ const deactivate = (category: ArcaneCategory) => {
             className="
               font-pogonia text-[11px]
               uppercase tracking-[0.16em]
-              text-[#5A3B8C]
+              text-[#765040]
             "
           >
             The four layers
@@ -1214,7 +1214,7 @@ const deactivate = (category: ArcaneCategory) => {
               mt-3 font-belyga
               text-[clamp(2.2rem,4vw,4.2rem)]
               leading-[1.07]
-              text-[#0E0B1D]
+              text-[#171311]
             "
           >
             Pick a card.
@@ -1226,7 +1226,7 @@ const deactivate = (category: ArcaneCategory) => {
             max-w-[370px]
             font-pogonia text-[14px]
             leading-[1.7]
-            text-[#5A3B8C]/80
+            text-[#765040]/80
           "
         >
           Four disciplines. Four hidden collections.
@@ -1274,7 +1274,7 @@ const deactivate = (category: ArcaneCategory) => {
                 outline-none
                 [perspective:1200px]
                 focus-visible:ring-2
-                focus-visible:ring-[#5A3B8C]
+                focus-visible:ring-[#765040]
                 focus-visible:ring-offset-4
                 disabled:cursor-default
               "
@@ -1410,8 +1410,8 @@ transition={{
                       pointer-events-none
                       absolute -inset-[5px]
                       rounded-[22px]
-                      border border-[#D8C7A1]/80
-                      shadow-[0_0_48px_rgba(90,59,140,0.3)]
+                      border border-[#E7D2B2]/80
+                      shadow-[0_0_48px_rgba(118,80,64,0.3)]
                     "
                   />
                 )}
@@ -1431,26 +1431,26 @@ transition={{
     relative z-10 mt-5
     w-full overflow-hidden
     rounded-[24px]
-    border border-[#6C354D]/20
-    shadow-[0_18px_48px_rgba(43,24,40,0.075),inset_0_1px_0_rgba(255,241,241,0.24)]
+    border border-[#87472E]/20
+    shadow-[0_18px_48px_rgba(59,41,35,0.075),inset_0_1px_0_rgba(246,240,231,0.24)]
   "
   style={{
     background: `
       radial-gradient(
         ellipse 45% 95% at 0% 50%,
-        rgba(184,116,98,0.13),
+        rgba(172,105,68,0.13),
         transparent 95%
       ),
       radial-gradient(
         ellipse 50% 85% at 100% 70%,
-        rgba(90,59,140,0.10),
+        rgba(118,80,64,0.10),
         transparent 95%
       ),
       linear-gradient(
         110deg,
-        rgba(241,221,224,0.16),
-        rgba(188,137,149,0.07) 50%,
-        rgba(201,194,227,0.10)
+        rgba(246,240,231,0.16),
+        rgba(156,129,114,0.07) 50%,
+        rgba(205,193,180,0.10)
       )
     `,
   }}
