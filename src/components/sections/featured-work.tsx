@@ -49,16 +49,6 @@ export function FeaturedWork({
           sm:pb-16 lg:pb-24
         "
       >
-        <p
-          className="
-            font-pogonia
-            text-[11px] uppercase
-            tracking-[0.15em]
-            text-[#AC6944]
-          "
-        >
-          02 / Selected Work
-        </p>
 
         <div
           className="

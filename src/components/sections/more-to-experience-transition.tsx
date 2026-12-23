@@ -1619,49 +1619,7 @@ export function MoreToExperienceTransition() {
               />
             ))}
 
-            {/* ================================================== */}
-            {/* BOTTOM CHAPTER COUNTER                              */}
-            {/* ================================================== */}
 
-            <motion.div
-              style={{
-                opacity: interfaceOpacity,
-              }}
-              aria-hidden="true"
-              className="
-              pointer-events-none
-              absolute
-              bottom-[5vh]
-              left-[6%]
-              right-[6%]
-              z-30
-              flex
-              items-center
-              justify-between
-            "
-            >
-              <span
-                className="
-                font-pogonia
-                text-[12px]
-                uppercase
-                tracking-[0.1em]
-                text-[#F6F0E7]/65
-              "
-              >
-                Work / Education / Learning
-              </span>
-
-              <span
-                className="
-                font-qadone
-                text-[15px]
-                text-[#E7D2B2]
-              "
-              >
-                01 — 04
-              </span>
-            </motion.div>
           </motion.div>
         </div>
 

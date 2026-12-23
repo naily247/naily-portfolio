@@ -9,6 +9,10 @@ import {
 
 import type { MotionValue } from 'motion/react';
 
+import {
+  AboutAlloySculpture,
+} from './AboutAlloySculpture';
+
 type Material = 'champagne' | 'copper' | 'titanium';
 
 type Emblem = 'stack' | 'processor' | 'interface';
@@ -200,7 +204,7 @@ function MetallicEmblem({
       aria-hidden="true"
       viewBox="0 0 128 128"
       fill="none"
-      className="aether-about-emblem"
+      className="block h-full w-full"
     >
       <defs>
         <linearGradient
@@ -362,12 +366,17 @@ function CapabilityItem({
           : undefined
       }
     >
-      <div className="aether-about-emblem-stage">
-        <MetallicEmblem
-          emblem={capability.emblem}
-          material={capability.material}
-        />
-      </div>
+<div className="aether-about-emblem-stage">
+  <AboutAlloySculpture
+    emblem={capability.emblem}
+    fallback={
+      <MetallicEmblem
+        emblem={capability.emblem}
+        material={capability.material}
+      />
+    }
+  />
+</div>
 
       <div>
         <h4 className="aether-about-capability-title font-belyga">
