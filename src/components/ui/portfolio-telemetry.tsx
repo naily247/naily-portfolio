@@ -8,15 +8,14 @@ import {
   useReducedMotion,
 } from 'motion/react';
 
-/* ============================================================
-   PORTFOLIO TELEMETRY
-   POLISHED VERSION OF THE ORIGINAL RIGHT-SIDE INDICATOR
+import styles from './PortfolioTelemetry.module.css';
 
-   Direction:
-   - Keep the same overall feel you liked
-   - No big floating card
-   - No expanded hover navigation panel
-   - Just a cleaner, taller, more visible editorial rail
+/* ============================================================
+   AETHER & ALLOY — LINEAR TELEMETRY
+
+   Precision-machined alloy navigation rail.
+   Scroll-synchronised mechanical carriage.
+   Reversible section tracking.
    ============================================================ */
 
 const telemetryStates = [
@@ -28,16 +27,84 @@ const telemetryStates = [
   { id: 'contact', number: '06', label: 'CONNECT' },
 ] as const;
 
+const RAIL_LENGTH = 160;
+const RAIL_START = 18;
+
+const STOP_INTERVAL =
+  RAIL_LENGTH / (telemetryStates.length - 1);
+
+const UPDATE_INTERVAL = 50;
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/* ============================================================
+   VISUAL SECTION DETECTION
+
+   Pinned and overlapping cinematic sections may occupy
+   the same viewport coordinates.
+
+   Prefer the section actually visible at sampled
+   viewport positions before using geometry.
+   ============================================================ */
+
+function detectVisibleSection(): number | null {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+
+  const samples = [
+    [width * 0.25, height * 0.46],
+    [width * 0.50, height * 0.46],
+    [width * 0.75, height * 0.46],
+  ];
+
+  const votes = new Map<number, number>();
+
+  for (const [x, y] of samples) {
+    let element = document.elementFromPoint(x, y);
+
+    while (element) {
+      const index = telemetryStates.findIndex(
+        (state) => state.id === element?.id,
+      );
+
+      if (index !== -1) {
+        votes.set(index, (votes.get(index) ?? 0) + 1);
+        break;
+      }
+
+      element = element.parentElement;
+    }
+  }
+
+  let bestIndex: number | null = null;
+  let bestVotes = 0;
+
+  votes.forEach((count, index) => {
+    if (count > bestVotes) {
+      bestVotes = count;
+      bestIndex = index;
+    }
+  });
+
+  // Require agreement from at least two viewport samples.
+  return bestVotes >= 2 ? bestIndex : null;
+}
+
+/* ============================================================
+   COMPONENT
+   ============================================================ */
+
 export function PortfolioTelemetry() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
+
   const [isOverDarkSurface, setIsOverDarkSurface] =
     useState(false);
 
   const reduceMotion = Boolean(useReducedMotion());
 
   /* ==========================================================
-     SECTION DETECTION — OPTIMIZED
+     SECTION TELEMETRY
      ========================================================== */
 
   useEffect(() => {
@@ -47,23 +114,22 @@ export function PortfolioTelemetry() {
       '(min-width: 1024px)',
     );
 
-    const UPDATE_INTERVAL = 50;
-
     let frameId: number | null = null;
     let timeoutId: number | null = null;
+
     let lastUpdate = -Infinity;
     let previousIndex = -1;
 
     let sectionElements: (HTMLElement | null)[] = [];
 
     const cacheSections = () => {
-      sectionElements = telemetryStates.map((state) =>
-        document.getElementById(state.id),
+      sectionElements = telemetryStates.map(
+        ({ id }) => document.getElementById(id),
       );
     };
 
     const commitIndex = (index: number) => {
-      if (previousIndex === index) return;
+      if (index === previousIndex) return;
 
       previousIndex = index;
       setActiveIndex(index);
@@ -72,14 +138,22 @@ export function PortfolioTelemetry() {
     const updateActiveSection = () => {
       if (!desktopQuery.matches) return;
 
-      if (sectionElements.some((element) =>
-        !element || !element.isConnected
-      )) {
+      // Prevent an incorrect initial chapter.
+      if (window.scrollY <= 2) {
+        commitIndex(0);
+        return;
+      }
+
+      if (
+        sectionElements.some(
+          (element) => !element || !element.isConnected,
+        )
+      ) {
         cacheSections();
       }
 
       const viewportHeight = window.innerHeight;
-      const viewportReference = viewportHeight * 0.46;
+      const reference = viewportHeight * 0.46;
 
       const sections = sectionElements.map(
         (element, index) => {
@@ -97,33 +171,45 @@ export function PortfolioTelemetry() {
 
       const aboutSection = sections[1];
 
+      // Preserve the original Hero boundary.
       if (
         aboutSection &&
-        aboutSection.top > viewportReference
+        aboutSection.top > reference
       ) {
         commitIndex(0);
         return;
       }
 
+      const visibleIndex = detectVisibleSection();
+
+      if (visibleIndex !== null) {
+        commitIndex(visibleIndex);
+        return;
+      }
+
+      /* Geometry fallback for decorative overlays,
+         non-interactive surfaces and transition frames. */
+
       let bestIndex = 0;
-      let bestDistance = Number.POSITIVE_INFINITY;
+      let bestDistance = Infinity;
 
       for (const section of sections) {
         if (!section) continue;
 
-        const isAroundViewport =
-          section.bottom > 0 &&
-          section.top < viewportHeight;
+        if (
+          section.bottom <= 0 ||
+          section.top >= viewportHeight
+        ) {
+          continue;
+        }
 
-        if (!isAroundViewport) continue;
-
-        const sectionReference = Math.min(
-          Math.max(viewportReference, section.top),
+        const nearestPoint = Math.min(
+          Math.max(reference, section.top),
           section.bottom,
         );
 
         const distance = Math.abs(
-          sectionReference - viewportReference,
+          nearestPoint - reference,
         );
 
         if (distance < bestDistance) {
@@ -132,11 +218,12 @@ export function PortfolioTelemetry() {
         }
       }
 
-      if (bestDistance === Number.POSITIVE_INFINITY) {
+      if (bestDistance === Infinity) {
         for (const section of sections) {
-          if (!section) continue;
-
-          if (section.top <= viewportReference) {
+          if (
+            section &&
+            section.top <= reference
+          ) {
             bestIndex = section.index;
           }
         }
@@ -166,7 +253,8 @@ export function PortfolioTelemetry() {
         return;
       }
 
-      const elapsed = performance.now() - lastUpdate;
+      const elapsed =
+        performance.now() - lastUpdate;
 
       if (elapsed >= UPDATE_INTERVAL) {
         queueFrame();
@@ -199,6 +287,11 @@ export function PortfolioTelemetry() {
       { passive: true },
     );
 
+    window.addEventListener(
+      'pageshow',
+      handleResize,
+    );
+
     desktopQuery.addEventListener(
       'change',
       handleResize,
@@ -212,6 +305,11 @@ export function PortfolioTelemetry() {
 
       window.removeEventListener(
         'resize',
+        handleResize,
+      );
+
+      window.removeEventListener(
+        'pageshow',
         handleResize,
       );
 
@@ -229,21 +327,19 @@ export function PortfolioTelemetry() {
       }
     };
   }, []);
+
   /* ==========================================================
-     SURFACE THEME DETECTION
-     Preserved from your current system
+     EXISTING SURFACE THEME INTEGRATION
      ========================================================== */
 
   useEffect(() => {
-    const handleSurfaceTheme = (
-      event: Event,
-    ) => {
+    const handleSurfaceTheme = (event: Event) => {
       const surfaceEvent = event as CustomEvent<{
         isDark: boolean;
       }>;
 
       setIsOverDarkSurface(
-        surfaceEvent.detail.isDark,
+        Boolean(surfaceEvent.detail?.isDark),
       );
     };
 
@@ -261,12 +357,12 @@ export function PortfolioTelemetry() {
   }, []);
 
   /* ==========================================================
-     NAVIGATION
-     Small interactivity kept subtle
+     EXISTING SECTION NAVIGATION
      ========================================================== */
 
   const goToSection = (id: string) => {
     const element = document.getElementById(id);
+
     if (!element) return;
 
     const top =
@@ -282,214 +378,50 @@ export function PortfolioTelemetry() {
   if (!mounted) return null;
 
   const active = telemetryStates[activeIndex];
-  const stopCount = telemetryStates.length;
-  const progress =
-    activeIndex / (stopCount - 1);
 
-  const palette = isOverDarkSurface
-    ? {
-        text: 'rgba(241,221,224,0.88)',
-        muted: 'rgba(241,221,224,0.48)',
-        number: 'rgba(232,169,188,0.96)',
-        line: 'rgba(241,221,224,0.22)',
-        glow: 'rgba(232,169,188,0.42)',
-        dot: '#F1DDE0',
-        activeDot: '#F1DDE0',
-        activeRing: 'rgba(232,169,188,0.95)',
-      }
-    : {
-        text: 'rgba(63,41,59,0.78)',
-        muted: 'rgba(109,18,63,0.24)',
-        number: 'rgba(166,76,97,0.96)',
-        line: 'rgba(166,76,97,0.22)',
-        glow: 'rgba(166,76,97,0.24)',
-        dot: 'rgba(166,76,97,0.38)',
-        activeDot: '#A64C61',
-        activeRing: 'rgba(166,76,97,0.85)',
-      };
+  const carriageY =
+    RAIL_START + activeIndex * STOP_INTERVAL;
 
   return (
-    <motion.aside
-      aria-label="Portfolio section indicator"
-      initial={
-        reduceMotion
-          ? false
-          : { opacity: 0, x: 10 }
+    <aside
+      aria-label="Portfolio section navigation"
+      className={styles.telemetry}
+      data-surface={
+        isOverDarkSurface ? 'dark' : 'light'
       }
-      animate={{ opacity: 1, x: 0 }}
-      transition={{
-        duration: reduceMotion ? 0 : 0.45,
-        ease: [0.22, 1, 0.36, 1],
-        delay: reduceMotion ? 0 : 0.35,
-      }}
-      className="
-        pointer-events-none
-        fixed
-        right-5
-        top-1/2
-        z-40
-        hidden
-        -translate-y-1/2
-        lg:block
-        xl:right-7
-      "
     >
-      <div className="relative h-[172px] w-[108px]">
-        {/* ==============================================
-            ACTIVE TEXT BLOCK
-           ============================================== */}
+      <motion.div
+        className={styles.instrument}
+        initial={
+          reduceMotion
+            ? false
+            : { opacity: 0, x: 10 }
+        }
+        animate={{ opacity: 1, x: 0 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.45,
+          delay: reduceMotion ? 0 : 0.35,
+          ease: EASE,
+        }}
+      >
+        {/* MACHINED RAIL HOUSING */}
 
         <div
-          className="
-            absolute
-            right-[24px]
-            top-1/2
-            -translate-y-1/2
-            text-right
-          "
+          aria-hidden="true"
+          className={styles.railHousing}
         >
-          <AnimatePresence
-            mode="wait"
-            initial={false}
-          >
-            <motion.div
-              key={active.id}
-              initial={
-                reduceMotion
-                  ? false
-                  : { opacity: 0, y: 8 }
-              }
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.24,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <div
-                className="
-                  font-pogonia
-                  text-[12px]
-                  font-medium
-                  tracking-[0.22em]
-                "
-                style={{
-                  color: palette.number,
-                }}
-              >
-                {active.number}
-              </div>
+          <div className={styles.railChannel} />
 
-              <div
-                className="
-                  mt-[5px]
-                  font-pogonia
-                  text-[10px]
-                  uppercase
-                  leading-none
-                  tracking-[0.34em]
-                "
-                style={{
-                  color: palette.text,
-                }}
-              >
-                {active.label}
-              </div>
-            </motion.div>
-          </AnimatePresence>
+          <div className={styles.railHighlight} />
         </div>
 
-        {/* ==============================================
-            RAIL GLOW
-           ============================================== */}
-
-        <div
-          aria-hidden="true"
-          className="
-            absolute
-            right-[4px]
-            top-1/2
-            h-[138px]
-            w-[18px]
-            -translate-y-1/2
-            rounded-full
-            blur-[10px]
-          "
-          style={{
-            background: `linear-gradient(
-              to bottom,
-              transparent 0%,
-              ${palette.glow} 18%,
-              ${palette.glow} 82%,
-              transparent 100%
-            )`,
-            opacity: 0.8,
-          }}
-        />
-
-        {/* ==============================================
-            MAIN RAIL
-           ============================================== */}
-
-        <div
-          className="
-            absolute
-            right-[12px]
-            top-1/2
-            h-[138px]
-            w-[1.5px]
-            -translate-y-1/2
-            rounded-full
-          "
-          style={{
-            backgroundColor: palette.line,
-          }}
-        />
-
-        {/* ==============================================
-            ACTIVE SEGMENT
-           ============================================== */}
-
-        <motion.div
-          aria-hidden="true"
-          className="
-            absolute
-            right-[12px]
-            w-[1.5px]
-            -translate-x-1/2
-            rounded-full
-          "
-          animate={{
-            top: `calc(${progress * 138}px + ${
-              (172 - 138) / 2
-            }px)`,
-            height: '34px',
-          }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.34,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          style={{
-            background: `linear-gradient(
-              to bottom,
-              transparent 0%,
-              ${palette.activeRing} 28%,
-              ${palette.activeRing} 72%,
-              transparent 100%
-            )`,
-            boxShadow: `0 0 12px ${palette.glow}`,
-          }}
-        />
-
-        {/* ==============================================
-            STOPS / DOTS
-           ============================================== */}
+        {/* CALIBRATED SECTION STOPS */}
 
         {telemetryStates.map((state, index) => {
           const isActive = index === activeIndex;
+
           const y =
-            ((138 / (stopCount - 1)) * index) +
-            (172 - 138) / 2;
+            RAIL_START + index * STOP_INTERVAL;
 
           return (
             <button
@@ -497,54 +429,94 @@ export function PortfolioTelemetry() {
               type="button"
               title={state.label}
               aria-label={`Go to ${state.label}`}
+              aria-current={
+                isActive ? 'location' : undefined
+              }
+              className={styles.stopButton}
+              data-active={isActive}
+              style={{ top: y }}
               onClick={() => goToSection(state.id)}
-              className="
-                pointer-events-auto
-                absolute
-                right-[4px]
-                h-[16px]
-                w-[16px]
-                -translate-y-1/2
-                rounded-full
-                border-0
-                bg-transparent
-                p-0
-                outline-none
-              "
-              style={{
-                top: `${y}px`,
-              }}
             >
-              <motion.span
-                aria-hidden="true"
-                className="
-                  absolute
-                  left-1/2
-                  top-1/2
-                  block
-                  -translate-x-1/2
-                  -translate-y-1/2
-                  rounded-full
-                "
-                animate={{
-                  width: isActive ? 8 : 4,
-                  height: isActive ? 8 : 4,
-                  backgroundColor: isActive
-                    ? palette.activeDot
-                    : palette.dot,
-                  boxShadow: isActive
-                    ? `0 0 0 4px ${palette.glow}, 0 0 12px ${palette.glow}`
-                    : '0 0 0 0 transparent',
-                }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.25,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              />
+              <span className={styles.stopTick} />
+
+              <span className={styles.stopSocket}>
+                <span className={styles.stopCore} />
+              </span>
             </button>
           );
         })}
-      </div>
-    </motion.aside>
+
+        {/* SCROLL-SYNCHRONISED CARRIAGE */}
+
+        <motion.div
+          className={styles.carriageAssembly}
+          initial={false}
+          animate={{ y: carriageY }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.42,
+            ease: EASE,
+          }}
+        >
+          {/* ACTIVE CHAPTER READOUT */}
+
+          <div className={styles.readout}>
+            <AnimatePresence
+              mode="wait"
+              initial={false}
+            >
+              <motion.div
+                key={active.id}
+                className={styles.readoutContent}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, y: 4 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -4 }
+                }
+                transition={{
+                  duration: reduceMotion ? 0 : 0.18,
+                  ease: EASE,
+                }}
+              >
+                <span className={styles.chapterNumber}>
+                  {active.number}
+                </span>
+
+                <span className={styles.chapterLabel}>
+                  {active.label}
+                </span>
+              </motion.div>
+            </AnimatePresence>
+
+            <span
+              aria-hidden="true"
+              className={styles.readoutConnector}
+            />
+          </div>
+
+          {/* POLISHED METALLIC CARRIAGE */}
+
+          <div
+            aria-hidden="true"
+            className={styles.carriage}
+          >
+            <span
+              className={styles.carriageBevel}
+            />
+
+            <div className={styles.carriageInsert}>
+              <span
+                className={styles.indicatorLight}
+              />
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </aside>
   );
 }

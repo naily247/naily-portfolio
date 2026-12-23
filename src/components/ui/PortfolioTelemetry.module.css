@@ -1,0 +1,540 @@
+/* ============================================================
+   AETHER & ALLOY — LINEAR TELEMETRY
+
+   MATERIALS
+   Champagne titanium / polished copper / graphite
+
+   Compact precision-engineered navigation instrument.
+   ============================================================ */
+
+.telemetry {
+  --rail-height: 176px;
+  --instrument-height: 196px;
+  --rail-axis: 14px;
+
+  /* Light environment */
+
+  --label-color: #514237;
+  --number-color: #85553a;
+
+  --rail-edge: #887767;
+  --rail-shadow: rgba(57, 39, 26, 0.22);
+
+  --tick-color: #9d8a76;
+  --socket-edge: #93806c;
+  --socket-interior: #514339;
+
+  --rail-material: linear-gradient(
+    90deg,
+    #6c6053 0%,
+    #beb09c 12%,
+    #f4ead8 26%,
+    #d4c5af 42%,
+    #a89a87 63%,
+    #e7dac7 78%,
+    #756858 100%
+  );
+
+  --connector-material: linear-gradient(
+    90deg,
+    transparent,
+    #9f856c 65%,
+    #b89c7b
+  );
+
+  --readout-shadow:
+    0 1px 0 rgba(255, 249, 232, 0.56);
+
+  position: fixed;
+  z-index: 40;
+
+  top: 50%;
+  right: clamp(16px, 1.8vw, 32px);
+
+  width: 138px;
+
+  transform: translateY(-50%);
+
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ============================================================
+   DARK ENVIRONMENT
+   ============================================================ */
+
+.telemetry[data-surface='dark'] {
+  --label-color: #e2d6c7;
+  --number-color: #e6b58e;
+
+  --rail-edge: #81705d;
+  --rail-shadow: rgba(0, 0, 0, 0.6);
+
+  --tick-color: #9d8b73;
+  --socket-edge: #b3a088;
+  --socket-interior: #1e1916;
+
+  --rail-material: linear-gradient(
+    90deg,
+    #392e25 0%,
+    #80705d 14%,
+    #e8d7b9 29%,
+    #b7a184 43%,
+    #74614e 65%,
+    #c6b394 81%,
+    #44372d 100%
+  );
+
+  --connector-material: linear-gradient(
+    90deg,
+    transparent,
+    #968069 65%,
+    #d4ad83
+  );
+
+  --readout-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+/* ============================================================
+   INSTRUMENT DIMENSIONS
+   ============================================================ */
+
+.instrument {
+  position: relative;
+
+  width: 100%;
+  height: var(--instrument-height);
+
+  isolation: isolate;
+}
+
+/* ============================================================
+   PRECISION-CUT TITANIUM RAIL
+
+   External metallic casing with a recessed channel.
+   ============================================================ */
+
+.railHousing {
+  position: absolute;
+
+  top: 10px;
+  right: calc(var(--rail-axis) - 4px);
+
+  width: 8px;
+  height: var(--rail-height);
+
+  overflow: hidden;
+
+  border: 1px solid var(--rail-edge);
+  border-radius: 5px;
+
+  background: var(--rail-material);
+
+  box-shadow:
+    1px 2px 4px var(--rail-shadow),
+    inset 1px 0 1px rgba(255, 255, 255, 0.65),
+    inset -1px 0 1px rgba(41, 30, 23, 0.36);
+
+  transition:
+    background 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Fine brushed metallic grain */
+
+.railHousing::before {
+  content: '';
+
+  position: absolute;
+  inset: 0;
+
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    rgba(255, 255, 255, 0.07) 1px,
+    rgba(45, 33, 22, 0.07) 2px,
+    transparent 3px
+  );
+
+  pointer-events: none;
+}
+
+/* Recessed central rail */
+
+.railChannel {
+  position: absolute;
+
+  top: 4px;
+  bottom: 4px;
+
+  left: 50%;
+
+  width: 2px;
+
+  transform: translateX(-50%);
+
+  border-radius: 2px;
+
+  background: linear-gradient(
+    90deg,
+    #211a15,
+    #544638
+  );
+
+  box-shadow:
+    1px 0 0 rgba(255, 238, 211, 0.42),
+    -1px 0 0 rgba(30, 21, 15, 0.22);
+}
+
+/* Narrow studio reflection */
+
+.railHighlight {
+  position: absolute;
+
+  top: 3px;
+  bottom: 3px;
+  left: 1px;
+
+  width: 1px;
+
+  border-radius: 2px;
+
+  background: linear-gradient(
+    180deg,
+    transparent,
+    #fff0d5 18%,
+    rgba(255, 255, 255, 0.24) 48%,
+    #d4c1a4 80%,
+    transparent
+  );
+}
+
+/* ============================================================
+   MECHANICAL SECTION STOPS
+   ============================================================ */
+
+.stopButton {
+  position: absolute;
+
+  right: 0;
+
+  width: 28px;
+  height: 30px;
+
+  transform: translateY(-50%);
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 4px;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stopButton:focus-visible {
+  outline: 1px solid var(--number-color);
+  outline-offset: 1px;
+}
+
+/* Chapter calibration mark */
+
+.stopTick {
+  position: absolute;
+
+  top: 50%;
+  left: 0;
+
+  width: 6px;
+  height: 1px;
+
+  transform: translateY(-50%);
+
+  background: var(--tick-color);
+
+  opacity: 0.65;
+
+  transition:
+    opacity 180ms ease,
+    width 180ms ease;
+}
+
+.stopButton:hover .stopTick,
+.stopButton:focus-visible .stopTick {
+  width: 9px;
+  opacity: 1;
+}
+
+/* Recessed socket */
+
+.stopSocket {
+  width: 8px;
+  height: 8px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid var(--socket-edge);
+  border-radius: 50%;
+
+  background: linear-gradient(
+    135deg,
+    #34291f,
+    #a18d76 48%,
+    #e6d4b9 80%
+  );
+
+  box-shadow:
+    0 1px 1px var(--rail-shadow),
+    inset 0 1px 1px rgba(29, 20, 14, 0.65);
+
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.stopCore {
+  width: 3px;
+  height: 3px;
+
+  border-radius: 50%;
+
+  background: var(--socket-interior);
+
+  box-shadow:
+    0 1px 0 rgba(255, 236, 204, 0.4);
+}
+
+.stopButton:hover .stopSocket,
+.stopButton:focus-visible .stopSocket {
+  transform: scale(1.2);
+
+  border-color: #e1b88a;
+}
+
+/* ============================================================
+   ACTIVE MECHANICAL CARRIAGE
+
+   The moving assembly rides on the fixed vertical rail.
+   ============================================================ */
+
+.carriageAssembly {
+  position: absolute;
+
+  top: 0;
+  right: 0;
+
+  width: 100%;
+  height: 0;
+
+  z-index: 2;
+
+  pointer-events: none;
+}
+
+.carriage {
+  position: absolute;
+
+  top: 0;
+  right: calc(var(--rail-axis) - 11px);
+
+  width: 22px;
+  height: 28px;
+
+  transform: translateY(-50%);
+
+  overflow: hidden;
+
+  border: 1px solid #79543b;
+  border-radius: 5px;
+
+  background: linear-gradient(
+    115deg,
+    #533326 0%,
+    #93664a 12%,
+    #d4a57c 23%,
+    #fff0cc 36%,
+    #c99c71 45%,
+    #94603f 60%,
+    #d9ad84 78%,
+    #805035 91%,
+    #4c3023 100%
+  );
+
+  box-shadow:
+    2px 3px 5px rgba(35, 23, 17, 0.38),
+    inset 1px 1px 1px rgba(255, 242, 212, 0.65),
+    inset -1px -1px 1px rgba(51, 30, 18, 0.5);
+}
+
+/* Polished perimeter bevel */
+
+.carriageBevel {
+  position: absolute;
+  inset: 2px;
+
+  border: 1px solid rgba(255, 230, 195, 0.7);
+  border-radius: 3px;
+
+  box-shadow:
+    inset 0 -1px 0 rgba(53, 31, 19, 0.65);
+}
+
+/* Dark graphite mechanical insert */
+
+.carriageInsert {
+  position: absolute;
+
+  inset: 5px 4px;
+
+  display: grid;
+  place-items: center;
+
+  overflow: hidden;
+
+  border: 1px solid #63442f;
+  border-radius: 2px;
+
+  background: linear-gradient(
+    145deg,
+    #171512,
+    #46382c 48%,
+    #1d1915
+  );
+
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 224, 184, 0.48);
+}
+
+/* Restrained warm illumination */
+
+.indicatorLight {
+  width: 7px;
+  height: 2px;
+
+  border-radius: 1px;
+
+  background: linear-gradient(
+    90deg,
+    #cf9b62,
+    #fff1cc 48%,
+    #d6ae79
+  );
+
+  box-shadow:
+    0 0 3px rgba(255, 222, 169, 0.68),
+    0 0 7px rgba(255, 198, 125, 0.22);
+}
+
+/* ============================================================
+   METALLIC CHAPTER READOUT
+
+   Travels with the carriage rather than remaining
+   disconnected at the middle of the rail.
+   ============================================================ */
+
+.readout {
+  position: absolute;
+
+  top: 0;
+  right: 39px;
+
+  display: flex;
+  align-items: center;
+
+  min-width: 90px;
+
+  transform: translateY(-50%);
+
+  text-align: right;
+}
+
+.readoutContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  gap: 5px;
+
+  width: 100%;
+
+  font-family: var(--font-pogonia), sans-serif;
+}
+
+.chapterNumber {
+  color: var(--number-color);
+
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+
+  text-shadow: var(--readout-shadow);
+
+  transition: color 280ms ease;
+}
+
+.chapterLabel {
+  color: var(--label-color);
+
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+
+  text-shadow: var(--readout-shadow);
+
+  white-space: nowrap;
+
+  transition: color 280ms ease;
+}
+
+/* Precision alignment between chapter readout and carriage */
+
+.readoutConnector {
+  position: absolute;
+
+  top: 50%;
+  right: -14px;
+
+  width: 10px;
+  height: 1px;
+
+  background: var(--connector-material);
+
+  transform: translateY(-50%);
+}
+
+/* ============================================================
+   RESPONSIVE BEHAVIOUR
+
+   Preserve the original desktop-only visibility.
+   ============================================================ */
+
+@media (max-width: 1023px) {
+  .telemetry {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .telemetry *,
+  .telemetry *::before,
+  .telemetry *::after {
+    transition-duration: 0s !important;
+  }
+}

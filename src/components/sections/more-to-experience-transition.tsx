@@ -195,12 +195,6 @@ function PurpleAtmosphere({
   progress: MotionValue<number>;
 }) {
 
-  const numberX = useTransform(
-    progress,
-    [0, 1],
-    [100, -120],
-  );
-
   const roseDrift = useTransform(
     progress,
     [0, 1],
@@ -369,26 +363,33 @@ function PurpleAtmosphere({
         }}
       />
 
-      {/* BACKGROUND SECTION NUMBER — 03 / EXPERIENCE */}
+{/* ==========================================================
+    ROSE ALLOY — MICROSCOPIC SURFACE GRAIN
 
-      <motion.div
-        style={{ x: numberX }}
-        className="
-    absolute z-[1]
-    right-[-3vw] top-1/2
-    -translate-y-1/2
-    select-none
-    font-qadone
-    text-[clamp(15rem,37vw,38rem)]
-    leading-none
-    tracking-[-0.09em]
-    text-[#F6F0E7]/[0.025]
+    Retains the distinct Experience atmosphere while
+    introducing the shared Aether & Alloy material language.
+    ========================================================== */}
+
+<div
+  aria-hidden="true"
+  className="
+    pointer-events-none
+    absolute
+    inset-0
+    opacity-[0.14]
   "
-      >
-        03
-      </motion.div>
-
-
+  style={{
+    background: `
+      repeating-linear-gradient(
+        105deg,
+        transparent 0px,
+        transparent 3px,
+        rgba(231, 210, 178, 0.065) 4px,
+        transparent 5px
+      )
+    `,
+  }}
+/>
 
       {/* EDGE DEPTH */}
 
@@ -1000,7 +1001,7 @@ function StaticExperience() {
     >
       <div className="mx-auto max-w-[1300px]">
         <p className="font-pogonia text-[13px] uppercase tracking-[0.1em]">
-          03 / Experience
+          Experience
         </p>
 
         <h2 className="mt-6 font-belyga text-[clamp(3.5rem,7vw,7rem)]">
@@ -1418,17 +1419,17 @@ export function MoreToExperienceTransition() {
                   'radial-gradient(ellipse 76% 84% at 50% 50%, black 45%, rgba(0,0,0,0.85) 70%, transparent 100%)',
               }}
             >
-              <PlexusNetworkSpin
-                background="transparent"
-                baseColor="#AC6944"
-                nodeColor="#E7D2B2"
-                speed={44}
-                scale={200}
-                density={1200}
-                linkDistance={22}
-                depth={100}
-                hover={30}
-              />
+<PlexusNetworkSpin
+  background="transparent"
+  baseColor="#B98765"
+  nodeColor="#E7D2B2"
+  speed={44}
+  scale={200}
+  density={900}
+  linkDistance={22}
+  depth={100}
+  hover={30}
+/>
             </motion.div>
 
             {/* ================================================== */}
@@ -1456,20 +1457,35 @@ export function MoreToExperienceTransition() {
 
 
 
-              <div className="flex items-center justify-end">
-                <span
-                  className="
-      font-pogonia
-      text-[12px]
-      uppercase
-      tracking-[0.14em]
-      text-[#F6F0E7]/75
-      sm:text-[14px]
+<div className="w-full">
+  <div className="flex items-center justify-between">
+    <span
+      className="
+        font-pogonia
+        text-[11px]
+        font-medium
+        uppercase
+        tracking-[0.17em]
+        text-[#E7D2B2]
+      "
+    >
+      Experience
+    </span>
+  </div>
+
+  <div
+    aria-hidden="true"
+    className="
+      mt-4
+      h-px
+      w-full
+      bg-gradient-to-r
+      from-[#E7D2B2]/45
+      via-[#E7D2B2]/20
+      to-transparent
     "
-                >
-                  03 / Experience
-                </span>
-              </div>
+  />
+</div>
 
 
               <div className="relative flex-1 content-center">
