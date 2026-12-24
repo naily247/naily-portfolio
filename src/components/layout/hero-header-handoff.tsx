@@ -1,26 +1,17 @@
-
 'use client';
+
+import './hero-living-matter.css';
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 
 /* ============================================================
+   AETHER & ALLOY — LIVING MATTER
+
    HERO → HEADER
    SIGNATURE + SPECTACLES SCROLL HANDOFF
-
-   Signature:
-   Hero → left header identity
-
-   Spectacles:
-   Hero → Let's talk button (bottom-right edge)
-
-   Both animations are scroll-driven and reversible.
    ============================================================ */
-
-// ============================================================
-// ORIGINAL ARTWORK — DO NOT REPLACE
-// ============================================================
 
 const SIGNATURE =
   '/images/naily-signature-ink-v2.png';
@@ -28,39 +19,31 @@ const SIGNATURE =
 const GLASSES =
   '/images/naily-signature-glasses-v2.png';
 
-// ============================================================
-// SCROLL TIMELINE
-// Matches the morphing header navigation.
-// ============================================================
+/* ============================================================
+   SCROLL TIMELINE
+   ============================================================ */
 
 const START = 0.78;
 const FINISH = 0.96;
 
-// ============================================================
-// GLASSES — FINAL HEADER APPEARANCE
-// ============================================================
+/* ============================================================
+   APPROVED HEADER SPECTACLE POSITION
+   ============================================================ */
 
-// Preserve the approved image canvas dimensions.
 const GLASSES_WIDTH = 550;
 const GLASSES_HEIGHT = 390;
 
-// Fine positioning, in pixels.
-// Positive X = right; positive Y = down.
 const GLASSES_X = 2;
 const GLASSES_Y = 0;
 
-// Canvas anchor relative to Let's talk's bottom-right corner.
-// Higher X anchor = canvas moves left.
-// Higher Y anchor = canvas moves up.
 const GLASSES_ANCHOR_X = 0.28;
 const GLASSES_ANCHOR_Y = 0.50;
 
-// Gentle hanging tilt.
 const GLASSES_ROTATION = -12;
 
-// ============================================================
-// TYPES
-// ============================================================
+/* ============================================================
+   TYPES
+   ============================================================ */
 
 type Box = {
   x: number;
@@ -69,9 +52,9 @@ type Box = {
   height: number;
 };
 
-// ============================================================
-// HELPERS
-// ============================================================
+/* ============================================================
+   HELPERS
+   ============================================================ */
 
 const clamp = (value: number) =>
   Math.max(0, Math.min(1, value));
@@ -84,6 +67,7 @@ const lerp = (
 
 const ease = (value: number) => {
   const t = clamp(value);
+
   return t * t * (3 - 2 * t);
 };
 
@@ -109,9 +93,9 @@ const interpolate = (
   height: lerp(from.height, to.height, progress),
 });
 
-// ============================================================
-// COMPONENT
-// ============================================================
+/* ============================================================
+   COMPONENT
+   ============================================================ */
 
 export function HeroHeaderHandoff() {
   const [mounted, setMounted] = useState(false);
@@ -123,9 +107,9 @@ export function HeroHeaderHandoff() {
   useEffect(() => {
     if (!mounted) return;
 
-    // --------------------------------------------------------
-    // DOM REFERENCES
-    // --------------------------------------------------------
+    /* ========================================================
+       DOM REFERENCES
+       ======================================================== */
 
     const hero = document.querySelector<HTMLElement>(
       '[data-portfolio-hero]',
@@ -179,9 +163,9 @@ export function HeroHeaderHandoff() {
       return;
     }
 
-    // --------------------------------------------------------
-    // VIEWPORT PREFERENCES
-    // --------------------------------------------------------
+    /* ========================================================
+       VIEWPORT PREFERENCES
+       ======================================================== */
 
     const desktop = window.matchMedia(
       '(min-width: 1024px)',
@@ -196,28 +180,152 @@ export function HeroHeaderHandoff() {
     let cachedSignature: Box | null = null;
     let cachedGlasses: Box | null = null;
 
-    // --------------------------------------------------------
-    // VISIBILITY
-    // --------------------------------------------------------
+    /* ========================================================
+       WEIGHTED SPECTACLE RESPONSE
+       ======================================================== */
+
+    let swingFrame = 0;
+    let swingAngle = 0;
+    let swingVelocity = 0;
+    let swingTime = 0;
+
+    const originalGlassesRotate =
+      glassesSource.style.rotate;
+
+    const originalGlassesOrigin =
+      glassesSource.style.transformOrigin;
+
+    glassesSource.style.transformOrigin =
+      '55% 12%';
+
+    const resetSwing = () => {
+      if (swingFrame) {
+        cancelAnimationFrame(swingFrame);
+      }
+
+      swingFrame = 0;
+      swingAngle = 0;
+      swingVelocity = 0;
+      swingTime = 0;
+
+      glassesSource.style.rotate =
+        originalGlassesRotate;
+    };
+
+    const animateSwing = (time: number) => {
+      swingFrame = 0;
+
+      if (
+        reducedMotion.matches ||
+        !desktop.matches ||
+        document.hidden ||
+        glassesLayer.style.visibility === 'hidden'
+      ) {
+        resetSwing();
+        return;
+      }
+
+      const dt = swingTime
+        ? Math.min(
+            (time - swingTime) / 1000,
+            0.032,
+          )
+        : 1 / 60;
+
+      swingTime = time;
+
+      const acceleration =
+        -24 * swingAngle -
+        3.8 * swingVelocity;
+
+      swingVelocity += acceleration * dt;
+
+      swingAngle += swingVelocity * dt;
+
+      glassesSource.style.rotate =
+        `${swingAngle}deg`;
+
+      if (
+        Math.abs(swingAngle) > 0.025 ||
+        Math.abs(swingVelocity) > 0.025
+      ) {
+        swingFrame =
+          requestAnimationFrame(animateSwing);
+      } else {
+        resetSwing();
+      }
+    };
+
+    const nudgeGlasses = (
+      event: PointerEvent,
+    ) => {
+      if (
+        reducedMotion.matches ||
+        !desktop.matches ||
+        event.pointerType === 'touch' ||
+        glassesLayer.style.visibility === 'hidden'
+      ) {
+        return;
+      }
+
+      const bounds =
+        glassesSource.getBoundingClientRect();
+
+      const center =
+        bounds.left + bounds.width / 2;
+
+      const direction =
+        event.clientX < center ? -1 : 1;
+
+      swingVelocity = Math.max(
+        -32,
+        Math.min(
+          32,
+          swingVelocity + direction * 23,
+        ),
+      );
+
+      if (!swingFrame) {
+        swingTime = 0;
+
+        swingFrame =
+          requestAnimationFrame(animateSwing);
+      }
+    };
+
+    /* ========================================================
+       VISIBILITY
+       ======================================================== */
 
     const showOriginals = () => {
-      signatureSource.style.visibility = 'visible';
-      glassesLayer.style.visibility = 'visible';
+      signatureSource.style.visibility =
+        'visible';
+
+      glassesLayer.style.visibility =
+        'visible';
     };
 
     const hideOriginals = () => {
-      signatureSource.style.visibility = 'hidden';
-      glassesLayer.style.visibility = 'hidden';
+      resetSwing();
+
+      signatureSource.style.visibility =
+        'hidden';
+
+      glassesLayer.style.visibility =
+        'hidden';
     };
 
     const hideTravelers = () => {
-      signatureTraveler.style.visibility = 'hidden';
-      glassesTraveler.style.visibility = 'hidden';
+      signatureTraveler.style.visibility =
+        'hidden';
+
+      glassesTraveler.style.visibility =
+        'hidden';
     };
 
-    // --------------------------------------------------------
-    // PLACE A TRAVELING ARTWORK LAYER
-    // --------------------------------------------------------
+    /* ========================================================
+       PLACE TRAVELLING ARTWORK
+       ======================================================== */
 
     const place = (
       element: HTMLElement,
@@ -226,16 +334,22 @@ export function HeroHeaderHandoff() {
     ) => {
       element.style.left = `${rect.x}px`;
       element.style.top = `${rect.y}px`;
-      element.style.width = `${rect.width}px`;
-      element.style.height = `${rect.height}px`;
+
+      element.style.width =
+        `${rect.width}px`;
+
+      element.style.height =
+        `${rect.height}px`;
+
       element.style.transform =
         `rotate(${rotation}deg)`;
+
       element.style.visibility = 'visible';
     };
 
-    // --------------------------------------------------------
-    // SINGLE SCROLL UPDATE
-    // --------------------------------------------------------
+    /* ========================================================
+       SINGLE SCROLL UPDATE
+       ======================================================== */
 
     const update = () => {
       frameId = 0;
@@ -245,14 +359,17 @@ export function HeroHeaderHandoff() {
         !reducedMotion.matches;
 
       if (!enabled) {
+        resetSwing();
+
         showOriginals();
         hideTravelers();
+
         return;
       }
 
-      // ------------------------------------------------------
-      // HERO SCROLL PROGRESS
-      // ------------------------------------------------------
+      /* ------------------------------------------------------
+         HERO SCROLL PROGRESS
+         ------------------------------------------------------ */
 
       const heroRect =
         hero.getBoundingClientRect();
@@ -270,55 +387,68 @@ export function HeroHeaderHandoff() {
         (progress - START) / (FINISH - START),
       );
 
-      // ------------------------------------------------------
-      // BEFORE HANDOFF — ORIGINAL HERO ARTWORK
-      // ------------------------------------------------------
+      /* ------------------------------------------------------
+         BEFORE HANDOFF
+         ------------------------------------------------------ */
 
       if (progress < START) {
         showOriginals();
         hideTravelers();
 
-        // Capture the original positions before movement.
         cachedSignature =
           measure(signatureSource);
 
+        // Measure the original resting geometry,
+        // not the temporarily rotated bounding box.
+
+        const currentRotate =
+          glassesSource.style.rotate;
+
+        glassesSource.style.rotate =
+          originalGlassesRotate;
+
         cachedGlasses =
           measure(glassesSource);
+
+        glassesSource.style.rotate =
+          currentRotate;
 
         return;
       }
 
-      // Fallback for direct loads at a saved scroll position.
+      /* ------------------------------------------------------
+         DIRECT LOAD FALLBACK
+         ------------------------------------------------------ */
+
       if (!cachedSignature || !cachedGlasses) {
         cachedSignature =
           measure(signatureSource);
 
+        const currentRotate =
+          glassesSource.style.rotate;
+
+        glassesSource.style.rotate =
+          originalGlassesRotate;
+
         cachedGlasses =
           measure(glassesSource);
+
+        glassesSource.style.rotate =
+          currentRotate;
       }
 
-      // ------------------------------------------------------
-      // DESTINATION 01 — HEADER SIGNATURE
-      // ------------------------------------------------------
+      /* ------------------------------------------------------
+         DESTINATION 01 — HEADER SIGNATURE
+         ------------------------------------------------------ */
 
       const signatureDestination =
         measure(signatureTarget);
 
-      // ------------------------------------------------------
-      // DESTINATION 02 — LET'S TALK BUTTON
-      // ------------------------------------------------------
+      /* ------------------------------------------------------
+         DESTINATION 02 — LET'S TALK BUTTON
+         ------------------------------------------------------ */
 
-      /*
-        The portal is fixed to the viewport, so
-        getBoundingClientRect() already provides
-        the correct coordinate system.
-
-        We anchor the glasses canvas to the
-        button's bottom-right edge.
-      */
-
-      const button =
-        measure(contactTarget);
+      const button = measure(contactTarget);
 
       const glassesDestination: Box = {
         x:
@@ -337,20 +467,28 @@ export function HeroHeaderHandoff() {
         height: GLASSES_HEIGHT,
       };
 
-      // ------------------------------------------------------
-      // ANIMATION PROGRESS
-      // ------------------------------------------------------
+      /* ------------------------------------------------------
+         SIGNATURE MATERIAL RESPONSE
+         ------------------------------------------------------ */
 
       const signatureT = ease(raw);
 
-      // Spectacles start just after the signature.
+      signatureTraveler.style.setProperty(
+        '--signature-material-position',
+        `${120 - signatureT * 140}%`,
+      );
+
+      /* ------------------------------------------------------
+         SPECTACLES ANIMATION PROGRESS
+         ------------------------------------------------------ */
+
       const glassesT = ease(
         clamp((raw - 0.08) / 0.92),
       );
 
-      // ------------------------------------------------------
-      // INTERPOLATE POSITION AND SIZE
-      // ------------------------------------------------------
+      /* ------------------------------------------------------
+         INTERPOLATE POSITION AND SIZE
+         ------------------------------------------------------ */
 
       const signatureRect = interpolate(
         cachedSignature,
@@ -364,19 +502,29 @@ export function HeroHeaderHandoff() {
         glassesT,
       );
 
-      // ------------------------------------------------------
-      // TRANSFER OWNERSHIP TO MOVING ARTWORK
-      // ------------------------------------------------------
+      /* ------------------------------------------------------
+         TRANSFER ARTWORK OWNERSHIP
+         ------------------------------------------------------ */
 
       hideOriginals();
 
-      // Signature: original Hero → left header.
       place(
         signatureTraveler,
         signatureRect,
       );
 
-      // Spectacles: original Hero → Let's talk.
+      /* ------------------------------------------------------
+         REVERSIBLE PENDULUM FLIGHT
+
+         Additional rotation returns to zero at
+         both endpoints of the handoff.
+         ------------------------------------------------------ */
+
+      const flightSwing =
+        Math.sin(glassesT * Math.PI * 2) *
+        Math.sin(glassesT * Math.PI) *
+        11;
+
       place(
         glassesTraveler,
         glassesRect,
@@ -384,13 +532,13 @@ export function HeroHeaderHandoff() {
           0,
           GLASSES_ROTATION,
           glassesT,
-        ),
+        ) + flightSwing,
       );
     };
 
-    // --------------------------------------------------------
-    // REQUEST ANIMATION FRAME
-    // --------------------------------------------------------
+    /* ========================================================
+       REQUEST ANIMATION FRAME
+       ======================================================== */
 
     const schedule = () => {
       if (frameId) return;
@@ -400,14 +548,41 @@ export function HeroHeaderHandoff() {
     };
 
     const handleResize = () => {
+      resetSwing();
+
       cachedSignature = null;
       cachedGlasses = null;
 
       schedule();
     };
 
-    // Initial positioning.
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        resetSwing();
+      } else {
+        schedule();
+      }
+    };
+
+    /* ========================================================
+       INITIAL POSITIONING
+       ======================================================== */
+
     update();
+
+    /* ========================================================
+       EVENT REGISTRATION
+       ======================================================== */
+
+    glassesSource.addEventListener(
+      'pointerenter',
+      nudgeGlasses,
+    );
+
+    glassesSource.addEventListener(
+      'pointerdown',
+      nudgeGlasses,
+    );
 
     window.addEventListener(
       'scroll',
@@ -430,9 +605,14 @@ export function HeroHeaderHandoff() {
       handleResize,
     );
 
-    // --------------------------------------------------------
-    // CLEANUP
-    // --------------------------------------------------------
+    document.addEventListener(
+      'visibilitychange',
+      handleVisibilityChange,
+    );
+
+    /* ========================================================
+       COMPLETE CLEANUP
+       ======================================================== */
 
     return () => {
       window.removeEventListener(
@@ -455,18 +635,42 @@ export function HeroHeaderHandoff() {
         handleResize,
       );
 
+      glassesSource.removeEventListener(
+        'pointerenter',
+        nudgeGlasses,
+      );
+
+      glassesSource.removeEventListener(
+        'pointerdown',
+        nudgeGlasses,
+      );
+
+      document.removeEventListener(
+        'visibilitychange',
+        handleVisibilityChange,
+      );
+
       if (frameId) {
         cancelAnimationFrame(frameId);
       }
+
+      resetSwing();
+
+      glassesSource.style.transformOrigin =
+        originalGlassesOrigin;
+
+      signatureTraveler.style.removeProperty(
+        '--signature-material-position',
+      );
 
       showOriginals();
       hideTravelers();
     };
   }, [mounted]);
 
-  // ----------------------------------------------------------
-  // PORTAL MOUNT
-  // ----------------------------------------------------------
+  /* ==========================================================
+     PORTAL MOUNT
+     ========================================================== */
 
   if (!mounted) return null;
 
@@ -479,9 +683,9 @@ export function HeroHeaderHandoff() {
         z-[70]
       "
     >
-      {/* ====================================================== */}
-      {/* TRAVELING SIGNATURE                                    */}
-      {/* ====================================================== */}
+      {/* ====================================================
+          TRAVELLING SIGNATURE
+          ==================================================== */}
 
       <div
         data-traveling-signature
@@ -499,17 +703,19 @@ export function HeroHeaderHandoff() {
           alt=""
           fill
           sizes="100vw"
+          draggable={false}
           className="
             pointer-events-none
+            select-none
             object-contain
             object-left
           "
         />
       </div>
 
-      {/* ====================================================== */}
-      {/* TRAVELING SPECTACLES                                   */}
-      {/* ====================================================== */}
+      {/* ====================================================
+          TRAVELLING SPECTACLES
+          ==================================================== */}
 
       <div
         data-traveling-glasses
@@ -527,8 +733,10 @@ export function HeroHeaderHandoff() {
           alt=""
           fill
           sizes="100vw"
+          draggable={false}
           className="
             pointer-events-none
+            select-none
             object-contain
             object-left
           "

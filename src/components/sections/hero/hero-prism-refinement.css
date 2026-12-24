@@ -1,0 +1,338 @@
+/* ==========================================================
+   AETHER & ALLOY
+   KINETIC ATELIER — PRECISION MACHINED METALLIC SLABS
+   ========================================================== */
+
+/* ==========================================================
+   MATERIAL DEFINITIONS
+   ========================================================== */
+
+.hero-alloy-sheet {
+  --slab-edge-width: 0.65%;
+  --slab-bevel-height: 7px;
+
+  --slab-highlight: #fff3df;
+  --slab-light: #e0cbb1;
+  --slab-mid: #b49a80;
+  --slab-dark: #78604d;
+  --slab-shadow: #4d392c;
+}
+
+/* Champagne alloy */
+
+.hero-alloy-sheet--champagne {
+  --slab-highlight: #fff8eb;
+  --slab-light: #eee0c9;
+  --slab-mid: #c4ad91;
+  --slab-dark: #92765f;
+  --slab-shadow: #655040;
+}
+
+/* Burnished copper alloy */
+
+.hero-alloy-sheet--copper {
+  --slab-highlight: #ffe4ce;
+  --slab-light: #e3bba0;
+  --slab-mid: #bb8a6d;
+  --slab-dark: #8a5942;
+  --slab-shadow: #59392c;
+}
+
+/* Espresso titanium alloy */
+
+.hero-alloy-sheet--espresso {
+  --slab-highlight: #e5d6c8;
+  --slab-light: #b4a194;
+  --slab-mid: #817065;
+  --slab-dark: #514139;
+  --slab-shadow: #30241e;
+}
+
+/* ==========================================================
+   MATERIAL BODY
+   ========================================================== */
+
+.hero-alloy-sheet-material {
+  position: absolute;
+  inset: 0;
+
+  overflow: visible;
+
+  filter:
+    drop-shadow(-3px 3px 3px rgb(48 31 20 / 15%))
+    drop-shadow(-7px 9px 12px rgb(48 31 20 / 12%));
+}
+
+/* ==========================================================
+   EXTERNAL DIAGONAL THICKNESS
+
+   The visible sidewall follows the actual polygon geometry.
+   ========================================================== */
+
+.hero-alloy-sheet-material::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: 0;
+
+  pointer-events: none;
+
+  clip-path: polygon(
+    calc(var(--sheet-top) - var(--slab-edge-width)) 0%,
+    var(--sheet-top) 0%,
+    var(--sheet-bottom) 100%,
+    calc(var(--sheet-bottom) - var(--slab-edge-width)) 100%
+  );
+
+  background: linear-gradient(
+    165deg,
+    var(--slab-highlight) 0%,
+    var(--slab-light) 13%,
+    var(--slab-mid) 32%,
+    var(--slab-dark) 55%,
+    var(--slab-mid) 76%,
+    var(--slab-shadow) 100%
+  );
+}
+
+/* ==========================================================
+   CONTINUOUS MACHINED PERIMETER
+
+   One polygonal ring connects:
+   - Top edge
+   - Right edge
+   - Bottom edge
+   - Diagonal edge
+
+   The inner polygon is reversed to create a hollow centre.
+   ========================================================== */
+
+.hero-alloy-sheet-material::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: 8;
+
+  pointer-events: none;
+
+  clip-path: polygon(
+    evenodd,
+
+    /* Outer perimeter */
+
+    var(--sheet-top) 0%,
+    100% 0%,
+    100% 100%,
+    var(--sheet-bottom) 100%,
+    var(--sheet-top) 0%,
+
+    /* Inner perimeter */
+
+    calc(var(--sheet-top) + var(--slab-edge-width))
+      var(--slab-bevel-height),
+
+    calc(var(--sheet-bottom) + var(--slab-edge-width))
+      calc(100% - var(--slab-bevel-height)),
+
+    calc(100% - var(--slab-bevel-height))
+      calc(100% - var(--slab-bevel-height)),
+
+    calc(100% - var(--slab-bevel-height))
+      var(--slab-bevel-height),
+
+    calc(var(--sheet-top) + var(--slab-edge-width))
+      var(--slab-bevel-height)
+  );
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--slab-highlight) 0px,
+      var(--slab-light) 1px,
+      var(--slab-mid) 3px,
+      var(--slab-dark) 5px,
+      var(--slab-shadow) 7px,
+      transparent 8px
+    ),
+
+    linear-gradient(
+      0deg,
+      var(--slab-shadow) 0px,
+      var(--slab-dark) 2px,
+      var(--slab-mid) 5px,
+      var(--slab-light) 7px,
+      transparent 8px
+    ),
+
+    linear-gradient(
+      270deg,
+      var(--slab-shadow) 0px,
+      var(--slab-dark) 2px,
+      var(--slab-light) 5px,
+      transparent 8px
+    ),
+
+    linear-gradient(
+      165deg,
+      var(--slab-highlight) 0%,
+      var(--slab-light) 18%,
+      var(--slab-mid) 42%,
+      var(--slab-dark) 67%,
+      var(--slab-light) 86%,
+      var(--slab-mid) 100%
+    );
+}
+
+/* ==========================================================
+   METALLIC FACE
+   ========================================================== */
+
+.hero-alloy-sheet-face {
+  position: absolute;
+  inset: 0;
+
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ==========================================================
+   TRAVELLING PRISM REFLECTION
+   ========================================================== */
+
+.hero-prism-reflection {
+  position: absolute;
+
+  top: -25%;
+  bottom: -25%;
+  left: -15%;
+
+  width: 110%;
+
+  z-index: 1;
+
+  pointer-events: none;
+
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgb(255 247 230 / 0%) 36%,
+    rgb(255 247 230 / 16%) 44%,
+    rgb(255 252 242 / 48%) 50%,
+    rgb(224 196 164 / 20%) 56%,
+    transparent 68%
+  );
+
+  mix-blend-mode: screen;
+}
+
+/* Copper reflection */
+
+.hero-alloy-sheet--copper
+.hero-prism-reflection {
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgb(255 216 184 / 0%) 36%,
+    rgb(255 216 184 / 18%) 44%,
+    rgb(255 232 209 / 46%) 50%,
+    rgb(202 133 91 / 24%) 56%,
+    transparent 68%
+  );
+}
+
+/* Espresso reflection */
+
+.hero-alloy-sheet--espresso
+.hero-prism-reflection {
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgb(221 205 188 / 0%) 36%,
+    rgb(221 205 188 / 15%) 44%,
+    rgb(246 230 212 / 38%) 50%,
+    rgb(166 128 102 / 20%) 56%,
+    transparent 68%
+  );
+}
+
+/* ==========================================================
+   DIAGONAL EDGE SPECULAR HIGHLIGHT
+   ========================================================== */
+
+.hero-prism-edge {
+  position: absolute;
+  inset: 0;
+
+  z-index: 4;
+
+  pointer-events: none;
+
+  clip-path: polygon(
+    var(--sheet-top) 0%,
+    calc(var(--sheet-top) + 0.85%) 0%,
+    calc(var(--sheet-bottom) + 0.85%) 100%,
+    var(--sheet-bottom) 100%
+  );
+
+  background: linear-gradient(
+    165deg,
+    transparent 0%,
+    var(--slab-highlight) 22%,
+    var(--slab-light) 39%,
+    transparent 65%,
+    var(--slab-highlight) 83%,
+    transparent 100%
+  );
+
+  mix-blend-mode: screen;
+}
+
+/* ==========================================================
+   PORTRAIT LAYER
+
+   Above surface reflections.
+   Below the structural perimeter.
+   ========================================================== */
+
+.hero-alloy-portrait-anchor {
+  z-index: 2;
+}
+
+/* ==========================================================
+   ARCHITECTURAL GEOMETRY
+   ========================================================== */
+
+.hero-alloy-descent > .absolute {
+  inset: 0;
+}
+
+.hero-alloy-descent > .absolute
+.hero-alloy-sheet {
+  transform-origin: 78% 72%;
+}
+
+/* ==========================================================
+   COMPACT DESKTOP
+   ========================================================== */
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero-alloy-sheet {
+    --slab-edge-width: 0.58%;
+    --slab-bevel-height: 6px;
+  }
+}
+
+/* ==========================================================
+   REDUCED MOTION
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-prism-reflection,
+  .hero-prism-edge {
+    display: none;
+  }
+}

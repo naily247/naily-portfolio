@@ -1,0 +1,137 @@
+/* ==========================================================
+   AETHER & ALLOY
+   LIVING MATTER — PERSONAL ARTWORK
+   ========================================================== */
+
+[data-hero-signature-source],
+[data-traveling-signature] {
+  --signature-material-position: 50%;
+
+  isolation: isolate;
+}
+
+/* Metallic reflection clipped to the original handwriting. */
+
+[data-hero-signature-source]::after,
+[data-traveling-signature]::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: 2;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      112deg,
+      transparent 25%,
+      rgb(125 88 60 / 14%) 38%,
+      rgb(226 191 151 / 68%) 47%,
+      rgb(255 241 217 / 85%) 50%,
+      rgb(149 91 57 / 48%) 55%,
+      transparent 68%
+    );
+
+  background-size: 260% 100%;
+
+  background-position:
+    var(--signature-material-position) 50%;
+
+  mask-image:
+    url("/images/naily-signature-ink-v2.png");
+
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  mask-position: left center;
+
+  -webkit-mask-image:
+    url("/images/naily-signature-ink-v2.png");
+
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: left center;
+
+  opacity: 0.62;
+}
+
+/* Preserve the original handwriting and introduce a fine
+   polished edge without thickening its silhouette. */
+
+[data-hero-signature-source] img,
+[data-traveling-signature] img {
+  filter:
+    drop-shadow(
+      0 0.45px 0 rgb(200 161 118 / 48%)
+    )
+    drop-shadow(
+      0 1.2px 1.5px rgb(43 28 20 / 13%)
+    );
+}
+
+/* Initial forging reflection. */
+
+[data-hero-signature-source]::after {
+  animation:
+    naily-signature-forge
+    1.9s
+    0.45s
+    cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+}
+
+@keyframes naily-signature-forge {
+  0% {
+    background-position: 120% 50%;
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.72;
+  }
+
+  75% {
+    opacity: 0.62;
+  }
+
+  100% {
+    background-position: -20% 50%;
+    opacity: 0;
+  }
+}
+
+/* ==========================================================
+   SPECTACLES — OPTICAL MATERIAL FINISH
+   ========================================================== */
+
+[data-hero-glasses-source] img,
+[data-traveling-glasses] img {
+  filter:
+    drop-shadow(
+      0 -0.5px 0 rgb(226 200 169 / 45%)
+    )
+    drop-shadow(
+      0 2px 1px rgb(35 23 18 / 18%)
+    );
+}
+
+[data-hero-glasses-source] {
+  cursor: grab;
+}
+
+[data-hero-glasses-source]:active {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-signature-source]::after,
+  [data-traveling-signature]::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  [data-hero-glasses-source] {
+    cursor: auto;
+  }
+}

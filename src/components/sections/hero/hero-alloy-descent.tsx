@@ -1,5 +1,5 @@
 'use client';
-
+import './hero-prism-refinement.css';
 import {
   useEffect,
   useState,
@@ -115,46 +115,42 @@ function AlloySheet({
     sheet.end,
   ];
 
-  /* ==========================================================
-     PHYSICAL DESCENT
+/* ==========================================================
+   CONTROLLED ARCHITECTURAL DESCENT
 
-     The surface releases slowly before acquiring momentum.
+   Restrained lateral movement.
+   No uncontrolled multi-axis folding.
+   ========================================================== */
 
-     Negative X = movement towards the center / left.
-     Positive Y = descent below the viewport.
+const x = useTransform(
+  progress,
+  timeline,
+  ['0%', '0%', '-1.2%', '-2.5%'],
+);
 
-     Portrait and material share the same transform.
-     ========================================================== */
+const y = useTransform(
+  progress,
+  timeline,
+  ['0%', '1.5%', '78%', '112%'],
+);
 
-  const x = useTransform(
-    progress,
-    timeline,
-    ['0%', '-1.2%', '-12%', '-24%'],
-  );
+const rotate = useTransform(
+  progress,
+  timeline,
+  [0, 0, -0.65, -1.2],
+);
 
-  const y = useTransform(
-    progress,
-    timeline,
-    ['0%', '3%', '70%', '145%'],
-  );
+const rotateX = useTransform(
+  progress,
+  timeline,
+  [0, 0, 0, 0],
+);
 
-  const rotate = useTransform(
-    progress,
-    timeline,
-    [0, -2, -11, -19],
-  );
-
-  const rotateX = useTransform(
-    progress,
-    timeline,
-    [0, 2, 9, 16],
-  );
-
-  const rotateY = useTransform(
-    progress,
-    timeline,
-    [0, -3, -8, -13],
-  );
+const rotateY = useTransform(
+  progress,
+  timeline,
+  [0, 0, 0, 0],
+);
 
   /* ==========================================================
      EXIT SAFETY
@@ -164,15 +160,56 @@ function AlloySheet({
      Fade only when it is almost entirely below the viewport.
      ========================================================== */
 
-  const opacity = useTransform(
-    progress,
-    [
-      sheet.start,
-      sheet.start + duration * 0.94,
-      sheet.end,
-    ],
-    [1, 1, 0],
-  );
+const opacity = useTransform(
+  progress,
+  [
+    sheet.start,
+    sheet.start + duration * 0.70,
+    sheet.start + duration * 0.88,
+    sheet.end,
+  ],
+  [1, 1, 0.35, 0],
+);
+
+  /* ==========================================================
+   AETHER PRISM — DIRECTIONAL STUDIO REFLECTION
+
+   The highlight responds to the physical movement
+   of the metal sheet rather than running independently.
+   ========================================================== */
+
+const prismX = useTransform(
+  progress,
+  timeline,
+  [
+    '-115%',
+    '-65%',
+    '42%',
+    '115%',
+  ],
+);
+
+const prismOpacity = useTransform(
+  progress,
+  timeline,
+  [
+    0,
+    0.34,
+    0.24,
+    0,
+  ],
+);
+
+const prismEdgeOpacity = useTransform(
+  progress,
+  timeline,
+  [
+    0,
+    0.68,
+    0.38,
+    0,
+  ],
+);
 
   return (
     <motion.div
@@ -203,6 +240,27 @@ function AlloySheet({
       <div className="hero-alloy-sheet-material">
 
         <div className="hero-alloy-sheet-face">
+
+          {/* Directional metallic surface reflection */}
+
+<motion.div
+  aria-hidden="true"
+  className="hero-prism-reflection"
+  style={{
+    x: prismX,
+    opacity: prismOpacity,
+  }}
+/>
+
+{/* Precision-polished diagonal edge */}
+
+<motion.div
+  aria-hidden="true"
+  className="hero-prism-edge"
+  style={{
+    opacity: prismEdgeOpacity,
+  }}
+/>
 
           {/* ================================================
               EXISTING PORTRAIT
@@ -289,8 +347,16 @@ export function HeroAlloyDescent({
   stageRef,
   portraitRef,
 }: Props) {
-  const [bounds, setBounds] =
-    useState<Bounds | null>(null);
+const [bounds, setBounds] =
+  useState<Bounds | null>(null);
+
+/* Architectural displacement follows the existing story. */
+
+const architectureX = useTransform(
+  progress,
+  [0, 1],
+  ['0vw', '0vw'],
+);
 
   /* ==========================================================
      PRESERVE THE ORIGINAL PORTRAIT PLACEMENT
@@ -408,9 +474,16 @@ export function HeroAlloyDescent({
   }, [stageRef, portraitRef]);
 
   return (
-    <div
-      aria-hidden="true"
-      className="hero-alloy-descent"
+  <div
+    aria-hidden="true"
+    className="hero-alloy-descent"
+  >
+    <motion.div
+      className="absolute inset-0"
+      style={{
+        x: architectureX,
+        transformStyle: 'preserve-3d',
+      }}
     >
       {SHEETS.map((sheet) => (
         <AlloySheet
@@ -420,6 +493,7 @@ export function HeroAlloyDescent({
           bounds={bounds}
         />
       ))}
-    </div>
-  );
+    </motion.div>
+  </div>
+);
 }

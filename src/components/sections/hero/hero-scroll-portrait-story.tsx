@@ -326,7 +326,8 @@ export function HeroScrollIntroStory({
           lg:-translate-y-[130px]
         "
       >
-        {/* Opening question */}
+
+{/* Opening question */}
 
         <motion.div
           className="relative w-fit"
@@ -1102,82 +1103,58 @@ function EditorialTarotCard({
 
         {/* Precision-cut inner surface */}
 
-        <div className="hero-metal-tarot-content">
+<div className="hero-metal-tarot-content hero-atelier-content">
 
-          {/* Editorial label */}
+  {/* Sculptural emblem chamber */}
 
-          <p
-            className="
-              hero-metal-tarot-eyebrow
-              font-pogonia
-            "
-          >
-            {card.eyebrow}
-          </p>
+  <div
+    aria-hidden="true"
+    className="
+      hero-metal-tarot-emblem
+      hero-identity-emblem
+    "
+  >
+    <span className="hero-identity-emblem-shadow">
+      <Icon weight="fill" size={54} />
+    </span>
 
-          {/* Sculptural metallic emblem */}
+    <span className="hero-identity-emblem-body">
+      <Icon weight="fill" size={54} />
+    </span>
 
-          <div
-            aria-hidden="true"
-            className="
-              hero-metal-tarot-emblem
-              hero-identity-emblem
-            "
-          >
-            <span className="hero-identity-emblem-shadow">
-              <Icon
-                weight="fill"
-                size={54}
-              />
-            </span>
+    <span className="hero-identity-emblem-face">
+      <Icon weight="fill" size={54} />
+    </span>
 
-            <span className="hero-identity-emblem-body">
-              <Icon
-                weight="fill"
-                size={54}
-              />
-            </span>
+    <span className="hero-identity-emblem-detail">
+      <Icon weight="regular" size={54} />
+    </span>
+  </div>
 
-            <span className="hero-identity-emblem-face">
-              <Icon
-                weight="fill"
-                size={54}
-              />
-            </span>
+  {/* Unified editorial information */}
 
-            <span className="hero-identity-emblem-detail">
-              <Icon
-                weight="regular"
-                size={54}
-              />
-            </span>
-          </div>
+  <div className="hero-atelier-copy">
 
-          {/* Original professional information */}
+    <p className="hero-metal-tarot-eyebrow font-pogonia">
+      {card.eyebrow}
+    </p>
 
-          <div className="hero-metal-tarot-information">
+    <h3 className="hero-metal-tarot-title font-belyga">
+      {card.title}
+    </h3>
 
-            <h3
-              className="
-                hero-metal-tarot-title
-                font-belyga
-              "
-            >
-              {card.title}
-            </h3>
+    <p className="hero-metal-tarot-description font-pogonia">
+      {card.description}
+    </p>
 
-            <p
-              className="
-                hero-metal-tarot-description
-                font-pogonia
-              "
-            >
-              {card.description}
-            </p>
+  </div>
 
-          </div>
+  <span
+    aria-hidden="true"
+    className="hero-atelier-endcap"
+  />
 
-        </div>
+</div>
       </motion.article>
     </motion.div>
   );
@@ -1188,31 +1165,69 @@ export function HeroScrollTarotShowcase({
 }: {
   progress: MotionValue<number>;
 }) {
-  const smoothProgress = progress;
+  const assemblyX = useTransform(
+    progress,
+    [0, 0.30, 0.46, 0.575, 0.68, 1],
+    [32, 32, 0, 0, -24, -24],
+  );
+
+  const railOpacity = useTransform(
+    progress,
+    [0, 0.30, 0.37, 0.575, 0.66, 1],
+    [0, 0, 1, 1, 0, 0],
+  );
+
+  const railScale = useTransform(
+    progress,
+    [0, 0.30, 0.46, 0.575, 0.66, 1],
+    [0, 0, 1, 1, 0, 0],
+  );
 
   return (
-    <div
+    <motion.div
       aria-label="Education, experience and graduation milestones"
       className="
+        hero-atelier-assembly
         pointer-events-none
         absolute
         left-[calc((100vw-100%)/-2+4vw)]
-        top-[55%]
         z-[32]
         hidden
-        w-[min(850px,59vw)]
         lg:block
       "
+      style={{
+        x: assemblyX,
+      }}
     >
-      <div className="grid grid-cols-3 items-center gap-4">
-        <EditorialTarotCard progress={smoothProgress} index={0} />
-        <EditorialTarotCard progress={smoothProgress} index={1} />
-        <EditorialTarotCard progress={smoothProgress} index={2} />
+      <motion.div
+        aria-hidden="true"
+        className="hero-atelier-rail"
+        style={{
+          opacity: railOpacity,
+          scaleY: railScale,
+          transformOrigin: 'top center',
+        }}
+      />
+
+      <div className="hero-atelier-plate-stack">
+        <EditorialTarotCard
+          progress={progress}
+          index={0}
+        />
+
+        <EditorialTarotCard
+          progress={progress}
+          index={1}
+        />
+
+        <EditorialTarotCard
+          progress={progress}
+          index={2}
+        />
       </div>
-    </div>
+    </motion.div>
   );
 }
-
 
 // ============================================================
 // END LEFT-SIDE TAROT SHOWCASE
