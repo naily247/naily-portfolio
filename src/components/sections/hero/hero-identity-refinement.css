@@ -1,0 +1,163 @@
+/* ==========================================================
+   NAILY — THE LIVING IDENTITY
+   Interactive machined-metal plaques
+   ========================================================== */
+
+.hero-identity-plaque {
+  --plaque-light-x: 50%;
+  --plaque-light-y: 35%;
+  --plaque-light-opacity: 0;
+
+  --alloy-face: #d9c5a4;
+  --alloy-edge: #8a6e4c;
+  --alloy-highlight: #fff1d4;
+  --alloy-recess: #69513a;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 45%),
+    inset 0 -2px 2px rgb(24 15 10 / 24%),
+    0 3px 0 rgb(68 43 28 / 16%),
+    0 12px 24px rgb(40 24 15 / 12%);
+}
+
+.hero-identity-plaque.hero-metal-tarot--copper {
+  --alloy-face: #c68e68;
+  --alloy-edge: #79482f;
+  --alloy-highlight: #ffe0bf;
+  --alloy-recess: #573022;
+}
+
+.hero-identity-plaque.hero-metal-tarot--espresso {
+  --alloy-face: #a7947d;
+  --alloy-edge: #514137;
+  --alloy-highlight: #e5d7c1;
+  --alloy-recess: #2c211b;
+}
+
+/* Localised studio-light reflection */
+
+.hero-identity-plaque::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at
+      var(--plaque-light-x)
+      var(--plaque-light-y),
+      rgb(255 244 219 / 32%) 0%,
+      rgb(255 235 202 / 10%) 25%,
+      transparent 65%
+    );
+
+  opacity: var(--plaque-light-opacity);
+  transition: opacity 220ms ease;
+}
+
+/* Precision-cut inner perimeter */
+
+.hero-identity-plaque::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+
+  border: 1px solid rgb(255 239 211 / 20%);
+
+  box-shadow:
+    inset 0 0 0 1px rgb(52 31 18 / 9%),
+    0 1px 0 rgb(35 22 15 / 14%);
+}
+
+/* ==========================================================
+   RAISED ALLOY EMBLEMS
+   ========================================================== */
+
+.hero-identity-emblem {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-identity-emblem > span {
+  position: absolute;
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
+  pointer-events: none;
+}
+
+.hero-identity-emblem-shadow {
+  z-index: 0;
+  color: var(--alloy-recess);
+
+  transform: translate(1px, 5px);
+
+  filter: blur(2px);
+  opacity: 0.48;
+}
+
+.hero-identity-emblem-body {
+  z-index: 1;
+  color: var(--alloy-edge);
+
+  transform: translateY(2.5px);
+
+  filter:
+    drop-shadow(
+      0 1px 0 var(--alloy-recess)
+    );
+}
+
+.hero-identity-emblem-face {
+  z-index: 2;
+  color: var(--alloy-face);
+
+  filter:
+    drop-shadow(
+      -0.6px -0.8px 0 var(--alloy-highlight)
+    )
+    drop-shadow(
+      0.5px 0.8px 0 var(--alloy-edge)
+    );
+}
+
+.hero-identity-emblem-detail {
+  z-index: 3;
+  color: var(--alloy-highlight);
+  opacity: 0.78;
+
+  filter:
+    drop-shadow(
+      0 1px 0 var(--alloy-recess)
+    );
+}
+
+/* Engraved typography */
+
+.hero-identity-plaque .hero-metal-tarot-eyebrow {
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 18%);
+}
+
+.hero-identity-plaque .hero-metal-tarot-title {
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 12%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-identity-plaque::after {
+    display: none;
+    transition: none;
+  }
+}

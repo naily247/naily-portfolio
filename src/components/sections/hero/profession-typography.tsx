@@ -33,11 +33,11 @@ const WORDS = ['SOFTWARE', 'ENGINEER'];
 const CHARACTERS = '.:+*#KEXSIO';
 
 // Kexsio-style presence-based scattering.
-const PUSH_RADIUS = 12;
-const PUSH_FORCE = 46;
-const TURBULENCE = 6.5;
-const SPRING = 0.12;
-const DAMPING = 0.62;
+const PUSH_RADIUS = 10;
+const PUSH_FORCE = 8.5;
+const TURBULENCE = 0.65;
+const SPRING = 0.16;
+const DAMPING = 0.68;
 
 const COLORS = {
   orchid: [59, 41, 35],
@@ -187,7 +187,6 @@ export function ProfessionTypography({
     let width = 0;
     let height = 0;
     let step = 6;
-    let charSize = 7;
     let columns = 0;
     let rows = 0;
 
@@ -197,11 +196,10 @@ let alive = true;
 let inView = false;
 
 let lastFrame = -Infinity;
-let lastFlicker = 0;
 let lastPhysics = 0;
 let revealStart = performance.now();
 
-const IDLE_FRAME_INTERVAL = 1000 / 30;
+
 const ACTIVE_FRAME_INTERVAL = 1000 / 60;
 const PHYSICS_INTERVAL = 1000 / 60;
 
@@ -327,77 +325,144 @@ maskCtx.fillText(
       cells = result;
     }
 
-    function paint(time: number) {
-      ctx!.clearRect(0, 0, width, height);
+function paint(time: number) {
+  ctx!.clearRect(0, 0, width, height);
 
-      if (!width || !height) return;
+  if (!width || !height) return;
 
-      const elapsed = time - revealStart;
-      const reveal = isReduced()
-        ? 1
-        : Math.min(1, elapsed / 1000);
+  const elapsed = time - revealStart;
 
-      // Keep the background transparent so the original
-      // Hero's blush/lavender atmosphere remains visible.
-      ctx!.font =
-        `700 ${charSize}px ui-monospace, ` +
-        'SFMono-Regular, Menlo, monospace';
+  const reveal = isReduced()
+    ? 1
+    : Math.min(1, elapsed / 1000);
 
-      ctx!.textAlign = 'center';
-      ctx!.textBaseline = 'middle';
+  const size = step * 0.82;
+  const half = size / 2;
 
-      for (const cell of cells) {
-        const homeX = (cell.col + 0.5) * step;
-        const homeY = (cell.row + 0.5) * step;
+  ctx!.shadowBlur = 0;
 
-        if (homeX / width > reveal) continue;
+  for (const cell of cells) {
+    const homeX = (cell.col + 0.5) * step;
+    const homeY = (cell.row + 0.5) * step;
 
-        const displacement = Math.hypot(
-          cell.ox,
-          cell.oy
-        );
+    if (homeX / width > reveal) continue;
 
-        const [r, g, b] = colorAt(
-          cell.row / Math.max(1, rows),
-          displacement
-        );
+    const x = homeX + cell.ox * step;
+    const y = homeY + cell.oy * step;
 
-        const x = homeX + cell.ox * step;
-        const y = homeY + cell.oy * step;
+    const displacement = Math.hypot(
+      cell.ox,
+      cell.oy
+    );
 
-const alpha = Math.min(
-  1,
-  0.84 + cell.brightness * 0.16
-);
+    const rowRatio = cell.row / Math.max(1, rows);
 
-const reactive = Math.min(
-  1,
-  displacement / 4
-);
+    const variation =
+      Math.sin(cell.col * 12.9898 + cell.row * 78.233) *
+      0.5 + 0.5;
 
-// Soft violet bloom behind the ASCII glyph.
-ctx!.shadowColor = `rgba(
-  195, 138, 96, ${0.24 + reactive * 0.40}
-)`;
-ctx!.shadowBlur = 2 + reactive * 7;
+    const distance = Math.hypot(
+      cell.col - pointer.col,
+      cell.row - pointer.row
+    );
 
-ctx!.fillStyle =
-  `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    const illumination = pointer.active
+      ? Math.max(0, 1 - distance / 22)
+      : 0;
 
-ctx!.fillText(cell.char, x, y);
+    const reactive = Math.min(1, displacement / 6);
 
-// Second pass: crisp foreground.
-// This keeps the text readable instead of blurry.
-ctx!.shadowBlur = 0;
+    const reflection = Math.min(
+      1,
+      illumination * 0.8 + reactive * 0.35
+    );
 
-ctx!.fillStyle =
-  `rgba(${r}, ${g}, ${b}, 1)`;
+    const copper =
+      rowRatio > 0.48 || variation > 0.78;
 
-ctx!.fillText(cell.char, x, y);
-      }
+    const [r, g, b] = copper
+      ? [113, 66, 43]
+      : [53, 42, 35];
 
-      ctx!.shadowBlur = 0;
-    }
+    const light = 0.78 + variation * 0.32;
+
+    const red = Math.min(
+      255,
+      Math.round(r * light + reflection * 100)
+    );
+
+    const green = Math.min(
+      255,
+      Math.round(g * light + reflection * 82)
+    );
+
+    const blue = Math.min(
+      255,
+      Math.round(b * light + reflection * 60)
+    );
+
+    ctx!.globalAlpha =
+      0.72 + cell.brightness * 0.28;
+
+    // Lower machined edge.
+    ctx!.fillStyle = 'rgba(34, 24, 19, 0.42)';
+
+    ctx!.fillRect(
+      x - half + 0.35,
+      y - half + 0.7,
+      size,
+      size
+    );
+
+    // Solid alloy face.
+    ctx!.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+
+    ctx!.fillRect(
+      x - half,
+      y - half,
+      size,
+      size
+    );
+
+    // Upper reflective bevel.
+    ctx!.fillStyle = `rgba(
+      250, 229, 198,
+      ${0.34 + reflection * 0.58}
+    )`;
+
+    ctx!.fillRect(
+      x - half,
+      y - half,
+      size,
+      0.65
+    );
+
+    // Left polished edge.
+    ctx!.fillStyle = `rgba(
+      223, 190, 151,
+      ${0.18 + reflection * 0.45}
+    )`;
+
+    ctx!.fillRect(
+      x - half,
+      y - half + 0.65,
+      0.55,
+      size - 0.65
+    );
+
+    // Lower recessed edge.
+    ctx!.fillStyle = 'rgba(25, 16, 13, 0.40)';
+
+    ctx!.fillRect(
+      x - half,
+      y + half - 0.65,
+      size,
+      0.65
+    );
+  }
+
+  ctx!.globalAlpha = 1;
+}
 
     function updatePhysics() {
       for (const cell of cells) {
@@ -480,7 +545,6 @@ ctx!.fillText(cell.char, x, y);
       // Dense enough to visibly form each letter,
       // without the original full-screen particle count.
 step = width < 640 ? 4 : 5;
-charSize = width < 640 ? 5 : 6;
 
       columns = Math.max(
         1,
@@ -541,13 +605,20 @@ charSize = width < 640 ? 5 : 6;
         (height / step);
 
       pointer.active = true;
+startLoop();
     }
 
-    function resetPointer() {
-      pointer.col = -9999;
-      pointer.row = -9999;
-      pointer.active = false;
-    }
+function resetPointer() {
+  pointer.col = -9999;
+  pointer.row = -9999;
+  pointer.active = false;
+}
+
+function handlePointerLeave() {
+  resetPointer();
+  paint(performance.now());
+  startLoop();
+}
 
     function resetMotion() {
       resetPointer();
@@ -594,69 +665,59 @@ charSize = width < 640 ? 5 : 6;
       frame = requestAnimationFrame(animate);
     }
 
-    function animate(time: number) {
-      frame = 0;
+function animate(time: number) {
+  frame = 0;
 
-      if (!canAnimate()) return;
+  if (!canAnimate()) return;
 
-      const isRevealing =
-        time - revealStart < 1000;
+  const isRevealing =
+    time - revealStart < 1000;
 
-      let hasMovingGlyphs = false;
+  const hasMovingGlyphs = cells.some(
+    (cell) =>
+      cell.ox !== 0 ||
+      cell.oy !== 0 ||
+      cell.vx !== 0 ||
+      cell.vy !== 0
+  );
 
-      for (const cell of cells) {
-        if (
-          cell.ox !== 0 ||
-          cell.oy !== 0 ||
-          cell.vx !== 0 ||
-          cell.vy !== 0
-        ) {
-          hasMovingGlyphs = true;
-          break;
-        }
-      }
+  if (
+    time - lastPhysics >= PHYSICS_INTERVAL - 1
+  ) {
+    lastPhysics = time;
 
-      const isInteractive =
-        pointer.active ||
-        hasMovingGlyphs ||
-        isRevealing;
-
-      const frameInterval = isInteractive
-        ? ACTIVE_FRAME_INTERVAL
-        : IDLE_FRAME_INTERVAL;
-
-      if (
-        time - lastPhysics >= PHYSICS_INTERVAL - 1
-      ) {
-        lastPhysics = time;
-
-        if (pointer.active || hasMovingGlyphs) {
-          updatePhysics();
-        }
-      }
-
-      if (
-        time - lastFrame >= frameInterval - 1
-      ) {
-        lastFrame = time;
-
-        if (time - lastFlicker >= 50) {
-          lastFlicker = time;
-
-          for (const cell of cells) {
-            if (Math.random() < 0.22) {
-              cell.char = randomCharacter();
-            }
-          }
-        }
-
-        paint(time);
-      }
-
-      if (canAnimate()) {
-        frame = requestAnimationFrame(animate);
-      }
+    if (pointer.active || hasMovingGlyphs) {
+      updatePhysics();
     }
+  }
+
+  if (
+    time - lastFrame >= ACTIVE_FRAME_INTERVAL - 1
+  ) {
+    lastFrame = time;
+    paint(time);
+  }
+
+  const stillMoving = cells.some(
+    (cell) =>
+      cell.ox !== 0 ||
+      cell.oy !== 0 ||
+      cell.vx !== 0 ||
+      cell.vy !== 0
+  );
+
+  if (
+    canAnimate() &&
+    (
+      isRevealing ||
+      pointer.active ||
+      stillMoving ||
+      lastFrame < revealStart + 1000
+    )
+  ) {
+    frame = requestAnimationFrame(animate);
+  }
+}
 
     function handleVisibilityChange() {
       if (document.hidden) {
