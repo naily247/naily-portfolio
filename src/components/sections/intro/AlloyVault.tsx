@@ -115,7 +115,7 @@ penTilt: phase(p, 0.82, 0.96),
    CONTROLLED STUDIO REFLECTION ENVIRONMENT
    ========================================================= */
 
-function CocoonEnvironment() {
+export function CocoonEnvironment() {
     const {
         scene,
         gl,
