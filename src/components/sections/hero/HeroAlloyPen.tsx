@@ -42,6 +42,7 @@ type Vector3Tuple = [
 type PenProps = {
     state?: PenState;
     progress?: number;
+    scrubbed?: boolean;
     rotation?: Vector3Tuple;
     position?: Vector3Tuple;
     scale?: number;
@@ -869,6 +870,7 @@ function getStateProgress(
 export function AlloyPen({
     state = 'capped',
     progress,
+    scrubbed = false,
     rotation = [0, 0, 0],
     position = [0, 0, 0],
     scale = 1,
@@ -904,7 +906,7 @@ export function AlloyPen({
         const difference =
             target - current.current;
 
-        if (Math.abs(difference) < 0.0005) {
+        if (scrubbed || Math.abs(difference) < 0.0005) {
             current.current = target;
         } else {
             current.current =

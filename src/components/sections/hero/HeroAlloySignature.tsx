@@ -126,7 +126,7 @@ function createSignatureShape(
    PHYSICAL SIGNATURE GEOMETRY
    ======================================================== */
 
-function createSignatureGeometry(
+export function createSignatureGeometry(
     depth: number,
     bevel: number,
 ) {
@@ -196,7 +196,7 @@ function createSignatureGeometry(
    No external HDRI dependencies.
    ======================================================== */
 
-function SignatureEnvironment() {
+export function SignatureEnvironment() {
     const {
         scene,
         invalidate,
