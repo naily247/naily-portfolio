@@ -2,10 +2,15 @@
 
 import {
     Suspense,
+    memo,
     useLayoutEffect,
     useMemo,
     useRef,
 } from 'react';
+
+import type {
+    MotionValue,
+} from 'motion/react';
 
 import {
     Canvas,
@@ -77,7 +82,10 @@ type SceneProps = {
     targetY?: number;
     targetScale?: number;
     targetAngle?: number;
+
     continuation?: HeroContinuation;
+
+    preludeProgress?: MotionValue<number>;
 };
 
 const TAU = Math.PI * 2;
@@ -316,11 +324,11 @@ function PenFrameGuard({
 
         // Always begin from the intended flight position.
         // Prevent accumulated offsets during playback.
-        group.position.set(...position);
+group.position.set(...position);
 
-        group.updateWorldMatrix(true, true);
+if (!enabled) return;
 
-        if (!enabled) return;
+group.updateWorldMatrix(true, true);
 
         camera.updateMatrixWorld(true);
 
@@ -446,7 +454,9 @@ function PersistentPen({
     targetY = 0.38,
     targetScale = 0.78,
     targetAngle = 38,
+
     continuation,
+    preludeProgress,
 }: {
     vaultProgress: number;
     handoffProgress: number;
@@ -455,7 +465,10 @@ function PersistentPen({
     targetY?: number;
     targetScale?: number;
     targetAngle?: number;
+
     continuation?: HeroContinuation;
+
+    preludeProgress?: MotionValue<number>;
 }) {
     const pose = getVaultPose(vaultProgress);
 
@@ -626,36 +639,300 @@ const scale = THREE.MathUtils.lerp(
     travel,
 );
 
-const { camera, size } = useThree();
+/* =========================================================
+   FRAME-SYNCHRONISED PRECISION DOCKING
 
-if (continuation) {
-    const roll =
-        new THREE.Quaternion().setFromAxisAngle(
-            new THREE.Vector3(0, 1, 0),
-            pose.penRotation * TAU + extraSpin,
-        );
+   Preserve the existing physical pen and its exact
+   calibrated docking destination.
 
-    const pen = getContinuousPenPose(
-        camera,
-        size,
-        continuation,
-        new THREE.Vector3(...position),
-        finalQuaternion.clone().multiply(roll),
-        scale,
+   Read the live scroll value during docking instead
+   of waiting for a React state commit.
+   ========================================================= */
+
+const {
+    camera,
+    size,
+    invalidate,
+} = useThree();
+
+const dockingGroupRef =
+    useRef<THREE.Group>(null);
+
+const renderedDockRef =
+    useRef<number | null>(null);
+
+const recoveringFrameRef =
+    useRef(false);
+
+
+/* =========================================================
+   ORIGINAL PERSISTENT PEN TRANSFORMATION
+   ========================================================= */
+
+const roll =
+    new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+
+        pose.penRotation * TAU + extraSpin,
     );
 
+const continuousQuaternion =
+    finalQuaternion.clone().multiply(roll);
+
+const pen = continuation
+    ? getContinuousPenPose(
+        camera,
+        size,
+
+        continuation,
+
+        new THREE.Vector3(...position),
+
+        continuousQuaternion,
+
+        scale,
+    )
+    : null;
+
+
+/* =========================================================
+   EXPLICIT DEMAND-RENDER INVALIDATION
+
+   Every incoming scroll update requests a Three.js
+   frame independently of React's render scheduling.
+
+   Retain frameloop="demand".
+   ========================================================= */
+
+useLayoutEffect(() => {
+    if (!preludeProgress) return;
+
+    const unsubscribe = preludeProgress.on(
+        'change',
+        () => {
+            invalidate();
+        },
+    );
+
+    invalidate();
+
+    return unsubscribe;
+
+}, [
+    preludeProgress,
+    invalidate,
+]);
+
+
+/* =========================================================
+   LIVE DOCKING RENDER LOOP
+
+   This correction is active only during the final
+   approach to the champagne metallic holder.
+
+   The original root position remains intact.
+   The inner group compensates for any progress
+   that React has not committed yet.
+   ========================================================= */
+
+useFrame((_, delta) => {
+    const group = dockingGroupRef.current;
+
+    if (
+        !group ||
+        !pen ||
+        !continuation
+    ) {
+        return;
+    }
+
+    const live =
+        preludeProgress?.get();
+
+    const active =
+        live !== undefined
+        && live >= 0.92
+        && p >= 1
+        && continuation.ritual >= 1
+        && continuation.story < 0.20;
+
+    /* All other phases retain their original pose. */
+
+    if (
+        !active ||
+        live === undefined
+    ) {
+        renderedDockRef.current = null;
+        recoveringFrameRef.current = false;
+
+        group.position.set(
+            0,
+            0,
+            0,
+        );
+
+        group.quaternion.copy(
+            pen.quaternion,
+        );
+
+        group.scale.setScalar(
+            pen.scale,
+        );
+
+        return;
+    }
+
+
+    /* Original approved docking timeline. */
+
+    const targetDock = phase(
+        live,
+        0.92,
+        1,
+    );
+
+    const previousDock =
+        renderedDockRef.current
+        ?? continuation.dock;
+
+    const difference =
+        targetDock - previousDock;
+
+
+    /* =====================================================
+       DELAYED-FRAME RECOVERY
+
+       Normal scroll movement remains directly responsive.
+
+       If a delayed browser frame creates a large progress
+       discontinuity, prevent that discontinuity from
+       producing a sudden positional jump.
+       ===================================================== */
+
+    if (
+        delta > 0.055
+        && Math.abs(difference) > 0.045
+    ) {
+        recoveringFrameRef.current = true;
+    }
+
+    let liveDock = targetDock;
+
+    if (recoveringFrameRef.current) {
+
+        const maxStep = Math.max(
+            0.025,
+
+            Math.min(
+                0.10,
+
+                Math.min(
+                    delta,
+                    0.033,
+                ) * 3,
+            ),
+        );
+
+        liveDock =
+            previousDock
+            + THREE.MathUtils.clamp(
+                difference,
+                -maxStep,
+                maxStep,
+            );
+
+        if (
+            Math.abs(
+                targetDock - liveDock,
+            ) <= 0.001
+        ) {
+            liveDock = targetDock;
+
+            recoveringFrameRef.current =
+                false;
+        } else {
+
+            /* Finish the recovery even if scrolling
+               temporarily stops. */
+
+            invalidate();
+        }
+    }
+
+    renderedDockRef.current =
+        liveDock;
+
+
+    /* =====================================================
+       EXACT EXISTING DOCKING GEOMETRY
+
+       No new destination, orientation, scale or motion
+       curve is introduced here.
+       ===================================================== */
+
+    const livePose =
+        getContinuousPenPose(
+            camera,
+            size,
+
+            {
+                ...continuation,
+
+                bridge: 1,
+                ritual: 1,
+
+                dock: liveDock,
+            },
+
+            new THREE.Vector3(...position),
+
+            continuousQuaternion,
+
+            scale,
+        );
+
+
+    /* Compensate for the React-rendered parent position. */
+
+    group.position.set(
+        livePose.position[0] - pen.position[0],
+
+        livePose.position[1] - pen.position[1],
+
+        livePose.position[2] - pen.position[2],
+    );
+
+    group.quaternion.copy(
+        livePose.quaternion,
+    );
+
+    group.scale.setScalar(
+        livePose.scale,
+    );
+});
+
+
+/* =========================================================
+   CONTINUOUS HERO PEN
+   ========================================================= */
+
+if (pen) {
     return (
         <PenFrameGuard
             position={pen.position}
             enabled={p > 0 && p < 1}
         >
             <group
+                ref={dockingGroupRef}
+
                 visible={pen.visible}
+
                 quaternion={pen.quaternion}
+
                 scale={pen.scale}
             >
                 <group position={[0, -3.825, 0]}>
-                    <AlloyPen
+                    <MemoAlloyPen
                         progress={pen.capProgress}
                         scrubbed
                     />
@@ -664,6 +941,11 @@ if (continuation) {
         </PenFrameGuard>
     );
 }
+
+
+/* =========================================================
+   ORIGINAL STANDALONE PREVIEW PEN
+   ========================================================= */
 
 return (
     <PenFrameGuard
@@ -678,14 +960,14 @@ return (
                 rotation={[
                     0,
 
-                    pose.penRotation * TAU +
-                    extraSpin,
+                    pose.penRotation * TAU
+                    + extraSpin,
 
                     0,
                 ]}
             >
                 <group position={[0, -3.825, 0]}>
-                    <AlloyPen
+                    <MemoAlloyPen
                         state="capped"
                         progress={0}
                     />
@@ -730,6 +1012,65 @@ function ContinuousSignature({
     );
 }
 
+/* =========================================================
+   PERSISTENT ARTIFACT PERFORMANCE ISOLATION
+
+   Avoid re-rendering expensive object hierarchies
+   when their actual geometry and poses have not changed.
+   ========================================================= */
+
+const MemoFadingCocoon =
+    memo(FadingCocoon);
+
+const MemoAlloyPen =
+    memo(AlloyPen);
+
+const MemoContinuousSignature =
+    memo(
+        ContinuousSignature,
+
+        (previous, next) => {
+            const a = previous.continuation;
+            const b = next.continuation;
+
+            return (
+                a.ritual === b.ritual
+                && a.story === b.story
+                && a.ink === b.ink
+            );
+        },
+    );
+
+const MemoContinuousSpectacles =
+    memo(
+        ContinuousSpectacles,
+
+        (previous, next) => {
+            const a = previous.continuation;
+            const b = next.continuation;
+
+            /* During the autograph sequence, the
+               spectacles remain concealed behind the
+               champagne metallic surface.
+
+               Once the Hero story starts, allow their
+               normal choreography to update. */
+
+            return (
+                a.story === 0
+                && b.story === 0
+                && a.rawStory === 0
+                && b.rawStory === 0
+                && a.ink === b.ink
+            );
+        },
+    );
+
+
+/* =========================================================
+   CINEMATIC SCENE COMPOSITION
+   ========================================================= */
+
 function HandoffSceneContent({
     awakeningProgress,
     handoffProgress,
@@ -738,130 +1079,183 @@ function HandoffSceneContent({
     targetY,
     targetScale,
     targetAngle,
+
     continuation,
+
+    preludeProgress,
+
 }: SceneProps) {
+
     const vaultProgress =
-        getVaultProgress(awakeningProgress);
+        getVaultProgress(
+            awakeningProgress,
+        );
 
     const vaultVisibility =
-        1 - phase(handoffProgress, 0.26, 0.48);
+        1 - phase(
+            handoffProgress,
+            0.26,
+            0.48,
+        );
 
-        const artifactEnergy =
-    phase(
-        handoffProgress,
-        0.04,
-        0.44,
-    ) *
-    (
-        1 -
+    const artifactEnergy =
         phase(
+            handoffProgress,
+            0.04,
+            0.44,
+        ) *
+        (
+            1 -
+            phase(
+                handoffProgress,
+                0.52,
+                0.86,
+            )
+        );
+
+    const releasePose =
+        getVaultPose(vaultProgress);
+
+    const artifactHeight =
+        1.73
+        + releasePose.cradleLift * 0.62
+        + releasePose.penLift * 2.85;
+
+    const autographStudio =
+        continuation
+        && handoffProgress >= 0.48;
+
+    const writingLight = continuation
+        ? phase(
             handoffProgress,
             0.52,
             0.86,
         )
-    );
-
-const releasePose = getVaultPose(
-    vaultProgress,
-);
-
-const artifactHeight =
-    1.73 +
-    releasePose.cradleLift * 0.62 +
-    releasePose.penLift * 2.85;
-
-    const autographStudio =
-        continuation && handoffProgress >= 0.48;
-
-    const writingLight = continuation
-        ? phase(handoffProgress, 0.52, 0.86)
         : 0;
 
     return (
         <>
             {autographStudio
                 ? <SignatureEnvironment />
-                : <CocoonEnvironment />}
+                : <CocoonEnvironment />
+            }
 
-{continuation && (
-    <Suspense fallback={null}>
+            {continuation && (
+                <Suspense fallback={null}>
 
-        <ContinuousSignature
-            continuation={continuation}
-        />
+                    <MemoContinuousSignature
+                        continuation={continuation}
+                    />
 
-        <ContinuousSpectacles
-            continuation={continuation}
-        />
+                    <MemoContinuousSpectacles
+                        continuation={continuation}
+                    />
 
-    </Suspense>
-)}
+                </Suspense>
+            )}
 
-            {/* Progressive warm artifact illumination */}
+            {/* Original artifact illumination */}
 
-<pointLight
-    position={[
-        0,
-        artifactHeight + 0.45,
-        1.8,
-    ]}
-    color="#FFE2B5"
-    intensity={artifactEnergy * 22}
-    distance={14}
-    decay={2}
-/>
+            <pointLight
+                position={[
+                    0,
+                    artifactHeight + 0.45,
+                    1.8,
+                ]}
 
-<pointLight
-    position={[
-        0,
-        artifactHeight - 0.8,
-        -1.5,
-    ]}
-    color="#FFF4DE"
-    intensity={artifactEnergy * 12}
-    distance={12}
-    decay={2}
-/>
+                color="#FFE2B5"
 
-            <ambientLight intensity={0.22 + writingLight * 0.43} />
+                intensity={
+                    artifactEnergy * 22
+                }
+
+                distance={14}
+                decay={2}
+            />
+
+            <pointLight
+                position={[
+                    0,
+                    artifactHeight - 0.8,
+                    -1.5,
+                ]}
+
+                color="#FFF4DE"
+
+                intensity={
+                    artifactEnergy * 12
+                }
+
+                distance={12}
+                decay={2}
+            />
+
+            <ambientLight
+                intensity={
+                    0.22 + writingLight * 0.43
+                }
+            />
 
             <directionalLight
                 position={[4, 8, 6]}
-                intensity={1.45 + writingLight * 1.65}
+
+                intensity={
+                    1.45 + writingLight * 1.65
+                }
+
                 color="#F5E6D6"
             />
 
             <directionalLight
                 position={[-6, 4, -3]}
-                intensity={0.85 + writingLight * 1.35}
+
+                intensity={
+                    0.85 + writingLight * 1.35
+                }
+
                 color="#D8E0EC"
             />
 
             <directionalLight
                 position={[0, 6, -7]}
+
                 intensity={1.15}
+
                 color="#D6B9A3"
             />
 
-            <FadingCocoon
+            {/* Retain the existing sculpted vault. */}
+
+            <MemoFadingCocoon
                 progress={vaultProgress}
                 visibility={vaultVisibility}
             />
 
+            {/* One persistent physical pen. */}
+
             <PersistentPen
                 vaultProgress={vaultProgress}
+
                 handoffProgress={handoffProgress}
+
                 targetX={targetX}
                 targetY={targetY}
                 targetScale={targetScale}
                 targetAngle={targetAngle}
+
                 continuation={continuation}
+
+                preludeProgress={preludeProgress}
             />
 
             {vaultVisibility > 0.001 && (
                 <ContactShadows
                     position={[0, -0.11, 0]}
-                    opacity={0.62 * vaultVisibility}
+
+                    opacity={
+                        0.62 * vaultVisibility
+                    }
+
                     scale={20}
                     blur={2.7}
                     far={7}

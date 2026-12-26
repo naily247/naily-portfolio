@@ -18,6 +18,10 @@ import {
 import * as THREE from 'three';
 
 import {
+    engravePortfolioLid,
+} from './vault-portfolio-engraving';
+
+import {
     AlloyPen,
 } from '@/components/sections/hero/HeroAlloyPen';
 
@@ -436,6 +440,11 @@ function createShellGeometry(
     startAngle: number,
     endAngle: number,
     thickness = 0.115,
+
+    engraving?: {
+        shellColor: THREE.Color;
+        inlayColor: THREE.Color;
+    },
 ) {
     const xSegments = 144;
     const angleSegments = 64;
@@ -612,11 +621,43 @@ function createShellGeometry(
         1,
     );
 
-    geometry.addGroup(
+        geometry.addGroup(
         surfaceCount,
         indices.length - surfaceCount,
         2,
     );
+
+
+    /* =====================================================
+       PERMANENT PORTFOLIO INSIGNIA
+
+       The letters are machined directly into the curved
+       enclosure surface before the shell is rendered.
+       ===================================================== */
+
+    if (engraving) {
+        engravePortfolioLid(
+            geometry,
+            {
+                xLimit,
+
+                xSegments,
+                angleSegments,
+
+                startAngle,
+                endAngle,
+
+                shellColor:
+                    engraving.shellColor,
+
+                inlayColor:
+                    engraving.inlayColor,
+
+                surfacePoint,
+            },
+        );
+    }
+
 
     return geometry;
 }
@@ -709,25 +750,88 @@ function CocoonShell({
     lift?: number;
     opening?: number;
 }) {
+    /* =====================================================
+       FRONT ARTICULATED SHELL
+
+       Its engraving belongs permanently to this geometry.
+       Lower and rear panels remain completely unchanged.
+       ===================================================== */
+
     const geometry = useMemo(
         () => createShellGeometry(
             startAngle,
             endAngle,
+
+            0.115,
+
+            side === 1
+
+                ? {
+                    shellColor:
+                        materials.shell.color,
+
+                    inlayColor:
+                        materials.copper.color
+                            .clone()
+                            .lerp(
+                                materials.polished.color,
+                                0.17,
+                            ),
+                }
+
+                : undefined,
         ),
-        [startAngle, endAngle],
+
+        [
+            startAngle,
+            endAngle,
+            side,
+            materials,
+        ],
     );
+
+
+    /* =====================================================
+       PRESERVE THE ORIGINAL METALLIC MATERIAL SYSTEM
+       ===================================================== */
 
     const shellMaterials = useMemo(() => {
         const outer = materials.shell.clone();
+
         const inner = materials.interior.clone();
+
         const edge = materials.polished.clone();
 
+
         outer.side = THREE.DoubleSide;
+
         inner.side = THREE.DoubleSide;
+
         edge.side = THREE.DoubleSide;
 
-        return [outer, inner, edge];
-    }, [materials]);
+
+        /*
+         * The original shell colour and the recessed
+         * metallic inlay are encoded into the surface.
+         */
+
+        if (geometry.hasAttribute('color')) {
+            outer.color.set(0xffffff);
+
+            outer.vertexColors = true;
+        }
+
+
+        return [
+            outer,
+            inner,
+            edge,
+        ];
+
+    }, [
+        materials,
+        geometry,
+    ]);
 
     useEffect(() => {
         return () => geometry.dispose();

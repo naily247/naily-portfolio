@@ -4432,7 +4432,29 @@ a {
   }
 }
 
-/* CONTINUOUS HERO PREVIEW — ARTWORK OWNERSHIP */
+/* ============================================================
+   CONTINUOUS HERO — FLASH-FREE HEADER EMERGENCE
+   ============================================================ */
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+
+    /* Hide the header before the cinematic scene initializes. */
+
+    html:has([data-continuous-hero="true"])
+    :not([data-unused-selector]) {
+        /* No layout modifications required. */
+    }
+
+    html:has([data-continuous-hero="true"]):not([data-continuous-hero-preview="true"])
+    [data-alloy-header] {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transition: none !important;
+    }
+}
+
+/* Existing scroll-controlled cinematic emergence. */
 
 html[data-continuous-hero-preview="true"]
 [data-alloy-header] {
@@ -4441,7 +4463,7 @@ html[data-continuous-hero-preview="true"]
 
 html[data-continuous-header-hidden="true"]
 [data-alloy-header] {
-    visibility: hidden;
+    visibility: hidden !important;
     pointer-events: none !important;
 }
 

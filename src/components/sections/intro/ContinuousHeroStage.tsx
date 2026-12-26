@@ -569,21 +569,19 @@ stageRef.current?.style.setProperty(
                 }}
             >
 
-                <CinematicHandoffScene
-                    awakeningProgress={awakening}
+<CinematicHandoffScene
+    awakeningProgress={awakening}
+    handoffProgress={handoff}
 
-                    handoffProgress={handoff}
+    targetX={0.28}
+    targetY={0.38}
+    targetScale={0.78}
+    targetAngle={38}
 
-                    targetX={0.28}
+    continuation={continuation}
 
-                    targetY={0.38}
-
-                    targetScale={0.78}
-
-                    targetAngle={38}
-
-                    continuation={continuation}
-                />
+    preludeProgress={progress}
+/>
 
             </div>
 

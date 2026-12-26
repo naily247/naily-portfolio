@@ -35,6 +35,11 @@ import {
     disposeCopperInsignia,
 } from './hero-copper-insignia';
 
+import {
+    buildPenSculpture,
+} from './hero-pen-sculpture';
+
+
 type Sheet = {
     id: 'champagne' | 'copper' | 'espresso';
     depth: number;
@@ -700,6 +705,7 @@ function buildPocket(
     height: number,
     ox: number,
     oy: number,
+    polygon: THREE.Vector2[],
 ) {
     const k =
         height * PEN_DOCK.height
@@ -894,11 +900,30 @@ function buildPocket(
     bed.setIndex(indices);
     bed.computeVertexNormals();
 
+
+    /* =====================================================
+       SCULPTED CHAMPAGNE ARCHITECTURE
+
+       Surround the approved cavity with a continuous
+       three-dimensional metallic relief.
+       ===================================================== */
+
+    const sculpture = buildPenSculpture(
+        outline,
+        project,
+        polygon,
+        k,
+        ox,
+        oy,
+        UNIT,
+    );
+
     return {
         outer,
         shoulder,
         wall,
         bed,
+        sculpture,
     };
 }
 
@@ -982,13 +1007,16 @@ function buildMetal(
                 height,
                 ox,
                 oy,
+                polygon,
             )
             : null;
 
     if (pocket) {
         shape.holes.push(
             makeShape(
-                pocket.outer,
+                pocket.sculpture?.outer
+                    ?? pocket.outer,
+
                 true,
             ),
         );
@@ -1287,6 +1315,45 @@ function makeMaterials(
             transparent: true,
         });
 
+            /* =====================================================
+       SCULPTURAL METALLIC INLAYS
+
+       Restrained burgundy.
+       Burnished copper.
+
+       Actual reflective metal, not glowing strokes.
+       ===================================================== */
+
+    const burgundyVein =
+        new THREE.MeshPhysicalMaterial({
+            color: '#77444A',
+
+            metalness: 0.96,
+            roughness: 0.27,
+
+            envMapIntensity: 1.20,
+
+            clearcoat: 0.10,
+            clearcoatRoughness: 0.24,
+
+            transparent: true,
+        });
+
+    const copperVein =
+        new THREE.MeshPhysicalMaterial({
+            color: '#B78263',
+
+            metalness: 1,
+            roughness: 0.23,
+
+            envMapIntensity: 1.35,
+
+            clearcoat: 0.08,
+            clearcoatRoughness: 0.22,
+
+            transparent: true,
+        });
+
     const shadow =
         new THREE.ShaderMaterial({
             transparent: true,
@@ -1344,6 +1411,10 @@ function makeMaterials(
         shoulder,
         wall,
         bed,
+
+        burgundyVein,
+        copperVein,
+
         shadow,
     };
 }
@@ -1407,6 +1478,8 @@ function MetalSheet({
         geometry.pocket?.shoulder.dispose();
         geometry.pocket?.wall.dispose();
         geometry.pocket?.bed.dispose();
+
+        geometry.pocket?.sculpture?.surface.dispose();
 
         disposeCopperInsignia(
             geometry.insignia,
@@ -1511,6 +1584,9 @@ function MetalSheet({
             materials.shoulder,
             materials.wall,
             materials.bed,
+
+            materials.burgundyVein,
+            materials.copperVein,
         ]) {
             material.opacity = opacity;
         }
@@ -1548,6 +1624,8 @@ function MetalSheet({
 
             {geometry.pocket && (
                 <>
+                    {/* Original precision-machined cavity */}
+
                     <mesh
                         geometry={geometry.pocket.bed}
                         material={materials.bed}
@@ -1568,6 +1646,27 @@ function MetalSheet({
                         renderOrder={order + 5}
                         dispose={null}
                     />
+
+
+                    {/* Continuous sculpted champagne alloy */}
+
+                    {geometry.pocket.sculpture && (
+                        <mesh
+                            geometry={
+                                geometry.pocket.sculpture.surface
+                            }
+
+                            material={[
+                                materials.face,
+                                materials.burgundyVein,
+                                materials.copperVein,
+                            ]}
+
+                            renderOrder={order + 6}
+
+                            dispose={null}
+                        />
+                    )}
                 </>
             )}
 
