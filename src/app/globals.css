@@ -4478,3 +4478,66 @@ html[data-continuous-header-hidden="true"]
     }
 }
 
+/* ============================================================
+   AETHER & ALLOY
+   FINAL COPPER IDENTITY COMPOSITION
+   ============================================================ */
+
+
+/* Remove the previous final-frame editorial invitation.
+
+   Preserve its surrounding layout and signature anchor.
+*/
+
+[data-continuous-hero="true"]
+.hero-alloy-invitation {
+    display: none !important;
+}
+
+
+/* The physical signature and spectacles remain the exclusive
+   artwork while the continuous Hero is visible.
+*/
+
+html[data-continuous-identity-held="true"]
+[data-traveling-signature],
+
+html[data-continuous-identity-held="true"]
+[data-traveling-glasses] {
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+
+/* Avoid rendering the cinematic artwork outside its stage. */
+
+html[data-continuous-identity-held="false"]
+.continuous-hero-artifact-scene {
+    visibility: hidden;
+}
+
+
+/* Understated typography fallback for unavailable WebGL. */
+
+.hero-copper-insignia-fallback {
+    position: absolute;
+    left: 79%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    pointer-events: none;
+
+    color: #443831;
+
+    text-align: center;
+
+    font-size: clamp(20px, 3.5vw, 58px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.06em;
+}
+
+.hero-copper-insignia-fallback span {
+    display: block;
+}

@@ -401,10 +401,62 @@ export default function ContinuousHeroStage({
         root.dataset.continuousHeroPreview =
             'true';
 
+
+        /* =================================================
+           CONTINUOUS ARTIFACT OWNERSHIP
+
+           As long as the pinned Hero stage remains on
+           screen, its Three.js signature and spectacles
+           own their presentation.
+
+           Prevent the previous PNG travelers from
+           replacing the physical artifacts.
+           ================================================= */
+
+        const setOwnership = (
+            visible: boolean,
+        ) => {
+            root.dataset.continuousIdentityHeld =
+                visible ? 'true' : 'false';
+        };
+
+        if (stage) {
+            const rect =
+                stage.getBoundingClientRect();
+
+            setOwnership(
+                rect.bottom > 0 &&
+                rect.top < window.innerHeight,
+            );
+        }
+
+        const observer =
+            new IntersectionObserver(
+                ([entry]) => {
+                    setOwnership(
+                        entry.isIntersecting
+                        && entry.intersectionRatio > 0.005,
+                    );
+                },
+                {
+                    threshold: [0, 0.005],
+                },
+            );
+
+        if (stage) {
+            observer.observe(stage);
+        }
+
+
         return () => {
+
+            observer.disconnect();
+
             delete root.dataset.continuousHeroPreview;
 
             delete root.dataset.continuousHeaderHidden;
+
+            delete root.dataset.continuousIdentityHeld;
 
             root.style.removeProperty(
                 '--continuous-header-visibility',
@@ -490,15 +542,19 @@ stageRef.current?.style.setProperty(
                 }}
             />
 
-
             {/* ============================================
                 ONE PERSISTENT THREE.JS SCENE
 
-                Cocoon release through pen docking.
+                Cocoon release
+                Handwriting
+                Pen docking
+                Spectacle suspension
+                Final copper identity composition
                 ============================================ */}
 
             <div
                 className="
+                    continuous-hero-artifact-scene
                     pointer-events-none
                     absolute inset-0
                 "
@@ -510,13 +566,9 @@ stageRef.current?.style.setProperty(
                         )
                         scale(${sceneScale})
                     `,
-
-                    visibility:
-                        rawStory >= 0.78
-                            ? 'hidden'
-                            : 'visible',
                 }}
             >
+
                 <CinematicHandoffScene
                     awakeningProgress={awakening}
 
@@ -532,6 +584,7 @@ stageRef.current?.style.setProperty(
 
                     continuation={continuation}
                 />
+
             </div>
 
 

@@ -722,7 +722,6 @@ function ContinuousSignature({
             position={plane.position}
             quaternion={plane.quaternion}
             scale={plane.scale}
-            visible={continuation.rawStory < 0.78}
         >
             <RevealingAlloySignature
                 progress={frame.inkProgress}

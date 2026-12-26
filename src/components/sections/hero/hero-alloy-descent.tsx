@@ -106,11 +106,13 @@ function AlloySheet({
   progress,
   bounds,
   showPenDock,
+  showInsigniaFallback,
 }: {
   sheet: Sheet;
   progress: MotionValue<number>;
   bounds: Bounds | null;
   showPenDock: boolean;
+  showInsigniaFallback: boolean;
 }) {
   const duration =
     sheet.end - sheet.start;
@@ -278,6 +280,13 @@ const prismEdgeOpacity = useTransform(
 
           {showPenDock && <HeroPenDock />}
 
+                    {showInsigniaFallback && (
+            <div className="hero-copper-insignia-fallback font-belyga">
+              <span>SOFTWARE</span>
+              <span>ENGINEER</span>
+            </div>
+          )}
+
           {bounds && (
             <div
               className="hero-alloy-portrait-anchor"
@@ -359,6 +368,14 @@ const [bounds, setBounds] =
   useState<Bounds | null>(null);
 
 const [metalReady, setMetalReady] = useState(false);
+
+const fallbackCardOpacity = useTransform(
+    progress,
+
+    [0, 0.540, 0.580, 1],
+
+    [0, 0, 1, 1],
+);
 
 /* Architectural displacement follows the existing story. */
 
@@ -495,13 +512,83 @@ const architectureX = useTransform(
         )
     }
   >
-    {hidePortraits && (
-      <HeroPhysicalAlloy
+{hidePortraits && (
+    <HeroPhysicalAlloy
         progress={progress}
+
         sheets={SHEETS}
+
         onReady={setMetalReady}
-      />
-    )}
+    />
+)}
+
+{hidePortraits && !metalReady && (
+    <motion.div
+        className="
+            absolute
+            left-[5vw]
+            top-[52%]
+            w-[38vw]
+            max-w-[640px]
+            space-y-3
+            z-10
+        "
+
+        style={{
+            opacity: fallbackCardOpacity,
+        }}
+    >
+        <article
+            className="
+                rounded-md
+                border
+                border-[#B6A28A]
+                bg-[#DED0BC]
+                px-6
+                py-4
+                text-[#392D24]
+            "
+        >
+            <p className="font-pogonia text-[11px]">
+                ENGINEERING INTERESTS
+            </p>
+
+            <h3 className="font-belyga text-2xl">
+                Software &amp; Systems
+            </h3>
+
+            <p className="font-pogonia text-sm">
+                Full-stack Development ·
+                Software Architecture · AI &amp; ML
+            </p>
+        </article>
+
+        <article
+            className="
+                rounded-md
+                border
+                border-[#A28C76]
+                bg-[#59473E]
+                px-6
+                py-4
+                text-[#F4E7D6]
+            "
+        >
+            <p className="font-pogonia text-[11px]">
+                CREATIVE INTERESTS
+            </p>
+
+            <h3 className="font-belyga text-2xl">
+                Design &amp; Interaction
+            </h3>
+
+            <p className="font-pogonia text-sm">
+                Digital Experiences · Creative Development ·
+                Interface Design
+            </p>
+        </article>
+    </motion.div>
+)}
 
     <motion.div
       className="absolute inset-0"
@@ -516,7 +603,17 @@ const architectureX = useTransform(
           sheet={sheet}
           progress={progress}
           bounds={hidePortraits ? null : bounds}
-          showPenDock={hidePortraits && sheet.id === 'champagne'}
+
+          showPenDock={
+            hidePortraits
+            && sheet.id === 'champagne'
+          }
+
+          showInsigniaFallback={
+            hidePortraits
+            && !metalReady
+            && sheet.id === 'espresso'
+          }
         />
       ))}
     </motion.div>

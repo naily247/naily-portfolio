@@ -472,6 +472,12 @@ const professionDriftY =
   />
 )}
 
+{continuousMode && (
+  <h1 className="sr-only">
+    Naily Ashvitha — Software Engineer
+  </h1>
+)}
+
 {/* ================================================================ */}
 {/* CONTENT                                                          */}
 {/* ================================================================ */}
@@ -508,10 +514,34 @@ const professionDriftY =
 {/* LEFT-SIDE TAROT SHOWCASE — SHARED SCROLL TIMELINE             */}
 {/* ============================================================ */}
 
-{scrollStory && (
-  <HeroScrollTarotShowcase
-    progress={storyProgress}
-  />
+{scrollStory && !continuousMode && (
+    <HeroScrollTarotShowcase
+        progress={storyProgress}
+    />
+)}
+
+{continuousMode && (
+    <div className="sr-only">
+        <section aria-label="Engineering interests">
+            <h2>Software &amp; Systems</h2>
+
+            <p>
+                Full-stack Development,
+                Software Architecture,
+                AI &amp; ML.
+            </p>
+        </section>
+
+        <section aria-label="Creative interests">
+            <h2>Design &amp; Interaction</h2>
+
+            <p>
+                Digital Experiences,
+                Creative Development,
+                Interface Design.
+            </p>
+        </section>
+    </div>
 )}
 
 {/* ============================================================ */}

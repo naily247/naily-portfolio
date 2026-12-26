@@ -29,6 +29,11 @@ import {
     getSheetTimeline,
 } from './hero-pen-dock';
 
+import {
+    buildCopperInsignia,
+    CopperInsigniaMeshes,
+    disposeCopperInsignia,
+} from './hero-copper-insignia';
 
 type Sheet = {
     id: 'champagne' | 'copper' | 'espresso';
@@ -61,8 +66,8 @@ const FINISH = {
     },
 
     espresso: {
-        color: '#BF8669',
-        roughness: 0.35,
+        color: '#AB765B',
+        roughness: 0.28,
         intensity: 1.24,
     },
 };
@@ -990,6 +995,32 @@ function buildMetal(
     }
 
 
+    /* =====================================================
+       THIRD SURFACE — MACHINED COPPER INSIGNIA
+
+       The final sheet retains its existing internal
+       identifier, "espresso".
+
+       Its physical finish is burnished copper.
+       ===================================================== */
+
+    const insignia =
+        sheet.id === 'espresso'
+            ? buildCopperInsignia(
+                width,
+                height,
+                ox,
+                oy,
+            )
+            : null;
+
+    if (insignia) {
+        shape.holes.push(
+            ...insignia.openings,
+        );
+    }
+
+
     /* Front metal face. */
 
     const face =
@@ -1130,6 +1161,7 @@ function buildMetal(
         chamfer,
         sidewall,
         pocket,
+        insignia,
         shadow,
         ox,
         oy,
@@ -1375,6 +1407,11 @@ function MetalSheet({
         geometry.pocket?.shoulder.dispose();
         geometry.pocket?.wall.dispose();
         geometry.pocket?.bed.dispose();
+
+        disposeCopperInsignia(
+            geometry.insignia,
+        );
+
     }, [geometry]);
 
     useEffect(() => () => {
@@ -1534,12 +1571,35 @@ function MetalSheet({
                 </>
             )}
 
+            {/* Original continuous metal face */}
+
             <mesh
                 geometry={geometry.face}
                 material={materials.face}
                 renderOrder={order + 6}
                 dispose={null}
             />
+
+
+            {/* Machined copper typography assembly */}
+
+            {geometry.insignia && (
+                <CopperInsigniaMeshes
+
+                    geometry={geometry.insignia}
+
+                    copperFace={materials.face}
+
+                    copperRim={materials.shoulder}
+
+                    copperWall={materials.wall}
+
+                    order={order}
+
+                    progress={progress}
+
+                />
+            )}
 
         </group>
     );

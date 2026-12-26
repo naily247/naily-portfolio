@@ -103,7 +103,6 @@ const TIMELINE = {
     secondSheetStart: 0.605,
     secondSheetEnd: 0.685,
 
-    exit: 0.780,
 } as const;
 
 /* ============================================================
@@ -955,16 +954,27 @@ export default function ContinuousSpectacles({
        both temples during mechanical folding.
        ======================================================== */
 
-    const foldingStageRotation =
-        plane.quaternion.clone().multiply(
-            new THREE.Quaternion().setFromEuler(
-                new THREE.Euler(
-                    0.24,
-                    -0.24,
-                    -0.06,
-                ),
+const foldingStageRotation =
+    plane.quaternion.clone().multiply(
+        new THREE.Quaternion().setFromEuler(
+            new THREE.Euler(
+                0.16,
+                -0.07,
+                -0.03,
             ),
-        );
+        ),
+    );
+
+const foldedStageRotation =
+    plane.quaternion.clone().multiply(
+        new THREE.Quaternion().setFromEuler(
+            new THREE.Euler(
+                0.10,
+                0.14,
+                -0.03,
+            ),
+        ),
+    );
 
 
     /* ========================================================
@@ -992,11 +1002,16 @@ export default function ContinuousSpectacles({
                 approachArc,
             );
 
-    const quaternion =
-        dockRotation.clone().slerp(
-            foldingStageRotation,
-            approach,
-        );
+const quaternion =
+    dockRotation.clone().slerp(
+        foldingStageRotation,
+        approach,
+    );
+
+quaternion.slerp(
+    foldedStageRotation,
+    fold,
+);
 
     let scale = mix(
         dockScale,
@@ -1085,12 +1100,12 @@ export default function ContinuousSpectacles({
             flightArc,
         );
 
-        quaternion.copy(
-            foldingStageRotation,
-        ).slerp(
-            hangingRotation,
-            flight,
-        );
+quaternion.copy(
+    foldedStageRotation,
+).slerp(
+    hangingRotation,
+    flight,
+);
 
         scale = mix(
             foldingStageScale,
@@ -1152,23 +1167,36 @@ export default function ContinuousSpectacles({
         scale = hangingScale;
     }
 
-        /* ========================================================
-       NATURAL SUSPENSION OFFSET
+/* ========================================================
+   PHYSICAL HOOK CLEARANCE AND SUSPENSION
 
-       Keep the signature contact route unchanged.
-       Lower the optical artifact relative to its
-       attachment point.
-       ======================================================== */
+   Approach above the free signature tip.
+   Gradually lower the optical frame during threading.
+   Preserve the calibrated final hanging position.
+   ======================================================== */
 
-    const suspensionDrop =
-        CALIBRATION.modelWidth
-        * hangingScale
-        * CALIBRATION.suspensionDrop;
+const opticalWidth =
+    CALIBRATION.modelWidth * hangingScale;
 
-    position.addScaledVector(
-        upward,
-        -suspensionDrop * flight,
-    );
+const entryClearance =
+    opticalWidth * 0.085;
+
+const suspensionDrop =
+    opticalWidth * CALIBRATION.suspensionDrop;
+
+const overheadClearance =
+    flight
+    * (1 - phase(thread, 0.12, 0.66));
+
+const suspension =
+    phase(thread, 0.72, 1);
+
+position.addScaledVector(
+    upward,
+
+    entryClearance * overheadClearance
+    - suspensionDrop * suspension,
+);
 
     /* ========================================================
        PHYSICAL OCCLUSION
@@ -1188,13 +1216,7 @@ export default function ContinuousSpectacles({
         );
 
     const visible =
-
-        story >= TIMELINE.firstSheetStart
-
-        &&
-
-        continuation.rawStory
-            < TIMELINE.exit;
+        story >= TIMELINE.firstSheetStart;
 
 
     /* ========================================================
