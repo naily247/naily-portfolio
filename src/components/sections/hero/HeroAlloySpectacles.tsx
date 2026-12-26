@@ -4,6 +4,7 @@
 import {
     Component,
     useEffect,
+    useLayoutEffect,
     useMemo,
     type ReactNode,
 } from 'react';
@@ -16,6 +17,11 @@ import {
 import { OrbitControls } from '@react-three/drei';
 
 import * as THREE from 'three';
+
+import {
+    createOpticalCradle,
+    type OpticalSeatPath,
+} from './hero-optical-cradle';
 
 /* ============================================================
    AETHER & ALLOY
@@ -330,7 +336,7 @@ const hingeMetal = new THREE.MeshPhysicalMaterial({
    COMPLETE SPECTACLES ASSEMBLY
    ============================================================ */
 
-function createSpectacles() {
+function createSpectacles(withCradle = false) {
     const group = new THREE.Group();
 
     const materials = createMaterials();
@@ -1227,15 +1233,21 @@ function createAcetateGeometry(
     return geometry;
 }
 
-/* ========================================================
-   ASSEMBLE BOTH FOLDED TEMPLES
-   ======================================================== */
+/* ============================================================
+   ARTICULATED TEMPLE ASSEMBLIES
+
+   Preserve the approved physical geometry.
+
+   Each temple now rotates around its own
+   miniature optical hinge.
+   ============================================================ */
+
+const temples: {
+    side: number;
+    pivot: THREE.Group;
+}[] = [];
 
 [-1, 1].forEach((side) => {
-    /*
-     * Each temple occupies its own depth.
-     * The second arm folds behind the first.
-     */
 
     const depth =
         side === -1
@@ -1250,58 +1262,673 @@ function createAcetateGeometry(
         depth,
     );
 
-    /* Slender metallic shaft */
+    const hingePosition = templePoint(
+        side * 156,
+        18.5,
+        -0.10,
+    );
 
-    const shaftGeometry =
+    /* Original metallic shaft */
+
+    const shaft = addMesh(
         new THREE.TubeGeometry(
             path,
             128,
             0.020,
             20,
             false,
-        );
+        ),
 
-    addMesh(
-        shaftGeometry,
         materials.gunmetal,
     );
 
-    /* Smooth black acetate earpiece */
+    /* Original anatomically shaped acetate tip */
 
-    const tipPath =
-        createTempleTip(
-            side,
-            depth,
-            endY,
-        );
+    const tipPath = createTempleTip(
+        side,
+        depth,
+        endY,
+    );
 
-    addMesh(
+    const tip = addMesh(
         createAcetateGeometry(tipPath),
+
         materials.templeTips,
     );
+
+    /* Independent mechanical hinge */
+
+    const pivot = new THREE.Group();
+
+    pivot.position.copy(
+        hingePosition,
+    );
+
+    shaft.position.sub(
+        hingePosition,
+    );
+
+    tip.position.sub(
+        hingePosition,
+    );
+
+    pivot.add(
+        shaft,
+        tip,
+    );
+
+    group.add(pivot);
+
+    temples.push({
+        side,
+        pivot,
+    });
 });
 
 
-    /* ========================================================
-       CENTER THE COMPLETE PHYSICAL OBJECT
-       ======================================================== */
+/* ============================================================
+   CENTER THE APPROVED CLOSED OBJECT
+   ============================================================ */
 
-    group.updateMatrixWorld(true);
+group.updateMatrixWorld(true);
 
-    const bounds =
-        new THREE.Box3().setFromObject(group);
+const bounds =
+    new THREE.Box3().setFromObject(group);
 
-    const center =
-        bounds.getCenter(new THREE.Vector3());
+const center =
+    bounds.getCenter(
+        new THREE.Vector3(),
+    );
 
-    group.children.forEach((child) => {
-        child.position.sub(center);
+group.children.forEach((child) => {
+
+    child.position.sub(center);
+
+});
+
+/* ============================================================
+   PHYSICAL SUSPENSION POINT
+
+   Position the signature tail between
+   the folded temple and optical frame,
+   rather than directly through the hinge.
+   ============================================================ */
+
+const hook = templePoint(
+
+    -134,
+
+    18.5,
+
+    -0.16,
+
+).sub(center);
+
+
+/* ============================================================
+   DERIVE THE CRADLE FROM THE APPROVED MODEL
+
+   Both optical contours and both open
+   temple paths come directly from
+   the original spectacle geometry.
+   ============================================================ */
+
+let cradle:
+    ReturnType<typeof createOpticalCradle>
+    | null = null;
+
+if (withCradle) {
+
+    const seatPaths: OpticalSeatPath[] = [];
+
+    /* Exact approved optical rim contours */
+
+    LENS_CENTERS.forEach(centerX => {
+
+        const contour =
+            new OpticalContour(
+                createLensShape(centerX),
+            );
+
+        const points =
+            contour.getPoints(160).map(
+
+                point =>
+                    point.sub(center),
+
+            );
+
+        seatPaths.push({
+
+            points,
+
+            kind: 'rim',
+
+            closed: true,
+
+        });
+
     });
 
-    return {
+
+    /* Exact nose bridge */
+
+    seatPaths.push({
+
+        points:
+
+            bridgeCurve.getPoints(48).map(
+
+                point =>
+                    point.sub(center),
+
+            ),
+
+        kind: 'bridge',
+
+    });
+
+
+    /* Exact fully open temple paths */
+
+    [-1, 1].forEach(side => {
+
+        const depth =
+
+            side === -1
+
+                ? -0.29
+
+                : -0.43;
+
+        const {
+            path,
+            endY,
+        } = createTemplePath(
+
+            side,
+
+            depth,
+
+        );
+
+        const tip =
+            createTempleTip(
+
+                side,
+
+                depth,
+
+                endY,
+
+            );
+
+        const completePath =
+            new THREE.CurvePath<THREE.Vector3>();
+
+        path.curves.forEach(curve => {
+
+            completePath.add(curve);
+
+        });
+
+        /*
+         * The first acetate segment overlaps
+         * the end of the metallic shaft.
+         */
+
+        tip.curves.slice(1).forEach(curve => {
+
+            completePath.add(curve);
+
+        });
+
+        const hingePosition =
+            templePoint(
+
+                side * 156,
+
+                18.5,
+
+                -0.10,
+
+            );
+
+        const openingAngle =
+            -side * Math.PI / 2;
+
+        const hingeAxis =
+            new THREE.Vector3(
+                0, 1, 0,
+            );
+
+        const points =
+            completePath.getSpacedPoints(160).map(
+
+                point => point
+
+                    .sub(hingePosition)
+
+                    .applyAxisAngle(
+
+                        hingeAxis,
+
+                        openingAngle,
+
+                    )
+
+                    .add(hingePosition)
+
+                    .sub(center),
+
+            );
+
+        seatPaths.push({
+
+            points,
+
+            kind: 'temple',
+
+        });
+
+    });
+
+    cradle =
+        createOpticalCradle(
+            seatPaths,
+        );
+
+}
+
+
+return {
+
+    group,
+
+    materials,
+
+    temples,
+
+    hook,
+
+    cradle,
+
+};
+
+}
+
+
+/* ============================================================
+   REUSABLE PHYSICAL SPECTACLES
+
+   The spectacles and optical cradle
+   are independent physical objects
+   within the same cinematic scene.
+   ============================================================ */
+
+type ArtifactPose = {
+
+    position: THREE.Vector3;
+
+    quaternion: THREE.Quaternion;
+
+    scale: number;
+
+    visible: boolean;
+
+};
+
+
+type AlloySpectaclesProps = {
+
+    foldProgress?: number;
+
+    anchorProgress?: number;
+
+    clippingPlane?: THREE.Plane | null;
+
+    spectaclesPose?: ArtifactPose;
+
+    cradlePose?: ArtifactPose;
+
+};
+
+
+export function AlloySpectacles({
+
+    foldProgress = 1,
+
+    anchorProgress = 0,
+
+    clippingPlane = null,
+
+    spectaclesPose,
+
+    cradlePose,
+
+}: AlloySpectaclesProps) {
+
+    const {
+        gl,
+        invalidate,
+    } = useThree();
+
+    const hasCradle =
+        Boolean(cradlePose);
+
+    const {
+
         group,
+
         materials,
-    };
+
+        temples,
+
+        hook,
+
+        cradle,
+
+    } = useMemo(
+
+        () => createSpectacles(
+            hasCradle,
+        ),
+
+        [hasCradle],
+
+    );
+
+    const allMaterials =
+        useMemo(
+
+            () => [
+
+                ...Object.values(materials),
+
+                ...(cradle?.materials ?? []),
+
+            ],
+
+            [
+                materials,
+                cradle,
+            ],
+
+        );
+
+
+    /* Enable physical clipping */
+
+    useLayoutEffect(() => {
+
+        const previous =
+            gl.localClippingEnabled;
+
+        gl.localClippingEnabled = true;
+
+        return () => {
+
+            gl.localClippingEnabled =
+                previous;
+
+        };
+
+    }, [gl]);
+
+
+    /* Independent mechanical folding */
+
+    useLayoutEffect(() => {
+
+        temples.forEach(({
+            side,
+            pivot,
+        }) => {
+
+            const folded =
+
+                side === -1
+
+                    ? THREE.MathUtils.smoothstep(
+
+                        foldProgress,
+
+                        0,
+
+                        0.72,
+
+                    )
+
+                    : THREE.MathUtils.smoothstep(
+
+                        foldProgress,
+
+                        0.28,
+
+                        1,
+
+                    );
+
+            pivot.rotation.y =
+
+                -side
+
+                * Math.PI / 2
+
+                * (1 - folded);
+
+        });
+
+        invalidate();
+
+    }, [
+
+        foldProgress,
+
+        temples,
+
+        invalidate,
+
+    ]);
+
+
+    /* First metallic layer occlusion */
+
+    useLayoutEffect(() => {
+
+        allMaterials.forEach(material => {
+
+            const wasClipped =
+                Boolean(
+                    material.clippingPlanes?.length,
+                );
+
+            material.clippingPlanes =
+
+                clippingPlane
+
+                    ? [clippingPlane]
+
+                    : null;
+
+            if (
+
+                wasClipped
+
+                !==
+
+                Boolean(clippingPlane)
+
+            ) {
+
+                material.needsUpdate = true;
+
+            }
+
+        });
+
+        invalidate();
+
+    }, [
+
+        clippingPlane,
+
+        allMaterials,
+
+        invalidate,
+
+    ]);
+
+
+    /* Resource cleanup */
+
+    useEffect(() => {
+
+        return () => {
+
+            group.traverse(object => {
+
+                if (
+                    object instanceof THREE.Mesh
+                ) {
+
+                    object.geometry.dispose();
+
+                }
+
+            });
+
+            cradle?.group.traverse(object => {
+
+                if (
+                    object instanceof THREE.Mesh
+                ) {
+
+                    object.geometry.dispose();
+
+                }
+
+            });
+
+            allMaterials.forEach(material => {
+
+                material.dispose();
+
+            });
+
+            cradle?.shadowTexture.dispose();
+
+        };
+
+    }, [
+
+        group,
+
+        cradle,
+
+        allMaterials,
+
+    ]);
+
+
+    /* Transition from centre anchor to hanger */
+
+    const anchor =
+        hook.clone().multiplyScalar(
+
+            -THREE.MathUtils.clamp(
+
+                anchorProgress,
+
+                0,
+
+                1,
+
+            ),
+
+        );
+
+    return (
+
+        <>
+
+            {/* Fixed optical cradle */}
+
+            {cradle && cradlePose && (
+
+                <group
+
+                    position={
+                        cradlePose.position
+                    }
+
+                    quaternion={
+                        cradlePose.quaternion
+                    }
+
+                    scale={
+                        cradlePose.scale
+                    }
+
+                    visible={
+                        cradlePose.visible
+                    }
+
+                >
+
+                    <primitive
+
+                        object={cradle.group}
+
+                        dispose={null}
+
+                    />
+
+                </group>
+
+            )}
+
+
+            {/* Independently travelling spectacles */}
+
+            <group
+
+                position={
+                    spectaclesPose?.position
+                }
+
+                quaternion={
+                    spectaclesPose?.quaternion
+                }
+
+                scale={
+                    spectaclesPose?.scale ?? 1
+                }
+
+                visible={
+                    spectaclesPose?.visible ?? true
+                }
+
+            >
+
+                <group position={anchor}>
+
+                    <primitive
+
+                        object={group}
+
+                        dispose={null}
+
+                    />
+
+                </group>
+
+            </group>
+
+        </>
+
+    );
+
 }
 
 /* ============================================================

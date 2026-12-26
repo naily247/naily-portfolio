@@ -115,7 +115,7 @@ function AutographCamera() {
    No PNG signature displayed on screen.
    ======================================================== */
 
-function RevealingAlloySignature({
+export function RevealingAlloySignature({
     progress,
 }: SceneProps) {
     const texture = useLoader(

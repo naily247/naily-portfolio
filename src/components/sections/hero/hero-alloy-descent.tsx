@@ -10,6 +10,16 @@ import type {
 } from 'react';
 
 import Image from 'next/image';
+import { HeroPhysicalAlloy } from './hero-physical-alloy';
+
+import {
+  CHAMPAGNE,
+  SHEET_X,
+  SHEET_Y,
+  SHEET_ROTATE,
+  getSheetTimeline,
+  HeroPenDock,
+} from './hero-pen-dock';
 
 import {
   motion,
@@ -45,6 +55,7 @@ type Props = {
   progress: MotionValue<number>;
   stageRef: RefObject<HTMLDivElement | null>;
   portraitRef: RefObject<HTMLDivElement | null>;
+  hidePortraits?: boolean;
 };
 
 /* ============================================================
@@ -57,8 +68,8 @@ const SHEETS = [
     src: '/images/naily-signature-salute.png',
     scale: 1,
     depth: 3,
-    start: 0.275,
-    end: 0.365,
+    start: CHAMPAGNE.start,
+    end: CHAMPAGNE.end,
   },
 
   {
@@ -94,26 +105,20 @@ function AlloySheet({
   sheet,
   progress,
   bounds,
+  showPenDock,
 }: {
   sheet: Sheet;
   progress: MotionValue<number>;
   bounds: Bounds | null;
+  showPenDock: boolean;
 }) {
   const duration =
     sheet.end - sheet.start;
 
-  const release =
-    sheet.start + duration * 0.2;
-
-  const descent =
-    sheet.start + duration * 0.74;
-
-  const timeline = [
+  const timeline = getSheetTimeline(
     sheet.start,
-    release,
-    descent,
     sheet.end,
-  ];
+  );
 
 /* ==========================================================
    CONTROLLED ARCHITECTURAL DESCENT
@@ -125,19 +130,19 @@ function AlloySheet({
 const x = useTransform(
   progress,
   timeline,
-  ['0%', '0%', '-1.2%', '-2.5%'],
+  SHEET_X.map(value => value + '%'),
 );
 
 const y = useTransform(
   progress,
   timeline,
-  ['0%', '1.5%', '78%', '112%'],
+  SHEET_Y.map(value => value + '%'),
 );
 
 const rotate = useTransform(
   progress,
   timeline,
-  [0, 0, -0.65, -1.2],
+  SHEET_ROTATE,
 );
 
 const rotateX = useTransform(
@@ -271,6 +276,8 @@ const prismEdgeOpacity = useTransform(
               metal sheet moves.
               ================================================ */}
 
+          {showPenDock && <HeroPenDock />}
+
           {bounds && (
             <div
               className="hero-alloy-portrait-anchor"
@@ -346,9 +353,12 @@ export function HeroAlloyDescent({
   progress,
   stageRef,
   portraitRef,
+  hidePortraits = false,
 }: Props) {
 const [bounds, setBounds] =
   useState<Bounds | null>(null);
+
+const [metalReady, setMetalReady] = useState(false);
 
 /* Architectural displacement follows the existing story. */
 
@@ -476,8 +486,23 @@ const architectureX = useTransform(
   return (
   <div
     aria-hidden="true"
-    className="hero-alloy-descent"
+    className={
+      'hero-alloy-descent'
+      + (
+          hidePortraits && metalReady
+            ? ' hero-alloy-descent--physical'
+            : ''
+        )
+    }
   >
+    {hidePortraits && (
+      <HeroPhysicalAlloy
+        progress={progress}
+        sheets={SHEETS}
+        onReady={setMetalReady}
+      />
+    )}
+
     <motion.div
       className="absolute inset-0"
       style={{
@@ -490,7 +515,8 @@ const architectureX = useTransform(
           key={sheet.id}
           sheet={sheet}
           progress={progress}
-          bounds={bounds}
+          bounds={hidePortraits ? null : bounds}
+          showPenDock={hidePortraits && sheet.id === 'champagne'}
         />
       ))}
     </motion.div>

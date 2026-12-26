@@ -4431,3 +4431,50 @@ a {
     transition-duration: 0ms !important;
   }
 }
+
+/* CONTINUOUS HERO PREVIEW — ARTWORK OWNERSHIP */
+
+html[data-continuous-hero-preview="true"]
+[data-alloy-header] {
+    opacity: var(--continuous-header-visibility, 0) !important;
+}
+
+html[data-continuous-header-hidden="true"]
+[data-alloy-header] {
+    visibility: hidden;
+    pointer-events: none !important;
+}
+
+[data-continuous-hero="true"]
+[data-hero-signature-source] > div:first-child {
+    opacity: 0 !important;
+}
+
+[data-continuous-hero="true"]
+[data-hero-glasses-source] {
+    opacity: var(--legacy-glasses-opacity, 0);
+}
+
+
+
+/* CONTINUOUS HERO — PRECISION DOCKING REFINEMENT */
+
+[data-continuous-hero="true"]
+[data-hero-signature-source] {
+    translate: -4.5vw 0;
+    transform-origin: left center;
+}
+
+[data-continuous-hero="true"]
+[data-hero-signature-source]::after {
+    display: none !important;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+    [data-continuous-hero="true"]
+    [data-hero-signature-source] {
+        translate: -5vw 0;
+        scale: 0.94;
+    }
+}
+

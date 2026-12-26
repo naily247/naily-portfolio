@@ -181,8 +181,10 @@ function ScrollGreeting({
 
 export function HeroScrollIntroStory({
   progress,
+  showGreeting = true,
 }: {
   progress: MotionValue<number>;
+  showGreeting?: boolean;
 }) {
   const smoothProgress = progress;
 
@@ -302,9 +304,11 @@ export function HeroScrollIntroStory({
           sm:h-[180px]
         "
       >
-        <ScrollGreeting
-          progress={smoothProgress}
-        />
+        {showGreeting && (
+          <ScrollGreeting
+            progress={smoothProgress}
+          />
+        )}
       </div>
 
       {/* ======================================================
@@ -899,20 +903,26 @@ function EditorialTarotCard({
   ] as const;
 
   /* ==========================================================
-     ORIGINAL ENTRY AND EXIT TIMELINE
+     POST-OPTICAL IDENTITY REVELATION
+
+     Begin during the final signature attachment.
+     Preserve a completed composition before departure.
      ========================================================== */
 
   const entryStarts = [
-    0.32,
-    0.365,
-    0.41,
+    0.525,
+    0.545,
+    0.565,
   ] as const;
 
   const exitStarts = [
     0.625,
-    0.60,
-    0.575,
+    0.615,
+    0.605,
   ] as const;
+
+  const entryDuration = 0.025;
+  const exitDuration = 0.055;
 
   const enter = entryStarts[index];
   const exit = exitStarts[index];
@@ -920,11 +930,15 @@ function EditorialTarotCard({
   const range = [
     0,
     enter,
-    enter + 0.055,
+    enter + entryDuration,
     exit,
-    exit + 0.055,
+    exit + exitDuration,
     1,
   ];
+
+  /* ==========================================================
+     PRECISION PLAQUE ASSEMBLY
+     ========================================================== */
 
   const opacity = scrollValue(
     progress,
@@ -951,7 +965,10 @@ function EditorialTarotCard({
   );
 
   /* ==========================================================
-     SCROLL-DRIVEN MATERIAL REFLECTION
+     SYNCHRONIZED MATERIAL REFLECTION
+
+     Reflection timing follows the actual entry
+     and exit duration of each metallic plaque.
      ========================================================== */
 
   const reflectionX = useTransform(
@@ -971,14 +988,22 @@ function EditorialTarotCard({
     progress,
     [
       enter,
-      enter + 0.012,
-      enter + 0.04,
-      enter + 0.055,
+      enter + entryDuration * 0.22,
+      enter + entryDuration * 0.73,
+      enter + entryDuration,
       exit,
-      exit + 0.025,
-      exit + 0.055,
+      exit + exitDuration * 0.45,
+      exit + exitDuration,
     ],
-    [0, 0.65, 0.4, 0, 0, 0.35, 0],
+    [
+      0,
+      0.65,
+      0.4,
+      0,
+      0,
+      0.35,
+      0,
+    ],
   );
 
   /* ==========================================================
@@ -988,7 +1013,7 @@ function EditorialTarotCard({
   const plaqueVisible = useTransform(
     progress,
     (value): 'auto' | 'none' =>
-      value >= enter + 0.055 &&
+      value >= enter + entryDuration &&
       value <= exit
         ? 'auto'
         : 'none',
@@ -1165,22 +1190,74 @@ export function HeroScrollTarotShowcase({
 }: {
   progress: MotionValue<number>;
 }) {
+  /* ==========================================================
+     SYNCHRONIZED IDENTITY ASSEMBLY
+     ========================================================== */
+
   const assemblyX = useTransform(
     progress,
-    [0, 0.30, 0.46, 0.575, 0.68, 1],
-    [32, 32, 0, 0, -24, -24],
+    [
+      0,
+      0.520,
+      0.550,
+      0.605,
+      0.680,
+      1,
+    ],
+    [
+      32,
+      32,
+      0,
+      0,
+      -24,
+      -24,
+    ],
   );
 
   const railOpacity = useTransform(
     progress,
-    [0, 0.30, 0.37, 0.575, 0.66, 1],
-    [0, 0, 1, 1, 0, 0],
+    [
+      0,
+      0.525,
+      0.550,
+      0.625,
+      0.680,
+      1,
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+    ],
   );
 
   const railScale = useTransform(
     progress,
-    [0, 0.30, 0.46, 0.575, 0.66, 1],
-    [0, 0, 1, 1, 0, 0],
+    [
+      0,
+      0.525,
+      0.550,
+      0.570,
+      0.590,
+      0.605,
+      0.650,
+      0.680,
+      1,
+    ],
+    [
+      0,
+      0,
+      0.34,
+      0.67,
+      1,
+      1,
+      0.34,
+      0,
+      0,
+    ],
   );
 
   return (

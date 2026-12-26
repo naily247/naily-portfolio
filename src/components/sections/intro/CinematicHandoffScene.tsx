@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    Suspense,
     useLayoutEffect,
     useMemo,
     useRef,
@@ -17,6 +18,29 @@ import {
 } from '@react-three/drei';
 
 import * as THREE from 'three';
+
+import {
+    getContinuousPenPose,
+    getWritingPlane,
+} from './continuous-hero-geometry';
+
+import type {
+    HeroContinuation,
+} from './continuous-hero-geometry';
+
+import {
+    RevealingAlloySignature,
+} from '../hero/AutographRitualScene';
+
+import {
+    SignatureEnvironment,
+} from '../hero/HeroAlloySignature';
+
+import ContinuousSpectacles from './ContinuousSpectacles';
+
+import {
+    getAutographFrame,
+} from '../hero/autograph-ritual-timeline';
 
 import {
     AlloyVault,
@@ -53,6 +77,7 @@ type SceneProps = {
     targetY?: number;
     targetScale?: number;
     targetAngle?: number;
+    continuation?: HeroContinuation;
 };
 
 const TAU = Math.PI * 2;
@@ -421,6 +446,7 @@ function PersistentPen({
     targetY = 0.38,
     targetScale = 0.78,
     targetAngle = 38,
+    continuation,
 }: {
     vaultProgress: number;
     handoffProgress: number;
@@ -429,6 +455,7 @@ function PersistentPen({
     targetY?: number;
     targetScale?: number;
     targetAngle?: number;
+    continuation?: HeroContinuation;
 }) {
     const pose = getVaultPose(vaultProgress);
 
@@ -599,6 +626,45 @@ const scale = THREE.MathUtils.lerp(
     travel,
 );
 
+const { camera, size } = useThree();
+
+if (continuation) {
+    const roll =
+        new THREE.Quaternion().setFromAxisAngle(
+            new THREE.Vector3(0, 1, 0),
+            pose.penRotation * TAU + extraSpin,
+        );
+
+    const pen = getContinuousPenPose(
+        camera,
+        size,
+        continuation,
+        new THREE.Vector3(...position),
+        finalQuaternion.clone().multiply(roll),
+        scale,
+    );
+
+    return (
+        <PenFrameGuard
+            position={pen.position}
+            enabled={p > 0 && p < 1}
+        >
+            <group
+                visible={pen.visible}
+                quaternion={pen.quaternion}
+                scale={pen.scale}
+            >
+                <group position={[0, -3.825, 0]}>
+                    <AlloyPen
+                        progress={pen.capProgress}
+                        scrubbed
+                    />
+                </group>
+            </group>
+        </PenFrameGuard>
+    );
+}
+
 return (
     <PenFrameGuard
         position={position}
@@ -634,6 +700,37 @@ return (
    CONTINUOUS PHOTOGRAPHIC STUDIO
    ========================================================= */
 
+function ContinuousSignature({
+    continuation,
+}: {
+    continuation: HeroContinuation;
+}) {
+    const { camera, size } = useThree();
+
+    const plane = getWritingPlane(
+        camera,
+        size,
+        continuation,
+    );
+
+    const frame = getAutographFrame(
+        continuation.ritual,
+    );
+
+    return (
+        <group
+            position={plane.position}
+            quaternion={plane.quaternion}
+            scale={plane.scale}
+            visible={continuation.rawStory < 0.78}
+        >
+            <RevealingAlloySignature
+                progress={frame.inkProgress}
+            />
+        </group>
+    );
+}
+
 function HandoffSceneContent({
     awakeningProgress,
     handoffProgress,
@@ -642,6 +739,7 @@ function HandoffSceneContent({
     targetY,
     targetScale,
     targetAngle,
+    continuation,
 }: SceneProps) {
     const vaultProgress =
         getVaultProgress(awakeningProgress);
@@ -673,9 +771,32 @@ const artifactHeight =
     releasePose.cradleLift * 0.62 +
     releasePose.penLift * 2.85;
 
+    const autographStudio =
+        continuation && handoffProgress >= 0.48;
+
+    const writingLight = continuation
+        ? phase(handoffProgress, 0.52, 0.86)
+        : 0;
+
     return (
         <>
-            <CocoonEnvironment />
+            {autographStudio
+                ? <SignatureEnvironment />
+                : <CocoonEnvironment />}
+
+{continuation && (
+    <Suspense fallback={null}>
+
+        <ContinuousSignature
+            continuation={continuation}
+        />
+
+        <ContinuousSpectacles
+            continuation={continuation}
+        />
+
+    </Suspense>
+)}
 
             {/* Progressive warm artifact illumination */}
 
@@ -703,17 +824,17 @@ const artifactHeight =
     decay={2}
 />
 
-            <ambientLight intensity={0.22} />
+            <ambientLight intensity={0.22 + writingLight * 0.43} />
 
             <directionalLight
                 position={[4, 8, 6]}
-                intensity={1.45}
+                intensity={1.45 + writingLight * 1.65}
                 color="#F5E6D6"
             />
 
             <directionalLight
                 position={[-6, 4, -3]}
-                intensity={0.85}
+                intensity={0.85 + writingLight * 1.35}
                 color="#D8E0EC"
             />
 
@@ -735,6 +856,7 @@ const artifactHeight =
                 targetY={targetY}
                 targetScale={targetScale}
                 targetAngle={targetAngle}
+                continuation={continuation}
             />
 
             {vaultVisibility > 0.001 && (

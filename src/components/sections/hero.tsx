@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
 
@@ -38,6 +39,16 @@ import {
   HeroAlloyDescent,
 } from '@/components/sections/hero/hero-alloy-descent';
 
+const ContinuousHeroStage = dynamic(
+  () => import('@/components/sections/intro/ContinuousHeroStage'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="absolute inset-0 z-[40] bg-[#211916]" />
+    ),
+  },
+);
+
 type ArchitectureLayer =
   | 'interface'
   | 'backend'
@@ -51,7 +62,11 @@ type HeroAction =
   | null;
 
 
-export function Hero() {
+export function Hero({
+  continuous = false,
+}: {
+  continuous?: boolean;
+} = {}) {
   const reduceMotion = useReducedMotion();
 
   // ============================================================
@@ -71,6 +86,7 @@ const heroRef = useRef<HTMLElement>(null);
    ============================================================ */
 
 const heroTimelineRef = useRef<HTMLDivElement>(null);
+const preludeRef = useRef<HTMLDivElement>(null);
 
   // The inner stage remains visible while the Hero is pinned.
   // This is also what the signature/glasses observe.
@@ -124,6 +140,12 @@ const [isDesktop, setIsDesktop] = useState(true);
   // Mobile and reduced-motion settings retain natural scrolling.
 
   const scrollStory = isDesktop && !Boolean(reduceMotion);
+  const continuousMode = scrollStory && continuous;
+
+  const { scrollYProgress: preludeProgress } = useScroll({
+    target: preludeRef,
+    offset: ['start start', 'end end'],
+  });
 
 
 const { scrollYProgress } = useScroll({
@@ -283,6 +305,10 @@ const professionDriftY =
   return (
     <section
       ref={heroRef}
+      data-continuous-hero={continuousMode ? 'true' : undefined}
+      style={{
+        height: continuousMode ? '1580svh' : undefined,
+      }}
       className={
         scrollStory
           ? `
@@ -340,7 +366,15 @@ const professionDriftY =
     ============================================================ */}
 
 <div
+  ref={preludeRef}
+  aria-hidden="true"
+  className="pointer-events-none invisible absolute inset-x-0 top-0"
+  style={{ height: continuousMode ? '1060svh' : '1px' }}
+/>
+
+<div
   ref={heroTimelineRef}
+  style={{ top: continuousMode ? '960svh' : 0 }}
   data-portfolio-hero
   aria-hidden="true"
   className={`
@@ -434,6 +468,7 @@ const professionDriftY =
     progress={storyProgress}
     stageRef={heroStageRef}
     portraitRef={alloyPortraitRef}
+    hidePortraits={continuousMode}
   />
 )}
 
@@ -453,6 +488,7 @@ const professionDriftY =
 {/* ============================================================ */}
 
 
+{!continuousMode && (
 <ProfessionTypography
   visible={heroVisible}
   reduceMotion={Boolean(reduceMotion)}
@@ -465,6 +501,7 @@ const professionDriftY =
   }}
   humanLocked={humanLocked}
 />
+)}
 
 
 {/* ============================================================ */}
@@ -634,6 +671,7 @@ const professionDriftY =
     <div className="relative mt-3 w-full max-w-[42rem]">
 <HeroScrollIntroStory
   progress={storyProgress}
+  showGreeting={!continuousMode}
 />
     </div>
   ) : (
@@ -968,6 +1006,15 @@ initial={
 {/* ============================================================ */}
 
 </Container>
+
+{continuousMode && (
+  <ContinuousHeroStage
+    progress={preludeProgress}
+    storyProgress={storyProgress}
+    rawStoryProgress={scrollYProgress}
+    stageRef={heroStageRef}
+  />
+)}
 
 {/* ============================================================ */}
 {/* CLOSE STICKY HERO STAGE                                      */}

@@ -336,3 +336,40 @@
     display: none;
   }
 }
+
+/* =========================================================
+   PHYSICAL ALLOY ARCHITECTURE
+   ========================================================= */
+
+.hero-alloy-descent--physical
+.hero-alloy-sheet-material {
+    filter: none !important;
+}
+
+.hero-alloy-descent--physical
+.hero-alloy-sheet-face {
+    background: transparent !important;
+}
+
+.hero-alloy-descent--physical
+.hero-alloy-sheet-material::before,
+
+.hero-alloy-descent--physical
+.hero-alloy-sheet-material::after,
+
+.hero-alloy-descent--physical
+.hero-alloy-sheet-face::before,
+
+.hero-alloy-descent--physical
+.hero-alloy-sheet-face::after,
+
+.hero-alloy-descent--physical
+.hero-prism-reflection,
+
+.hero-alloy-descent--physical
+.hero-prism-edge,
+
+.hero-alloy-descent--physical
+[data-pen-dock-recess] {
+    display: none !important;
+}
