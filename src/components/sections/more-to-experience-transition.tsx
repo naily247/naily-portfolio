@@ -38,7 +38,7 @@ const experiences = [
     role: 'Software Engineer Intern',
     organisation: 'Source Code Limited',
     description:
-      'Working with real project requirements through implementation, development workflows, collaboration, and iterative software development.',
+      'Contributing to requirements analysis, application design, technical documentation and software development, with a focus on translating business requirements into practical solutions.',
     logo: '/images/experience/source-code-logo.png',
     logoAlt: 'Source Code Limited logo',
     active: true,
