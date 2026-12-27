@@ -13,8 +13,16 @@ import type {
 import dynamic from 'next/dynamic';
 
 import {
+    useMotionValue,
     useMotionValueEvent,
 } from 'motion/react';
+
+import {
+    PhysicalArtifactPortal,
+    useHeaderArtifactTargets,
+    HEADER_FLIGHT_START,
+    HEADER_FLIGHT_END,
+} from './PhysicalHeaderArtifacts';
 
 import type {
     MotionValue,
@@ -23,6 +31,8 @@ import type {
 import CinematicHandoffScene from './CinematicHandoffScene';
 
 import CinematicIllumination from './CinematicIllumination';
+
+import IntroEntryControls from './IntroEntryControls';
 
 import {
     clamp,
@@ -51,6 +61,10 @@ type Props = {
     progress: MotionValue<number>;
     storyProgress: MotionValue<number>;
     rawStoryProgress: MotionValue<number>;
+
+    mechanicalProgress?: MotionValue<number>;
+
+    aboutProgress?: MotionValue<number>;
 
     stageRef: RefObject<HTMLDivElement | null>;
 };
@@ -84,11 +98,11 @@ function useProgress(
     return current;
 }
 
-
 export default function ContinuousHeroStage({
     progress,
     storyProgress,
     rawStoryProgress,
+    mechanicalProgress,
     stageRef,
 }: Props) {
     const p =
@@ -99,6 +113,30 @@ export default function ContinuousHeroStage({
 
     const rawStory =
         useProgress(rawStoryProgress);
+
+    const idleMechanicalProgress =
+        useMotionValue(0);
+
+    const mechanical =
+        useProgress(
+            mechanicalProgress
+            ?? idleMechanicalProgress,
+        );
+
+    const headerTargets =
+        useHeaderArtifactTargets(
+            stageRef,
+
+            Boolean(mechanicalProgress)
+            && mechanical > 0,
+        );
+
+    const headerFlight =
+        linearRange(
+            mechanical,
+            HEADER_FLIGHT_START,
+            HEADER_FLIGHT_END,
+        );
 
     const [ink, setInk] =
         useState<InkBounds | null>(null);
@@ -136,6 +174,14 @@ export default function ContinuousHeroStage({
         story,
         rawStory,
         ink,
+
+        header:
+            headerFlight > 0 && headerTargets
+                ? {
+                    ...headerTargets,
+                    progress: headerFlight,
+                }
+                : null,
     };
 
 
@@ -484,13 +530,13 @@ export default function ContinuousHeroStage({
                 ? 'true'
                 : 'false';
 
-// The continuous Three.js scene now owns the spectacles.
-// Retain the original image only for non-continuous Hero modes.
+        // The continuous Three.js scene now owns the spectacles.
+        // Retain the original image only for non-continuous Hero modes.
 
-stageRef.current?.style.setProperty(
-    '--legacy-glasses-opacity',
-    '0',
-);
+        stageRef.current?.style.setProperty(
+            '--legacy-glasses-opacity',
+            '0',
+        );
 
     }, [
         headerVisibility,
@@ -500,38 +546,39 @@ stageRef.current?.style.setProperty(
 
 
     return (
-        <div
-            aria-hidden="true"
-            className="
+        <>
+            <div
+                aria-hidden="true"
+                className="
                 absolute inset-0
                 z-[40]
                 overflow-hidden
             "
-            style={{
-                pointerEvents:
-                    p < 0.999
-                        ? 'auto'
-                        : 'none',
-            }}
-        >
+                style={{
+                    pointerEvents:
+                        p < 0.999
+                            ? 'auto'
+                            : 'none',
+                }}
+            >
 
-            {/* ============================================
+                {/* ============================================
                 INTRO ATMOSPHERE
 
                 The real Hero is already mounted
                 underneath this dissolving layer.
                 ============================================ */}
 
-            <div
-                className="
+                <div
+                    className="
                     pointer-events-none
                     absolute inset-0
                 "
-                style={{
-                    opacity:
-                        1 - heroVisibility,
+                    style={{
+                        opacity:
+                            1 - heroVisibility,
 
-                    background: `
+                        background: `
                         radial-gradient(
                             ellipse at 53% 38%,
                             #4A3832 0%,
@@ -539,10 +586,10 @@ stageRef.current?.style.setProperty(
                             #161211 100%
                         )
                     `,
-                }}
-            />
+                    }}
+                />
 
-            {/* ============================================
+                {/* ============================================
                 ONE PERSISTENT THREE.JS SCENE
 
                 Cocoon release
@@ -552,124 +599,134 @@ stageRef.current?.style.setProperty(
                 Final copper identity composition
                 ============================================ */}
 
-            <div
-                className="
+                <div
+                    className="
                     continuous-hero-artifact-scene
                     pointer-events-none
                     absolute inset-0
                 "
-                style={{
-                    transform: `
+                    style={{
+                        transform: `
                         translate(
                             ${sceneX}%,
                             ${sceneY}%
                         )
                         scale(${sceneScale})
                     `,
-                }}
-            >
+                    }}
+                >
 
-<CinematicHandoffScene
-    awakeningProgress={awakening}
-    handoffProgress={handoff}
+                    <PhysicalArtifactPortal
+                        elevated={Boolean(continuation.header)}
+                    >
+                        <CinematicHandoffScene
+                            awakeningProgress={awakening}
+                            handoffProgress={handoff}
 
-    targetX={0.28}
-    targetY={0.38}
-    targetScale={0.78}
-    targetAngle={38}
+                            targetX={0.28}
+                            targetY={0.38}
+                            targetScale={0.78}
+                            targetAngle={38}
 
-    continuation={continuation}
+                            continuation={continuation}
 
-    preludeProgress={progress}
-/>
+                            preludeProgress={progress}
+                        />
+                    </PhysicalArtifactPortal>
 
-            </div>
+                </div>
 
 
-            {/* ============================================
+                {/* ============================================
                 ORIGINAL ROBOT CHOREOGRAPHY
 
                 Release its renderer once fully dissolved.
                 ============================================ */}
 
-            {handoff < 0.48 && (
-                <div
-                    className="
+                {handoff < 0.48 && (
+                    <div
+                        className="
                         pointer-events-none
                         absolute inset-0
                         z-[2]
                     "
-                    style={{
-                        opacity: robotVisibility,
+                        style={{
+                            opacity: robotVisibility,
 
-                        visibility:
-                            robotVisibility > 0.001
-                                ? 'visible'
-                                : 'hidden',
+                            visibility:
+                                robotVisibility > 0.001
+                                    ? 'visible'
+                                    : 'hidden',
 
-                        transform: `
+                            transform: `
                             translate(
-                                ${
-                                    CALIBRATION.robotX
-                                    * horizontalCalibration
-                                    + entranceOffset
+                                ${CALIBRATION.robotX
+                                * horizontalCalibration
+                                + entranceOffset
                                 }%,
 
                                 ${CALIBRATION.robotY}%
                             )
                         `,
-                    }}
-                >
-                    <Robot
-                        choreography={
-                            getAwakeningPose(
-                                awakening,
-                                CALIBRATION,
-                            )
-                        }
-
-                        scale={robotScale}
-
-                        animate={false}
-
-                        walk={false}
-
-                        wave={false}
-
-                        blink={false}
-
-                        glance={0}
-
-                        style={{
-                            width: '100%',
-                            height: '100%',
-
-                            background:
-                                'transparent',
                         }}
-                    />
-                </div>
-            )}
+                    >
+                        <Robot
+                            choreography={
+                                getAwakeningPose(
+                                    awakening,
+                                    CALIBRATION,
+                                )
+                            }
+
+                            scale={robotScale}
+
+                            animate={false}
+
+                            walk={false}
+
+                            wave={false}
+
+                            blink={false}
+
+                            glance={0}
+
+                            style={{
+                                width: '100%',
+                                height: '100%',
+
+                                background:
+                                    'transparent',
+                            }}
+                        />
+                    </div>
+                )}
 
 
-            {/* ORIGINAL CINEMATIC ILLUMINATION */}
+                {/* ORIGINAL CINEMATIC ILLUMINATION */}
 
-            <div
-                className="
+                <div
+                    className="
                     pointer-events-none
                     absolute inset-0
                     z-[3]
                 "
-            >
-                <CinematicIllumination
-                    progress={handoff}
+                >
+                    <CinematicIllumination
+                        progress={handoff}
 
-                    originX={58}
+                        originX={58}
 
-                    originY={24}
-                />
+                        originY={24}
+                    />
+                </div>
+
             </div>
 
-        </div>
+            <IntroEntryControls
+                progress={p}
+                heroVisibility={heroVisibility}
+                stageRef={stageRef}
+            />
+        </>
     );
 }

@@ -126,10 +126,10 @@ export function HeroAboutTransition() {
       {/* ======================================================
           ACT 01 — ORIGINAL HERO
           ====================================================== */}
-
-      <div className="relative z-0 w-full">
-        <Hero />
-      </div>
+<Hero
+    continuous
+    mechanicalProgress={mechanicalProgress}
+/>
 
       {/* ======================================================
           ACT 02 — ORIGINAL ABOUT
@@ -156,7 +156,7 @@ export function HeroAboutTransition() {
             : 'visible',
         }}
       >
-        <About />
+<About />
       </motion.div>
 
       {/* ======================================================

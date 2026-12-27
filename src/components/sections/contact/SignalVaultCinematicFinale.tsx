@@ -692,7 +692,7 @@ export function SignalVaultCinematicFinale() {
       inline-block
     `}
   >
-    The next idea
+    Before you go,
   </span>
 
   {' '}
@@ -704,10 +704,10 @@ export function SignalVaultCinematicFinale() {
       sm:inline-block
     `}
   >
-    could be{' '}
+    say {' '}
 
     <span className={styles.headingEnding}>
-      ours
+      hello
       <CheekyBotMark />
     </span>
   </span>

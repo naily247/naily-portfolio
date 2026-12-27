@@ -274,6 +274,30 @@ return true;
 },
     });
 
+    const handlePortfolioInstantScroll = (
+    event: Event,
+) => {
+    const scrollEvent = event as CustomEvent<{
+        top: number;
+    }>;
+
+    const top = scrollEvent.detail?.top;
+
+    if (!Number.isFinite(top)) return;
+
+    scrollEvent.preventDefault();
+
+    lenis.scrollTo(top, {
+        immediate: true,
+        force: true,
+    });
+};
+
+window.addEventListener(
+    'portfolio-instant-scroll',
+    handlePortfolioInstantScroll,
+);
+
     /* ======================================================
        ORIGINAL LENIS + GSAP SYNCHRONIZATION
 
@@ -315,6 +339,11 @@ return true;
         'scroll',
         updateScrollTrigger,
       );
+
+      window.removeEventListener(
+    'portfolio-instant-scroll',
+    handlePortfolioInstantScroll,
+);
 
       lenis.destroy();
     };

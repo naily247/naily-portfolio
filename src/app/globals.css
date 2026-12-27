@@ -4563,3 +4563,192 @@ html[data-continuous-identity-held="false"]
 .hero-copper-insignia-fallback span {
     display: block;
 }
+
+/* ============================================================
+   AETHER & ALLOY — CINEMATIC ENTRY CONTROLS
+   ============================================================ */
+
+.intro-entry-controls {
+    position: absolute;
+    inset: 0;
+    z-index: 45;
+
+    pointer-events: none;
+
+    --intro-control-ink: #E4D0B9;
+    --intro-control-border: rgba(213, 185, 155, 0.26);
+    --intro-control-hover: rgba(213, 185, 155, 0.09);
+}
+
+.intro-entry-controls[data-hero-visible="true"] {
+    --intro-control-ink: #685448;
+    --intro-control-border: rgba(92, 71, 54, 0.24);
+    --intro-control-hover: rgba(92, 71, 54, 0.06);
+}
+
+
+/* SCROLL INSTRUCTION */
+
+.intro-entry-guide {
+    position: absolute;
+
+    left: 50%;
+    bottom: 4%;
+
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 14px;
+
+    color: var(--intro-control-ink);
+
+    font-size: 12px;
+    font-weight: 500;
+
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+
+    white-space: nowrap;
+}
+
+.intro-entry-chevron {
+    position: relative;
+
+    display: block;
+
+    width: 11px;
+    height: 11px;
+
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+
+    transform: rotate(45deg);
+
+    animation: alloy-entry-guide 2.2s ease-in-out infinite;
+}
+
+@keyframes alloy-entry-guide {
+    0%,
+    100% {
+        transform: translateY(0) rotate(45deg);
+        opacity: 0.55;
+    }
+
+    50% {
+        transform: translateY(5px) rotate(45deg);
+        opacity: 1;
+    }
+}
+
+
+/* SKIP INTRO */
+
+.intro-skip-button {
+    position: absolute;
+
+    right: clamp(28px, 4vw, 80px);
+    bottom: 3.5%;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 14px;
+
+    padding: 10px 18px;
+    min-height: 44px;
+
+    color: var(--intro-control-ink);
+
+    border: 1px solid var(--intro-control-border);
+    border-radius: 4px;
+
+    background: transparent;
+
+    font-size: 13px;
+    letter-spacing: 0.025em;
+
+    cursor: pointer;
+    pointer-events: auto;
+
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+}
+
+.intro-skip-button:hover {
+    background: var(--intro-control-hover);
+    border-color: currentColor;
+}
+
+.intro-skip-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+}
+
+
+/* ============================================================
+   TELEMETRY — SYNCHRONISE WITH HEADER EMERGENCE
+   ============================================================ */
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+
+    html:has([data-continuous-hero="true"])
+    :not([data-unused-selector]) {
+        /* Keep existing cinematic layout unchanged. */
+    }
+
+    html:has([data-continuous-hero="true"]):not([data-continuous-hero-preview="true"])
+    [data-portfolio-telemetry] {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transition: none !important;
+    }
+
+    html[data-continuous-hero-preview="true"]
+    [data-portfolio-telemetry] {
+        opacity:
+            var(--continuous-header-visibility, 0)
+            !important;
+    }
+
+    html[data-continuous-header-hidden="true"]
+    [data-portfolio-telemetry] {
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .intro-entry-chevron {
+        animation: none;
+    }
+}
+
+/* PHYSICAL ARTIFACT HEADER OWNERSHIP */
+
+html:has([data-physical-header-flight="true"])
+[data-traveling-signature],
+
+html:has([data-physical-header-flight="true"])
+[data-traveling-glasses] {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* ============================================================
+   PHYSICAL ARTIFACT CANVAS — POINTER PASSTHROUGH
+
+   Preserve all underlying portfolio hover interactions.
+   ============================================================ */
+
+[data-physical-artifact-portal],
+[data-physical-artifact-portal] * {
+    pointer-events: none !important;
+}

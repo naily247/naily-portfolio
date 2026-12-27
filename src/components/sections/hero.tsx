@@ -10,7 +10,7 @@ import {
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-
+import type { MotionValue } from 'motion/react';
 
 import {
   AnimatePresence,
@@ -64,8 +64,10 @@ type HeroAction =
 
 export function Hero({
   continuous = false,
+  mechanicalProgress,
 }: {
   continuous?: boolean;
+  mechanicalProgress?: MotionValue<number>;
 } = {}) {
   const reduceMotion = useReducedMotion();
 
@@ -305,7 +307,11 @@ const professionDriftY =
   return (
     <section
       ref={heroRef}
-      data-continuous-hero={continuousMode ? 'true' : undefined}
+      data-physical-header-flight={
+    continuousMode && mechanicalProgress
+        ? 'true'
+        : undefined
+}
       style={{
         height: continuousMode ? '1580svh' : undefined,
       }}
@@ -693,71 +699,13 @@ const professionDriftY =
     opacity: cinematicMotion ? introOpacity : 1,
   }}
 >
-  {scrollStory ? (
-    /* ======================================================== */
-    /* DESKTOP — FOUR SCROLL-CONTROLLED PHRASES                  */
-    /* ======================================================== */
-
+  {scrollStory && (
     <div className="relative mt-3 w-full max-w-[42rem]">
-<HeroScrollIntroStory
-  progress={storyProgress}
-  showGreeting={!continuousMode}
-/>
+      <HeroScrollIntroStory
+        progress={storyProgress}
+        showGreeting={!continuousMode}
+      />
     </div>
-  ) : (
-    /* ======================================================== */
-    /* ORIGINAL INTRODUCTION — MOBILE / REDUCED MOTION          */
-    /* ======================================================== */
-
-    <motion.div
-      initial={
-        reduceMotion
-          ? false
-          : {
-              opacity: 0,
-              y: 16,
-            }
-      }
-      animate={{
-        opacity: 1,
-        y: 0,
-      }}
-      transition={{
-        delay: 0.27,
-        duration: reduceMotion ? 0 : 0.65,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className="relative mt-3 max-w-[42rem]"
-    >
-      <p
-        className="
-          font-pogonia
-          text-[clamp(1.45rem,2vw,1.9rem)]
-          leading-[1.3]
-          tracking-[-0.035em]
-          text-nocturne-midnight
-        "
-      >
-        Still here?{' '}
-        <span className="font-belyga text-nocturne-orchid">
-          The good stuff is below.
-        </span>
-      </p>
-
-      <p
-        className="
-          mt-2
-          max-w-[580px]
-          font-pogonia
-          text-[clamp(14px,1.1vw,17px)]
-          leading-[1.55]
-          text-nocturne-midnight/70
-        "
-      >
-        Go on, scroll a little. I didn&apos;t build
-        all this for you to stop at hello.
-      </p>
-    </motion.div>
   )}
 </motion.div>
 
@@ -1038,12 +986,13 @@ initial={
 </Container>
 
 {continuousMode && (
-  <ContinuousHeroStage
-    progress={preludeProgress}
-    storyProgress={storyProgress}
-    rawStoryProgress={scrollYProgress}
-    stageRef={heroStageRef}
-  />
+    <ContinuousHeroStage
+        progress={preludeProgress}
+        storyProgress={storyProgress}
+        rawStoryProgress={scrollYProgress}
+        mechanicalProgress={mechanicalProgress}
+        stageRef={heroStageRef}
+    />
 )}
 
 {/* ============================================================ */}

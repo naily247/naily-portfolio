@@ -999,11 +999,61 @@ function ContinuousSignature({
         continuation.ritual,
     );
 
+    const position =
+        plane.position.clone();
+
+    const quaternion =
+        plane.quaternion.clone();
+
+    let scale =
+        plane.scale;
+
+
+    /* ====================================================
+       HERO → HEADER PHYSICAL SIGNATURE TRANSFER
+       ==================================================== */
+
+    const header =
+        continuation.header;
+
+    if (header) {
+
+        const travel =
+            phase(
+                header.progress,
+                0,
+                1,
+            );
+
+        const destination =
+            plane.screenToWorld(
+                header.signature.x,
+                header.signature.y,
+            );
+
+        position.lerp(
+            destination,
+            travel,
+        );
+
+        const destinationScale =
+            plane.worldPerPixel
+            * header.signature.width
+            / 10;
+
+        scale = THREE.MathUtils.lerp(
+            plane.scale,
+            destinationScale,
+            travel,
+        );
+    }
+
+
     return (
         <group
-            position={plane.position}
-            quaternion={plane.quaternion}
-            scale={plane.scale}
+            position={position}
+            quaternion={quaternion}
+            scale={scale}
         >
             <RevealingAlloySignature
                 progress={frame.inkProgress}
@@ -1030,13 +1080,18 @@ const MemoContinuousSignature =
         ContinuousSignature,
 
         (previous, next) => {
+
             const a = previous.continuation;
             const b = next.continuation;
 
             return (
                 a.ritual === b.ritual
-                && a.story === b.story
-                && a.ink === b.ink
+                &&
+                a.story === b.story
+                &&
+                a.ink === b.ink
+                &&
+                a.header === b.header
             );
         },
     );

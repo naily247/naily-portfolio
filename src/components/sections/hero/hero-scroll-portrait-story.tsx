@@ -186,98 +186,6 @@ export function HeroScrollIntroStory({
   progress: MotionValue<number>;
   showGreeting?: boolean;
 }) {
-  const smoothProgress = progress;
-
-  /* ==========================================================
-     01 — STILL HERE?
-     ========================================================== */
-
-  const titleOpacity = scrollValue(
-    smoothProgress,
-    [0, 0.635, 0.70, 1],
-    [0, 0, 1, 1],
-  );
-
-  const titleY = scrollValue(
-    smoothProgress,
-    [0, 0.635, 0.70, 1],
-    [26, 26, 0, 0],
-  );
-
-  const titleClip = useTransform(
-    smoothProgress,
-    [0, 0.635, 0.71, 1],
-    [
-      'inset(0 100% 0 0)',
-      'inset(0 100% 0 0)',
-      'inset(0 0% 0 0)',
-      'inset(0 0% 0 0)',
-    ],
-  );
-
-  /* ==========================================================
-     02 — SCROLL INVITATION
-     ========================================================== */
-
-  const invitationOpacity = scrollValue(
-    smoothProgress,
-    [0, 0.69, 0.755, 1],
-    [0, 0, 1, 1],
-  );
-
-  const invitationY = scrollValue(
-    smoothProgress,
-    [0, 0.69, 0.755, 1],
-    [22, 22, 0, 0],
-  );
-
-  /* ==========================================================
-     03 — MAIN EDITORIAL STATEMENT
-     ========================================================== */
-
-  const statementOpacity = scrollValue(
-    smoothProgress,
-    [0, 0.735, 0.795, 1],
-    [0, 0, 1, 1],
-  );
-
-  const statementY = scrollValue(
-    smoothProgress,
-    [0, 0.735, 0.795, 1],
-    [25, 25, 0, 0],
-  );
-
-  const statementClip = useTransform(
-    smoothProgress,
-    [0, 0.735, 0.83, 1],
-    [
-      'inset(0 100% 0 0)',
-      'inset(0 100% 0 0)',
-      'inset(0 0% 0 0)',
-      'inset(0 0% 0 0)',
-    ],
-  );
-
-  const emphasisOpacity = scrollValue(
-    smoothProgress,
-    [0, 0.79, 0.855, 1],
-    [0, 0, 1, 1],
-  );
-
-  const emphasisY = scrollValue(
-    smoothProgress,
-    [0, 0.79, 0.855, 1],
-    [14, 14, 0, 0],
-  );
-
-  /* Original accent animation */
-
-  const accentScale = scrollValue(
-    smoothProgress,
-    [0, 0.825, 0.90, 1],
-    [0, 0, 1, 1],
-  );
-
   return (
     <div
       className="
@@ -288,149 +196,21 @@ export function HeroScrollIntroStory({
         min-h-[245px]
         sm:min-h-[265px]
       "
-      aria-label="Scroll-driven introduction"
     >
-      {/* ======================================================
-          FRAME 01 — CHAMPAGNE GREETING
-          ====================================================== */}
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-x-0
-          top-0
-          h-[165px]
-          sm:h-[180px]
-        "
-      >
-        {showGreeting && (
-          <ScrollGreeting
-            progress={smoothProgress}
-          />
-        )}
-      </div>
-
-      {/* ======================================================
-          FRAME 03 — ESPRESSO INVITATION
-          ====================================================== */}
-
-      <div
-        className="
-          hero-alloy-invitation
-
-          pointer-events-none
-          absolute
-          inset-x-0
-          top-0
-
-          w-full
-          max-w-[650px]
-
-          lg:-translate-y-[130px]
-        "
-      >
-
-{/* Opening question */}
-
-        <motion.div
-          className="relative w-fit"
-          style={{
-            opacity: titleOpacity,
-            y: titleY,
-            clipPath: titleClip,
-          }}
+      {showGreeting && (
+        <div
+          className="
+            pointer-events-none
+            absolute
+            inset-x-0
+            top-0
+            h-[165px]
+            sm:h-[180px]
+          "
         >
-          <h2
-            className="
-              hero-alloy-question
-              hero-alloy-ink
-
-              whitespace-nowrap
-              font-belyga
-              font-normal
-            "
-          >
-            Still here?
-          </h2>
-        </motion.div>
-
-        {/* Original invitation */}
-
-        <motion.div
-          className="mt-5"
-          style={{
-            opacity: invitationOpacity,
-            y: invitationY,
-          }}
-        >
-          <p
-            className="
-              hero-alloy-invitation-copy
-              font-pogonia
-            "
-          >
-            Go on, scroll a little.
-          </p>
-        </motion.div>
-
-        {/* Main statement */}
-
-        <div className="relative mt-3">
-
-          <motion.div
-            style={{
-              opacity: statementOpacity,
-              y: statementY,
-              clipPath: statementClip,
-            }}
-          >
-            <p
-              className="
-                hero-alloy-statement
-                hero-alloy-ink
-                font-belyga
-              "
-            >
-              I didn&apos;t build all this
-            </p>
-          </motion.div>
-
-          <motion.div
-            className="mt-1"
-            style={{
-              opacity: emphasisOpacity,
-              y: emphasisY,
-            }}
-          >
-            <p
-              className="
-                hero-alloy-statement
-                hero-alloy-copper-ink
-
-                font-belyga
-                italic
-              "
-            >
-              for you to stop at hello.
-            </p>
-          </motion.div>
-
-          {/* Retained metallic accent choreography */}
-
-          <motion.div
-            aria-hidden="true"
-            className="
-              hero-alloy-invitation-edge
-              origin-left
-            "
-            style={{
-              scaleX: accentScale,
-            }}
-          />
-
+          <ScrollGreeting progress={progress} />
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -1198,6 +1198,99 @@ position.addScaledVector(
     - suspensionDrop * suspension,
 );
 
+/* ========================================================
+   HERO → HEADER OPTICAL ARTIFACT TRANSFER
+
+   Preserve the folded temples and calibrated
+   physical hook.
+
+   Release from the signature.
+   Travel through a gentle suspended arc.
+   Settle on the contact button.
+   ======================================================== */
+
+const header =
+    continuation.header;
+
+if (header) {
+
+    const travel =
+        phase(
+            header.progress,
+            0.08,
+            1,
+        );
+
+    const destination =
+        plane.screenToWorld(
+            header.spectacles.x,
+            header.spectacles.y,
+        );
+
+    position.lerp(
+        destination,
+        travel,
+    );
+
+
+    /* Airborne clearance during the journey. */
+
+    const flightClearance =
+        Math.sin(Math.PI * travel)
+        * size.height
+        * 0.035
+        * plane.worldPerPixel;
+
+    position.addScaledVector(
+        upward,
+        flightClearance,
+    );
+
+
+    /* Preserve the genuine hanging orientation. */
+
+    quaternion.slerp(
+        hangingRotation,
+        travel,
+    );
+
+
+    /* Gentle reversible pendulum motion. */
+
+    const swing =
+        Math.sin(
+            travel * Math.PI * 2,
+        )
+        *
+        Math.sin(
+            travel * Math.PI,
+        )
+        *
+        THREE.MathUtils.degToRad(11);
+
+    quaternion.multiply(
+        new THREE.Quaternion()
+            .setFromAxisAngle(
+                new THREE.Vector3(0, 0, 1),
+                swing,
+            ),
+    );
+
+
+    /* Responsive physical scale at the header. */
+
+    const destinationScale =
+        plane.worldPerPixel
+        * header.spectacles.width
+        / CALIBRATION.modelWidth;
+
+    scale = mix(
+        scale,
+        destinationScale,
+        travel,
+    );
+}
+
     /* ========================================================
        PHYSICAL OCCLUSION
        ======================================================== */

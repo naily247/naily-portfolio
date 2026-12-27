@@ -44,13 +44,13 @@ export function About() {
     offset: ['start start', 'end end'],
   });
 
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 26,
-    mass: 0.3,
-    restDelta: 0.0001,
-    restSpeed: 0.001,
-  });
+const progress = useSpring(scrollYProgress, {
+  stiffness: 240,
+  damping: 26,
+  mass: 0.3,
+  restDelta: 0.0001,
+  restSpeed: 0.001,
+});
 
   /* ==========================================================
      ORIGINAL DARK INTRO → LIGHT BLOOM

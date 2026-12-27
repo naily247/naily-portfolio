@@ -367,6 +367,20 @@ export function HeroHeaderHandoff() {
         return;
       }
 
+      /* The continuous Hero now owns the physical
+   signature and spectacle handoff. */
+
+if (
+    hero.closest(
+        '[data-physical-header-flight="true"]',
+    )
+) {
+    hideOriginals();
+    hideTravelers();
+
+    return;
+}
+
       /* ------------------------------------------------------
          HERO SCROLL PROGRESS
          ------------------------------------------------------ */

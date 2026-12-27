@@ -10,6 +10,10 @@ import {
     getChampagneDock,
 } from '../hero/hero-pen-dock';
 
+import type {
+    HeaderArtifactTransfer,
+} from './PhysicalHeaderArtifacts';
+
 export type InkBounds = {
     x: number;
     y: number;
@@ -18,12 +22,21 @@ export type InkBounds = {
 };
 
 export type HeroContinuation = {
+
     bridge: number;
+
     ritual: number;
+
     dock: number;
+
     story: number;
+
     rawStory: number;
+
     ink: InkBounds | null;
+
+    header?: HeaderArtifactTransfer | null;
+
 };
 
 type Size = {

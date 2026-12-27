@@ -383,8 +383,9 @@ export function PortfolioTelemetry() {
     RAIL_START + activeIndex * STOP_INTERVAL;
 
   return (
-    <aside
-      aria-label="Portfolio section navigation"
+<aside
+  data-portfolio-telemetry
+  aria-label="Portfolio section navigation"
       className={styles.telemetry}
       data-surface={
         isOverDarkSurface ? 'dark' : 'light'
