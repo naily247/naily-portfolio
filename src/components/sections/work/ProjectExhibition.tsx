@@ -16,7 +16,7 @@ import {
 import type { MotionValue } from "motion/react";
 
 import {
-  projects,
+  featuredProjects as projects,
   type Project,
 } from "@/data/projects";
 
@@ -203,7 +203,10 @@ function ProjectScene({
           y: detailsY,
         }}
       >
-        <ProjectDetails project={project} />
+        <ProjectDetails
+  project={project}
+  interactive={active}
+/>
       </motion.div>
     </motion.article>
   );
@@ -438,7 +441,7 @@ function DesktopExhibition() {
 
               <span>
                 {activeIndex === count - 1
-                  ? "Continue to experience"
+                  ? "Continue to more projects"
                   : "Scroll to explore"}
 
                 {" ↓"}

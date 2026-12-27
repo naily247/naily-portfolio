@@ -394,3 +394,34 @@ export function isFeaturedProject(slug: string) {
     (featuredSlug) => featuredSlug === slug,
   );
 }
+
+export const featuredProjects: Project[] =
+  featuredProjectSlugs
+    .map(getProject)
+    .filter(
+      (project): project is Project =>
+        project !== undefined
+    );
+
+export const additionalProjects: Project[] =
+  projects.filter(
+    (project) => !isFeaturedProject(project.slug)
+  );
+
+const engineeringFocus: Partial<Record<string, string>> = {
+  eventure:
+    'I am separating customer, vendor and administrative workflows so each role has clearly defined permissions and business rules.',
+
+  'half-light':
+    'Each guest service has its own interface, with shared navigation and styling. Booking and reservation services are in development.',
+
+  'health-platform':
+    'My contribution focused on Payment and Notification services within a distributed architecture using RabbitMQ for asynchronous communication.',
+
+  'library-hub':
+    'I separated report archiving and restoration from permanent deletion, allowing archived records to be recovered.',
+};
+
+export function getEngineeringFocus(slug: string) {
+  return engineeringFocus[slug];
+}
