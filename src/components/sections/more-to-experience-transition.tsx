@@ -177,6 +177,21 @@ const CREDENTIAL_RANGE = [
   0.705, 0.755, 0.94, 1,
 ] as const;
 
+// Expand only the Credentials arrival and reading interval.
+const EXPERIENCE_TIMELINE_END = 0.77;
+const EXTRA_ARRIVAL = 0.17;
+const EXTRA_HOLD = 0.23;
+const TRACK_FACTOR = 1 + EXTRA_ARRIVAL + EXTRA_HOLD;
+
+const CREDENTIAL_ENTER_AT =
+  (CREDENTIAL_RANGE[0] / EXPERIENCE_TIMELINE_END) /
+  TRACK_FACTOR;
+
+const CREDENTIAL_SETTLED_AT =
+  (CREDENTIAL_RANGE[1] / EXPERIENCE_TIMELINE_END +
+    EXTRA_ARRIVAL) /
+  TRACK_FACTOR;
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 
@@ -1099,8 +1114,8 @@ export function MoreToExperienceTransition() {
    */
   const progress = useTransform(
     scrollYProgress,
-    [0, 1],
-    [0, 0.77],
+    [0, CREDENTIAL_ENTER_AT, CREDENTIAL_SETTLED_AT, 1],
+    [0, CREDENTIAL_RANGE[0], CREDENTIAL_RANGE[1], EXPERIENCE_TIMELINE_END],
   );
 
 
@@ -1285,7 +1300,7 @@ export function MoreToExperienceTransition() {
     <section
       id="experience"
       aria-label="Experience, education and credentials"
-      className="relative text-[#F6F0E7]"
+      className="relative grid grid-cols-1 text-[#F6F0E7] [--experience-travel:366.8dvh] lg:[--experience-travel:334.6dvh]"
     >
 
       <div
@@ -1293,9 +1308,11 @@ export function MoreToExperienceTransition() {
         className="
       portfolio-rose-canvas
       relative
-      h-[362dvh]
-      lg:h-[339dvh]
     "
+        style={{
+          gridArea: '1 / 1',
+          height: 'calc(var(--experience-travel) + 100dvh)',
+        }}
       >
 
         {/* ======================================================
@@ -1315,11 +1332,13 @@ export function MoreToExperienceTransition() {
   className="
     pointer-events-none
     absolute
-    bottom-[100dvh]
     left-0
     h-0
     w-px
   "
+  style={{
+    top: 'calc(var(--experience-travel) * ' + CREDENTIAL_SETTLED_AT + ' + 2px)',
+  }}
 />
 
 
@@ -1621,7 +1640,6 @@ export function MoreToExperienceTransition() {
       <AnimatedCredentialArchive
         credentials={credentials}
         progress={progress}
-        pinProgress={scrollYProgress}
       />
 
     </section>

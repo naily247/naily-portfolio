@@ -454,22 +454,16 @@ export function CredentialArchive({
 export function AnimatedCredentialArchive({
     credentials,
     progress,
-    pinProgress,
 }: {
     credentials: readonly ArchiveCredential[];
     progress: MotionValue<number>;
-    pinProgress: MotionValue<number>;
 }) {
-
-    const lift = useTransform(
-        pinProgress,
-        (value) => `calc(var(--archive-travel) * ${value - 1})`,
-    );
 
     const x = useTransform(
         progress,
         [0.705, 0.755],
         ['105vw', '0vw'],
+        { ease: (t) => t * t * (3 - 2 * t) },
     );
 
     const opacity = useTransform(
@@ -493,11 +487,11 @@ export function AnimatedCredentialArchive({
     );
 
     return (
+        <div className={styles.archiveLane}>
         <motion.section
             aria-label="Professional credentials"
             className={styles.animatedArchive}
             style={{
-                y: lift,
                 opacity,
                 visibility,
                 pointerEvents,
@@ -519,5 +513,6 @@ export function AnimatedCredentialArchive({
             </motion.div>
 
         </motion.section>
+        </div>
     );
 }
