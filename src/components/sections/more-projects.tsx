@@ -20,8 +20,8 @@ export function MoreProjects() {
         relative mx-auto
         w-full max-w-[1650px]
         px-[8%]
-        pt-10 pb-24
-        sm:pt-16 sm:pb-32
+        pt-10 pb-12
+        sm:pt-16 sm:pb-16
         font-pogonia
       "
     >

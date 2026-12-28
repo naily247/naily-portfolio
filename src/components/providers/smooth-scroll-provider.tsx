@@ -139,7 +139,7 @@ export function SmoothScrollProvider() {
 
     const nativeScroll = new URLSearchParams(
       window.location.search,
-    ).get('nativeScroll') === '1';
+    ).get('nativeScroll') !== '0';
 
     if (prefersReducedMotion || nativeScroll) {
       ScrollTrigger.refresh();

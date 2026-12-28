@@ -410,8 +410,17 @@ function __OriginkitBase_PlexusNetworkSpin(
         let clock = 0
         let last = -1
         let raf = 0
+        let onScreen = typeof IntersectionObserver === "undefined"
+        let disposed = false
+
+        const shouldRender = () => onScreen && !document.hidden
 
         const tick = (now: number) => {
+            raf = 0
+            if (disposed || !shouldRender()) {
+                last = -1
+                return
+            }
             raf = requestAnimationFrame(tick)
             const p = propsRef.current
             const adv: Adv = { ...ADVANCED_DEFAULTS, ...(p.advanced ?? {}) }
@@ -668,10 +677,35 @@ function __OriginkitBase_PlexusNetworkSpin(
             }
             ctx.globalAlpha = 1
         }
-        raf = requestAnimationFrame(tick)
+        const syncLoop = () => {
+            if (disposed) return
+
+            if (!shouldRender()) {
+                if (raf) cancelAnimationFrame(raf)
+                raf = 0
+                last = -1
+                return
+            }
+
+            if (!raf) raf = requestAnimationFrame(tick)
+        }
+
+        const observer = typeof IntersectionObserver !== "undefined"
+            ? new IntersectionObserver(([entry]) => {
+                onScreen = Boolean(entry?.isIntersecting)
+                syncLoop()
+            }, { rootMargin: "150px 0px" })
+            : null
+
+        observer?.observe(root)
+        document.addEventListener("visibilitychange", syncLoop)
+        syncLoop()
 
         return () => {
+            disposed = true
             cancelAnimationFrame(raf)
+            observer?.disconnect()
+            document.removeEventListener("visibilitychange", syncLoop)
             ro.disconnect()
             root.removeEventListener("pointermove", onMove)
             root.removeEventListener("pointerenter", onEnter)
