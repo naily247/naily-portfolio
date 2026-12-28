@@ -1139,43 +1139,18 @@ export function MoreToExperienceTransition() {
      Scroll-controlled and fully reversible.
      ============================================================ */
 
-  const entranceClip = useTransform(
+  // Preserve the original bloom geometry.
+  const entranceInset = useTransform(
     entryProgress,
     [0, 0.28, 0.58, 0.82, 1],
-    [
-      'inset(44% 45% 44% 45% round 28px)',
-      'inset(36% 35% 36% 35% round 34px)',
-      'inset(22% 18% 22% 18% round 30px)',
-      'inset(7% 5% 7% 5% round 18px)',
-      'inset(0% 0% 0% 0% round 0px)',
-    ],
+    ['44% 45%', '36% 35%', '22% 18%', '7% 5%', '0% 0%'],
   );
 
-  /*
-   * EXPERIENCE ENTRANCE — CLIP OPTIMIZATION
-   *
-   * During the blooming-box entrance, preserve the
-   * original animated clipping.
-   *
-   * Once the box reaches fullscreen, release the
-   * clipping entirely.
-   *
-   * Reverse scrolling restores the original clip.
-   *
-   * No React state updates are required per frame.
-   */
-
-  const activeEntranceClip = useTransform(
+  const entranceRadius = useTransform(
     entryProgress,
-    (value) => {
-      if (value >= 0.999) {
-        return 'none';
-      }
-
-      return entranceClip.get();
-    },
+    [0, 0.28, 0.58, 0.82, 1],
+    [28, 34, 30, 18, 0],
   );
-
 
   const entranceScale = useTransform(
     entryProgress,
@@ -1287,9 +1262,16 @@ export function MoreToExperienceTransition() {
     (value) => value < 0.705 ? 'auto' : 'none',
   );
 
-  const plexusDisplay = useTransform(
+  // Preserve canvas dimensions across the reversible handoff.
+  const plexusVisibility = useTransform(
     progress,
-    (value) => value >= 0.755 ? 'none' : '',
+    (value) => value >= 0.755 ? 'hidden' as const : 'visible' as const,
+  );
+
+  // Reduce drawing work only during the Credentials crossfade.
+  const plexusFrameInterval = useTransform(
+    progress,
+    (value) => value >= 0.755 ? -1 : value >= 0.705 ? 1000 / 30 - 1 : 0,
   );
 
   if (reduceMotion) {
@@ -1354,20 +1336,29 @@ export function MoreToExperienceTransition() {
           w-full
           overflow-hidden
         "
+          style={{ containerType: 'size' }}
         >
 
 
           <motion.div
             style={{
-              clipPath: activeEntranceClip,
+              inset: entranceInset,
+              borderRadius: entranceRadius,
             }}
-            className="
-    absolute
-    inset-0
-    overflow-hidden
-    bg-[#171311]
-  "
+            className="absolute overflow-hidden bg-[#171311]"
           >
+            {/* Keep the full scene dimensions stable during the bloom. */}
+            <div
+              className="absolute overflow-hidden bg-[#171311]"
+              style={{
+                top: '50%',
+                left: '50%',
+                width: '100cqw',
+                height: '100cqh',
+                marginTop: '-50cqh',
+                marginLeft: '-50cqw',
+              }}
+            >
 
 
             <motion.div
@@ -1402,7 +1393,7 @@ export function MoreToExperienceTransition() {
     lg:block
   "
               style={{
-                display: plexusDisplay,
+                visibility: plexusVisibility,
                 opacity: plexusOpacity,
                 pointerEvents: plexusPointerEvents,
                 x: plexusX,
@@ -1420,6 +1411,7 @@ export function MoreToExperienceTransition() {
               }}
             >
 <PlexusNetworkSpin
+  frameInterval={plexusFrameInterval}
   background="transparent"
   baseColor="#B98765"
   nodeColor="#E7D2B2"
@@ -1620,6 +1612,7 @@ export function MoreToExperienceTransition() {
             ))}
 
 
+            </div>
           </motion.div>
         </div>
 

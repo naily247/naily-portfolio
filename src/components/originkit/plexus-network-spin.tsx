@@ -6,6 +6,7 @@
 
 import * as React from "react"
 import { useEffect, useRef } from "react"
+import type { MotionValue } from "motion/react"
 /** Tuning values. Stripped at publish; the tuned values are baked in here. */
 const ADVANCED_DEFAULTS = {
     seed: 7,
@@ -413,7 +414,10 @@ function __OriginkitBase_PlexusNetworkSpin(
         let onScreen = typeof IntersectionObserver === "undefined"
         let disposed = false
 
-        const shouldRender = () => onScreen && !document.hidden
+        // Optional per-instance rendering budget.
+        const frameInterval = propsRef.current.frameInterval as MotionValue<number> | undefined
+        const shouldRender = () =>
+            onScreen && !document.hidden && (frameInterval?.get() ?? 0) >= 0
 
         const tick = (now: number) => {
             raf = 0
@@ -422,6 +426,9 @@ function __OriginkitBase_PlexusNetworkSpin(
                 return
             }
             raf = requestAnimationFrame(tick)
+            const interval = frameInterval?.get() ?? 0
+            if (interval > 0 && last >= 0 && now - last < interval) return
+
             const p = propsRef.current
             const adv: Adv = { ...ADVANCED_DEFAULTS, ...(p.advanced ?? {}) }
             const dt = last < 0 ? 0 : Math.min(1 / 20, (now - last) / 1000)
@@ -699,12 +706,14 @@ function __OriginkitBase_PlexusNetworkSpin(
 
         observer?.observe(root)
         document.addEventListener("visibilitychange", syncLoop)
+        const unsubscribeFrameInterval = frameInterval?.on("change", syncLoop)
         syncLoop()
 
         return () => {
             disposed = true
             cancelAnimationFrame(raf)
             observer?.disconnect()
+            unsubscribeFrameInterval?.()
             document.removeEventListener("visibilitychange", syncLoop)
             ro.disconnect()
             root.removeEventListener("pointermove", onMove)
