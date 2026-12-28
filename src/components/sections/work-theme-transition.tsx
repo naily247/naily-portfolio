@@ -83,6 +83,11 @@ export function WorkThemeTransition() {
   // readable ivory-on-dark text palette.
   // ==========================================================
 
+  const darkOverlayVisibility = useTransform(
+    darkOverlayOpacity,
+    (value) => value <= 0 ? "hidden" as const : "visible" as const
+  );
+
   const textColor = useTransform(
     darkOverlayOpacity,
     [0, 0.47, 0.53, 1],
@@ -139,6 +144,7 @@ export function WorkThemeTransition() {
         "
         style={{
           opacity: darkOverlayOpacity,
+          visibility: darkOverlayVisibility,
           background: `
             radial-gradient(
               ellipse at 78% 85%,
