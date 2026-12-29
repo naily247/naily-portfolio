@@ -594,12 +594,53 @@ export function SignalVaultCinematicFinale() {
   });
 
   function backToTop() {
-    window.scrollTo({
-      top: 0,
-      behavior: reducedMotion
-        ? 'auto'
-        : 'smooth',
-    });
+    const track = document.querySelector<HTMLElement>(
+      '[data-physical-header-flight="true"] [data-portfolio-hero]',
+    );
+
+    if (!track || reducedMotion) {
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+
+      return;
+    }
+
+    const viewportHeight =
+      document.documentElement.clientHeight;
+
+    const scrollDistance = Math.max(
+      0,
+      track.offsetHeight - viewportHeight,
+    );
+
+    // Completed desktop identity, before the About handoff.
+    const identityProgress = 0.98;
+
+    const top = Math.max(
+      0,
+      Math.floor(
+        track.getBoundingClientRect().top +
+        window.scrollY +
+        scrollDistance * identityProgress,
+      ),
+    );
+
+    const event = new CustomEvent(
+      'portfolio-instant-scroll',
+      {
+        detail: { top },
+        cancelable: true,
+      },
+    );
+
+    if (window.dispatchEvent(event)) {
+      window.scrollTo({
+        top,
+        behavior: 'instant',
+      });
+    }
   }
 
   return (
