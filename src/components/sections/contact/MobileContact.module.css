@@ -1,0 +1,60 @@
+/* Mobile contact composition only. */
+
+.link.link {
+    --medallion-size: clamp(86px, 25vw, 126px);
+
+    width: 100%;
+    min-width: 0;
+    padding: 8px 3px;
+    align-self: start;
+}
+
+.link .description {
+    font-size: 12px;
+    line-height: 1.4;
+    min-height: 0;
+    opacity: 0.92;
+    transform: none;
+}
+
+/* Original metallic illumination adapted for touch. */
+
+.link:active .rim {
+    box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.85),
+        inset 0 -2px 3px rgba(0,0,0,0.65),
+        0 0 0 1px var(--metal-light),
+        0 0 12px var(--metal-glow),
+        0 0 27px var(--metal-glow),
+        0 12px 22px rgba(0,0,0,0.4);
+}
+
+.link:active .rimReflection {
+    opacity: 0.95;
+}
+
+.link:active .faceReflection {
+    opacity: 0.65;
+}
+
+.link:active .highlight {
+    opacity: 1;
+}
+
+.link:active .icon {
+    filter:
+        drop-shadow(0 1px 0 var(--metal-base))
+        drop-shadow(0 2px 0 var(--metal-dark))
+        drop-shadow(0 0 7px var(--metal-glow));
+}
+
+.link:active .arrow {
+    color: var(--metal-light);
+    transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .link:active .arrow {
+        transform: none;
+    }
+}
