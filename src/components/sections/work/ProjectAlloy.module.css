@@ -1083,3 +1083,70 @@ top: -0.21em;
   display: inline-block;
   padding-inline-end: 0.14em;
 }
+
+/* ============================================================
+   ENGINEERING FOCUS
+   ============================================================ */
+
+.engineeringFocus {
+  margin-top: 14px;
+}
+
+.focusText {
+  max-width: 580px;
+
+  margin-top: 6px;
+
+  color: #cec5ba;
+
+  font-size: clamp(12px, 0.95vw, 14px);
+
+  line-height: 1.5;
+}
+
+/* ============================================================
+   PROJECT SOURCE
+   ============================================================ */
+
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  width: fit-content;
+
+  color: var(--metal-light);
+
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+
+  transition:
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.sourceLink:hover {
+  color: #f4e8d6;
+  border-bottom-color: currentColor;
+}
+
+.sourceLink:focus-visible {
+  outline: 1px solid var(--metal-light);
+  outline-offset: 5px;
+}
+
+/* Compact desktop viewports */
+
+@media
+  (min-width: 1024px)
+  and (max-height: 850px) {
+
+  .scene .engineeringFocus {
+    margin-top: 9px;
+  }
+
+  .scene .focusText {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}

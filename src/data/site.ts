@@ -14,8 +14,7 @@ export const siteConfig = {
     github: 'https://github.com/naily247',
     linkedin: 'https://www.linkedin.com/in/naily-ashvitha',
 
-    // Placeholder until the final resume is ready.
-    resume: '#',
+    resume: '/Naily_Ashvitha_CV.pdf',
   },
 } as const;
 

@@ -450,7 +450,79 @@ function ChainEnvironment() {
 
   return null;
 }
+/* ============================================================
+   INTERACTIVE CHAIN PHYSICS
 
+   Independent damped oscillation for each chain.
+   No external physics engine.
+   No permanent animation loop.
+   ============================================================ */
+
+type ChainOscillation = {
+  displacement: number;
+  velocity: number;
+};
+
+const CHAIN_INTERACTION = {
+  stiffness: 24,
+  damping: 3.2,
+
+  impulse: 145,
+
+  maxVelocity: 230,
+  maxDisplacement: 36,
+
+  settleThreshold: 0.08,
+
+  minimumVisibleLength: 85,
+
+  dockingClearance: 110,
+} as const;
+
+function getInteractionWeight(
+  progress: number,
+  side: ChainSide,
+  height: number,
+) {
+  const pose = getChainPose(
+    progress,
+    side,
+  );
+
+  if (!pose.visible || pose.engaged) {
+    return 0;
+  }
+
+  const hookY =
+    height * (pose.hookY / 100) -
+    EYELET_OFFSET;
+
+  const eyeletY =
+    height * (pose.edge / 100) -
+    EYELET_OFFSET;
+
+  if (
+    hookY <
+    CHAIN_INTERACTION.minimumVisibleLength
+  ) {
+    return 0;
+  }
+
+  const distance =
+    Math.max(0, eyeletY - hookY);
+
+  const amount = Math.min(
+    1,
+    distance /
+      CHAIN_INTERACTION.dockingClearance,
+  );
+
+  return (
+    amount *
+    amount *
+    (3 - 2 * amount)
+  );
+}
 /* ============================================================
    INDIVIDUAL CHAIN ASSEMBLY
    ============================================================ */
@@ -476,6 +548,204 @@ function ForgedChain({
     () => new THREE.Object3D(),
     [],
   );
+
+  /* ==========================================================
+   INDEPENDENT INTERACTION STATE
+   ========================================================== */
+
+const oscillation = useRef<ChainOscillation>({
+  displacement: 0,
+  velocity: 0,
+});
+
+
+const {
+  gl,
+  invalidate,
+} = useThree();
+
+const reducedMotion = useRef(false);
+
+/* Respect the user's system motion preference. */
+
+useEffect(() => {
+  const preference =
+    window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    );
+
+  const update = () => {
+    reducedMotion.current =
+      preference.matches;
+
+    if (preference.matches) {
+      oscillation.current.displacement = 0;
+      oscillation.current.velocity = 0;
+
+      invalidate();
+    }
+  };
+
+  update();
+
+  preference.addEventListener(
+    'change',
+    update,
+  );
+
+  return () => {
+    preference.removeEventListener(
+      'change',
+      update,
+    );
+  };
+}, [invalidate]);
+
+/* ==========================================================
+   NON-BLOCKING POINTER INTERACTION
+
+   The WebGL canvas remains pointer-events-none.
+
+   Only clicks near a freely hanging chain are accepted.
+   Other portfolio interactions remain unaffected.
+   ========================================================== */
+
+useEffect(() => {
+  const canvas = gl.domElement;
+
+  const host =
+    canvas.parentElement;
+
+  if (!host) return;
+
+  const hitTest = (
+    event: PointerEvent,
+  ) => {
+    if (reducedMotion.current) {
+      return false;
+    }
+
+    const rect =
+      canvas.getBoundingClientRect();
+
+    const p = progress.get();
+
+    const pose =
+      getChainPose(p, side);
+
+    const weight =
+      getInteractionWeight(
+        p,
+        side,
+        rect.height,
+      );
+
+    if (weight < 0.20) {
+      return false;
+    }
+
+    const pointerX =
+      event.clientX - rect.left;
+
+    const pointerY =
+      event.clientY - rect.top;
+
+    const hookY =
+      rect.height *
+        (pose.hookY / 100) -
+      EYELET_OFFSET;
+
+    if (
+      pointerY < 0 ||
+      pointerY > hookY + 18 ||
+      pointerX < 0 ||
+      pointerX > rect.width
+    ) {
+      return false;
+    }
+
+    const chainX =
+      rect.width *
+        (pose.x / 100) +
+      pose.sway;
+
+    const fraction =
+      Math.min(
+        1,
+        Math.max(
+          0,
+          pointerY /
+            Math.max(1, hookY),
+        ),
+      );
+
+    const bend =
+      Math.pow(fraction, 1.45);
+
+    const currentX =
+      chainX +
+      oscillation.current.displacement *
+        weight *
+        bend;
+
+    return (
+      Math.abs(
+        pointerX - currentX,
+      ) <= 20
+    );
+  };
+
+  const onPointerDown = (
+    event: PointerEvent,
+  ) => {
+    if (
+      event.button !== 0 ||
+      !hitTest(event)
+    ) {
+      return;
+    }
+
+    const direction =
+      side === 'left'
+        ? 1
+        : -1;
+
+    const state =
+      oscillation.current;
+
+    state.velocity =
+      THREE.MathUtils.clamp(
+        state.velocity +
+          direction *
+          CHAIN_INTERACTION.impulse,
+
+        -CHAIN_INTERACTION.maxVelocity,
+
+        CHAIN_INTERACTION.maxVelocity,
+      );
+
+    invalidate();
+  };
+
+  window.addEventListener(
+    'pointerdown',
+    onPointerDown,
+    { passive: true },
+  );
+
+  return () => {
+    window.removeEventListener(
+      'pointerdown',
+      onPointerDown,
+    );
+
+  };
+}, [
+  gl,
+  progress,
+  side,
+  invalidate,
+]);
 
   /*
    * One chain is predominantly champagne alloy,
@@ -506,7 +776,7 @@ function ForgedChain({
      therefore share the same attachment geometry.
      ========================================================== */
 
-  useFrame(({ size }) => {
+ useFrame(({ size }, delta) => {
     const p = progress.get();
 
     const pose = getChainPose(
@@ -538,6 +808,71 @@ function ForgedChain({
     const width = size.width;
 
     const height = size.height;
+
+    /* ======================================================
+   DAMPED CHAIN OSCILLATION
+   ====================================================== */
+
+const interactionWeight =
+  getInteractionWeight(
+    p,
+    side,
+    height,
+  );
+
+const physics =
+  oscillation.current;
+
+if (
+  reducedMotion.current ||
+  interactionWeight <= 0
+) {
+  physics.displacement = 0;
+  physics.velocity = 0;
+} else {
+  const dt = Math.min(
+    Math.max(delta, 0),
+    1 / 30,
+  );
+
+  const acceleration =
+    -CHAIN_INTERACTION.stiffness *
+      physics.displacement -
+    CHAIN_INTERACTION.damping *
+      physics.velocity;
+
+  physics.velocity +=
+    acceleration * dt;
+
+  physics.displacement +=
+    physics.velocity * dt;
+
+  physics.displacement =
+    THREE.MathUtils.clamp(
+      physics.displacement,
+
+      -CHAIN_INTERACTION.maxDisplacement,
+
+      CHAIN_INTERACTION.maxDisplacement,
+    );
+
+  const moving =
+    Math.abs(physics.displacement) >
+      CHAIN_INTERACTION.settleThreshold ||
+    Math.abs(physics.velocity) >
+      CHAIN_INTERACTION.settleThreshold;
+
+  if (moving) {
+    invalidate();
+  } else {
+    physics.displacement = 0;
+    physics.velocity = 0;
+  }
+}
+
+const swing =
+  physics.displacement *
+  interactionWeight;
 
     const x =
       width *
@@ -579,15 +914,31 @@ function ForgedChain({
       p >= 0.22 &&
       p < 0.97;
 
-    /* ======================================================
-       SUSPENDED CHAIN
-       ====================================================== */
 
-    chain.position.set(
-      x + pose.sway,
-      hookWorldY,
-      4,
-    );
+/* ======================================================
+   SUSPENDED ENDPOINT
+
+   The free hook receives the largest displacement.
+   The upper chain remains anchored.
+   ====================================================== */
+
+const suspendedLength =
+  Math.max(
+    1,
+    hookScreenY,
+  );
+
+const swingLift =
+  (swing * swing) /
+  (2 * suspendedLength);
+
+chain.position.set(
+  x + pose.sway + swing,
+
+  hookWorldY + swingLift,
+
+  4,
+);
 
     chain.visible =
       pose.visible &&
@@ -603,8 +954,14 @@ function ForgedChain({
        follow the same surface coordinates.
        ====================================================== */
 
-    hook.rotation.y =
-      pose.hookRotation;
+hook.rotation.y =
+  pose.hookRotation;
+
+hook.rotation.z =
+  Math.atan2(
+    swing * 1.45,
+    suspendedLength,
+  );
 
     /* ======================================================
        INTERLOCKING LINKS
@@ -631,42 +988,100 @@ function ForgedChain({
 
     links.count = count;
 
-    for (
-      let index = 0;
-      index < count;
-      index++
-    ) {
-      dummy.position.set(
-        0,
+/* ======================================================
+   FLEXIBLE INTERLOCKING CHAIN LINKS
 
-        FIRST_LINK_Y +
-          index * LINK_PITCH,
+   Each link receives a different displacement
+   according to its distance from the suspension point.
 
-        0,
-      );
+   The upper links remain nearly stationary.
+   The lower links carry the visible oscillation.
+   ====================================================== */
 
-      dummy.rotation.set(
-        0,
+for (
+  let index = 0;
+  index < count;
+  index++
+) {
+  const linkY =
+    FIRST_LINK_Y +
+    index * LINK_PITCH;
 
-        0.23 +
-          (
-            index % 2 === 0
-              ? 0
-              : Math.PI / 2
-          ),
+  const fraction =
+    THREE.MathUtils.clamp(
+      1 -
+        linkY /
+          suspendedLength,
 
-        0,
-      );
+      0,
+      1,
+    );
 
-      dummy.scale.setScalar(1);
+  const bend =
+    Math.pow(
+      fraction,
+      1.45,
+    );
 
-      dummy.updateMatrix();
+  const linkSwing =
+    swing * bend;
 
-      links.setMatrixAt(
-        index,
-        dummy.matrix,
-      );
-    }
+  const linkLift =
+    (
+      linkSwing *
+      linkSwing
+    ) /
+    (
+      2 *
+      suspendedLength
+    );
+
+  const tangent =
+    Math.atan2(
+      swing *
+        1.45 *
+        Math.pow(
+          fraction,
+          0.45,
+        ),
+
+      suspendedLength,
+    );
+
+  dummy.position.set(
+    linkSwing - swing,
+
+    linkY +
+      linkLift -
+      swingLift,
+
+    0,
+  );
+
+  dummy.rotation.set(
+    0,
+
+    0.23 +
+      (
+        index % 2 === 0
+          ? 0
+          : Math.PI / 2
+      ),
+
+    tangent,
+
+    'ZXY',
+  );
+
+  dummy.scale.setScalar(1);
+
+  dummy.updateMatrix();
+
+  links.setMatrixAt(
+    index,
+    dummy.matrix,
+  );
+}
 
     links.instanceMatrix.needsUpdate =
       true;

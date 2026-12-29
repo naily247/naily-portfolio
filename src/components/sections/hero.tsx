@@ -8,8 +8,9 @@ import {
 } from 'react';
 
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-
+import type { MotionValue } from 'motion/react';
 
 import {
   AnimatePresence,
@@ -38,6 +39,16 @@ import {
   HeroAlloyDescent,
 } from '@/components/sections/hero/hero-alloy-descent';
 
+const ContinuousHeroStage = dynamic(
+  () => import('@/components/sections/intro/ContinuousHeroStage'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="absolute inset-0 z-[40] bg-[#211916]" />
+    ),
+  },
+);
+
 type ArchitectureLayer =
   | 'interface'
   | 'backend'
@@ -51,7 +62,13 @@ type HeroAction =
   | null;
 
 
-export function Hero() {
+export function Hero({
+  continuous = false,
+  mechanicalProgress,
+}: {
+  continuous?: boolean;
+  mechanicalProgress?: MotionValue<number>;
+} = {}) {
   const reduceMotion = useReducedMotion();
 
   // ============================================================
@@ -71,6 +88,7 @@ const heroRef = useRef<HTMLElement>(null);
    ============================================================ */
 
 const heroTimelineRef = useRef<HTMLDivElement>(null);
+const preludeRef = useRef<HTMLDivElement>(null);
 
   // The inner stage remains visible while the Hero is pinned.
   // This is also what the signature/glasses observe.
@@ -124,6 +142,12 @@ const [isDesktop, setIsDesktop] = useState(true);
   // Mobile and reduced-motion settings retain natural scrolling.
 
   const scrollStory = isDesktop && !Boolean(reduceMotion);
+  const continuousMode = scrollStory && continuous;
+
+  const { scrollYProgress: preludeProgress } = useScroll({
+    target: preludeRef,
+    offset: ['start start', 'end end'],
+  });
 
 
 const { scrollYProgress } = useScroll({
@@ -283,6 +307,14 @@ const professionDriftY =
   return (
     <section
       ref={heroRef}
+      data-physical-header-flight={
+    continuousMode && mechanicalProgress
+        ? 'true'
+        : undefined
+}
+      style={{
+        height: continuousMode ? '1580svh' : undefined,
+      }}
       className={
         scrollStory
           ? `
@@ -340,7 +372,15 @@ const professionDriftY =
     ============================================================ */}
 
 <div
+  ref={preludeRef}
+  aria-hidden="true"
+  className="pointer-events-none invisible absolute inset-x-0 top-0"
+  style={{ height: continuousMode ? '1060svh' : '1px' }}
+/>
+
+<div
   ref={heroTimelineRef}
+  style={{ top: continuousMode ? '960svh' : 0 }}
   data-portfolio-hero
   aria-hidden="true"
   className={`
@@ -434,7 +474,14 @@ const professionDriftY =
     progress={storyProgress}
     stageRef={heroStageRef}
     portraitRef={alloyPortraitRef}
+    hidePortraits={continuousMode}
   />
+)}
+
+{continuousMode && (
+  <h1 className="sr-only">
+    Naily Ashvitha — Software Engineer
+  </h1>
 )}
 
 {/* ================================================================ */}
@@ -453,6 +500,7 @@ const professionDriftY =
 {/* ============================================================ */}
 
 
+{!continuousMode && (
 <ProfessionTypography
   visible={heroVisible}
   reduceMotion={Boolean(reduceMotion)}
@@ -465,16 +513,41 @@ const professionDriftY =
   }}
   humanLocked={humanLocked}
 />
+)}
 
 
 {/* ============================================================ */}
 {/* LEFT-SIDE TAROT SHOWCASE — SHARED SCROLL TIMELINE             */}
 {/* ============================================================ */}
 
-{scrollStory && (
-  <HeroScrollTarotShowcase
-    progress={storyProgress}
-  />
+{scrollStory && !continuousMode && (
+    <HeroScrollTarotShowcase
+        progress={storyProgress}
+    />
+)}
+
+{continuousMode && (
+    <div className="sr-only">
+        <section aria-label="Engineering interests">
+            <h2>Software &amp; Systems</h2>
+
+            <p>
+                Full-stack Development,
+                Software Architecture,
+                AI &amp; ML.
+            </p>
+        </section>
+
+        <section aria-label="Creative interests">
+            <h2>Design &amp; Interaction</h2>
+
+            <p>
+                Digital Experiences,
+                Creative Development,
+                Interface Design.
+            </p>
+        </section>
+    </div>
 )}
 
 {/* ============================================================ */}
@@ -626,70 +699,13 @@ const professionDriftY =
     opacity: cinematicMotion ? introOpacity : 1,
   }}
 >
-  {scrollStory ? (
-    /* ======================================================== */
-    /* DESKTOP — FOUR SCROLL-CONTROLLED PHRASES                  */
-    /* ======================================================== */
-
+  {scrollStory && (
     <div className="relative mt-3 w-full max-w-[42rem]">
-<HeroScrollIntroStory
-  progress={storyProgress}
-/>
+      <HeroScrollIntroStory
+        progress={storyProgress}
+        showGreeting={!continuousMode}
+      />
     </div>
-  ) : (
-    /* ======================================================== */
-    /* ORIGINAL INTRODUCTION — MOBILE / REDUCED MOTION          */
-    /* ======================================================== */
-
-    <motion.div
-      initial={
-        reduceMotion
-          ? false
-          : {
-              opacity: 0,
-              y: 16,
-            }
-      }
-      animate={{
-        opacity: 1,
-        y: 0,
-      }}
-      transition={{
-        delay: 0.27,
-        duration: reduceMotion ? 0 : 0.65,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className="relative mt-3 max-w-[42rem]"
-    >
-      <p
-        className="
-          font-pogonia
-          text-[clamp(1.45rem,2vw,1.9rem)]
-          leading-[1.3]
-          tracking-[-0.035em]
-          text-nocturne-midnight
-        "
-      >
-        Still here?{' '}
-        <span className="font-belyga text-nocturne-orchid">
-          The good stuff is below.
-        </span>
-      </p>
-
-      <p
-        className="
-          mt-2
-          max-w-[580px]
-          font-pogonia
-          text-[clamp(14px,1.1vw,17px)]
-          leading-[1.55]
-          text-nocturne-midnight/70
-        "
-      >
-        Go on, scroll a little. I didn&apos;t build
-        all this for you to stop at hello.
-      </p>
-    </motion.div>
   )}
 </motion.div>
 
@@ -968,6 +984,16 @@ initial={
 {/* ============================================================ */}
 
 </Container>
+
+{continuousMode && (
+    <ContinuousHeroStage
+        progress={preludeProgress}
+        storyProgress={storyProgress}
+        rawStoryProgress={scrollYProgress}
+        mechanicalProgress={mechanicalProgress}
+        stageRef={heroStageRef}
+    />
+)}
 
 {/* ============================================================ */}
 {/* CLOSE STICKY HERO STAGE                                      */}

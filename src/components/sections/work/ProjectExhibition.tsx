@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  memo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -16,7 +17,7 @@ import {
 import type { MotionValue } from "motion/react";
 
 import {
-  projects,
+  featuredProjects as projects,
   type Project,
 } from "@/data/projects";
 
@@ -39,6 +40,13 @@ const PulsatingBorder = dynamic(
     loading: () => null,
   }
 );
+
+const StablePulsatingBorder = memo(PulsatingBorder);
+
+const FRAME_STYLE = {
+  zIndex: 5,
+  pointerEvents: "none",
+} as const;
 
 const FRAME_COLORS = [
   "#AC6944",
@@ -167,12 +175,18 @@ function ProjectScene({
     [0, 1, 1, 0]
   );
 
+  const sceneVisibility = useTransform(
+    sceneOpacity,
+    (value) => value <= 0 ? "hidden" as const : "visible" as const
+  );
+
   return (
     <motion.article
       aria-hidden={!active}
       className={styles.scene}
       style={{
         opacity: sceneOpacity,
+        visibility: sceneVisibility,
         pointerEvents: active ? "auto" : "none",
         zIndex: active ? 2 : 1,
       }}
@@ -203,7 +217,10 @@ function ProjectScene({
           y: detailsY,
         }}
       >
-        <ProjectDetails project={project} />
+        <ProjectDetails
+  project={project}
+  interactive={active}
+/>
       </motion.div>
     </motion.article>
   );
@@ -212,6 +229,8 @@ function ProjectScene({
 // ============================================================
 // SCROLL PROGRESS SEGMENTS
 // ============================================================
+
+const StableProjectScene = memo(ProjectScene);
 
 function ProgressSegment({
   index,
@@ -263,6 +282,14 @@ function DesktopExhibition() {
   const [activeIndex, setActiveIndex] =
     useState(0);
 
+  const activeIndexRef = useRef(0);
+
+  // Optional diagnostic: never changes the default portfolio.
+  const [shaderDisabled] = useState(() =>
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("workShader") === "0"
+  );
+
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ["start start", "end end"],
@@ -293,11 +320,10 @@ function DesktopExhibition() {
         )
       );
 
-      setActiveIndex((previous) =>
-        previous === nextIndex
-          ? previous
-          : nextIndex
-      );
+      if (activeIndexRef.current === nextIndex) return;
+
+      activeIndexRef.current = nextIndex;
+      setActiveIndex(nextIndex);
     }
   );
 
@@ -381,7 +407,7 @@ function DesktopExhibition() {
 <div className={styles.stageFrame}>
   <div className={styles.stage}>
     {projects.map((project, index) => (
-      <ProjectScene
+      <StableProjectScene
         key={project.slug}
         project={project}
         index={index}
@@ -393,7 +419,8 @@ function DesktopExhibition() {
 
   {/* ORIGINAL ORIGINKIT COMPONENT */}
 
-  <PulsatingBorder
+  {!shaderDisabled && (
+  <StablePulsatingBorder
     colors={FRAME_COLORS}
     colorBack="rgba(0,0,0,0)"
     thickness={6}
@@ -404,11 +431,9 @@ function DesktopExhibition() {
     spread={30}
     speed={1}
     spotSize={70}
-    style={{
-      zIndex: 5,
-      pointerEvents: "none",
-    }}
+    style={FRAME_STYLE}
   />
+  )}
 </div>
 
           {/* ORIGINAL EXHIBITION PROGRESS */}
@@ -438,7 +463,7 @@ function DesktopExhibition() {
 
               <span>
                 {activeIndex === count - 1
-                  ? "Continue to experience"
+                  ? "Continue to more projects"
                   : "Scroll to explore"}
 
                 {" ↓"}

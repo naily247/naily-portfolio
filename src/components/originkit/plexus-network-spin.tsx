@@ -6,6 +6,7 @@
 
 import * as React from "react"
 import { useEffect, useRef } from "react"
+import type { MotionValue } from "motion/react"
 /** Tuning values. Stripped at publish; the tuned values are baked in here. */
 const ADVANCED_DEFAULTS = {
     seed: 7,
@@ -410,9 +411,24 @@ function __OriginkitBase_PlexusNetworkSpin(
         let clock = 0
         let last = -1
         let raf = 0
+        let onScreen = typeof IntersectionObserver === "undefined"
+        let disposed = false
+
+        // Optional per-instance rendering budget.
+        const frameInterval = propsRef.current.frameInterval as MotionValue<number> | undefined
+        const shouldRender = () =>
+            onScreen && !document.hidden && (frameInterval?.get() ?? 0) >= 0
 
         const tick = (now: number) => {
+            raf = 0
+            if (disposed || !shouldRender()) {
+                last = -1
+                return
+            }
             raf = requestAnimationFrame(tick)
+            const interval = frameInterval?.get() ?? 0
+            if (interval > 0 && last >= 0 && now - last < interval) return
+
             const p = propsRef.current
             const adv: Adv = { ...ADVANCED_DEFAULTS, ...(p.advanced ?? {}) }
             const dt = last < 0 ? 0 : Math.min(1 / 20, (now - last) / 1000)
@@ -668,10 +684,37 @@ function __OriginkitBase_PlexusNetworkSpin(
             }
             ctx.globalAlpha = 1
         }
-        raf = requestAnimationFrame(tick)
+        const syncLoop = () => {
+            if (disposed) return
+
+            if (!shouldRender()) {
+                if (raf) cancelAnimationFrame(raf)
+                raf = 0
+                last = -1
+                return
+            }
+
+            if (!raf) raf = requestAnimationFrame(tick)
+        }
+
+        const observer = typeof IntersectionObserver !== "undefined"
+            ? new IntersectionObserver(([entry]) => {
+                onScreen = Boolean(entry?.isIntersecting)
+                syncLoop()
+            }, { rootMargin: "150px 0px" })
+            : null
+
+        observer?.observe(root)
+        document.addEventListener("visibilitychange", syncLoop)
+        const unsubscribeFrameInterval = frameInterval?.on("change", syncLoop)
+        syncLoop()
 
         return () => {
+            disposed = true
             cancelAnimationFrame(raf)
+            observer?.disconnect()
+            unsubscribeFrameInterval?.()
+            document.removeEventListener("visibilitychange", syncLoop)
             ro.disconnect()
             root.removeEventListener("pointermove", onMove)
             root.removeEventListener("pointerenter", onEnter)

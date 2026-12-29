@@ -15,13 +15,25 @@ import { AboutContent } from '@/components/sections/about/about-content';
 
 import { AboutGlassReveal } from '@/components/sections/about/about-glass-reveal';
 import { useAlloySurface } from '@/components/sections/about/use-alloy-surface';
+
+import {
+  AboutAlloyExtraction,
+} from '@/components/sections/about/AboutAlloyExtraction';
+
 const ABOUT_PORTRAIT_SRC =
   '/images/naily-about-approved-2026.png';
 
 export function About() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  const reduceMotion = Boolean(useReducedMotion());
+  const aboutWordRef =
+    useRef<HTMLSpanElement>(null);
+
+  const meWordRef =
+    useRef<HTMLSpanElement>(null);
+
+  const reduceMotion =
+    Boolean(useReducedMotion());
 
   /* ==========================================================
      ORIGINAL SCROLL TIMELINE
@@ -32,13 +44,13 @@ export function About() {
     offset: ['start start', 'end end'],
   });
 
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 26,
-    mass: 0.3,
-    restDelta: 0.0001,
-    restSpeed: 0.001,
-  });
+const progress = useSpring(scrollYProgress, {
+  stiffness: 240,
+  damping: 26,
+  mass: 0.3,
+  restDelta: 0.0001,
+  restSpeed: 0.001,
+});
 
   /* ==========================================================
      ORIGINAL DARK INTRO → LIGHT BLOOM
@@ -342,10 +354,13 @@ const darkMetalStrength = useTransform(
         <div className="hidden md:block">
 
 {/* ============================================================
-    ACT 01 — SCULPTED ALLOY TITLE
+    ACT 01 — THE ALLOY EXTRACTION
 
-    Original title choreography retained.
-    Only the typography material has changed.
+    Original title typography acts as the responsive
+    positioning reference and WebGL fallback.
+
+    Physical lettering and telescopic extraction
+    remain synchronized with the original timeline.
     ============================================================ */}
 
 <motion.div
@@ -355,15 +370,17 @@ const darkMetalStrength = useTransform(
     absolute inset-0 z-10
     flex items-center justify-center
   "
-style={{
-  opacity: reduceMotion ? 0 : titleOpacity,
+  style={{
+    opacity:
+      reduceMotion ? 0 : titleOpacity,
 
-  ...{
-    '--aether-dark-metal': reduceMotion
-      ? 0
-      : darkMetalStrength,
-  },
-}}
+    ...{
+      '--aether-dark-metal':
+        reduceMotion
+          ? 0
+          : darkMetalStrength,
+    },
+  }}
 >
   <div
     className="
@@ -372,9 +389,10 @@ style={{
       whitespace-nowrap
     "
   >
-    {/* ABOUT — SMOKED ESPRESSO ALLOY */}
+    {/* ORIGINAL ABOUT POSITIONING */}
 
     <motion.span
+      ref={aboutWordRef}
       className="
         aether-about-entry-title
         aether-about-entry-espresso
@@ -388,6 +406,7 @@ style={{
       "
       style={{
         x: reduceMotion ? 0 : aboutX,
+
         color: reduceMotion
           ? '#292321'
           : aboutTitleColor,
@@ -396,9 +415,10 @@ style={{
       About
     </motion.span>
 
-    {/* ME — COPPER CHAMPAGNE ALLOY */}
+    {/* ORIGINAL ME POSITIONING */}
 
     <motion.span
+      ref={meWordRef}
       className="
         aether-about-entry-title
         aether-about-entry-copper
@@ -412,6 +432,7 @@ style={{
       "
       style={{
         x: reduceMotion ? 0 : meX,
+
         color: reduceMotion
           ? '#87472E'
           : meTitleColor,
@@ -420,6 +441,15 @@ style={{
       Me.
     </motion.span>
   </div>
+
+  {/* PHYSICAL METALLIC TYPOGRAPHY + ACTUATORS */}
+
+  <AboutAlloyExtraction
+    progress={progress}
+    aboutRef={aboutWordRef}
+    meRef={meWordRef}
+    enabled={!reduceMotion}
+  />
 </motion.div>
 
           {/* ==================================================

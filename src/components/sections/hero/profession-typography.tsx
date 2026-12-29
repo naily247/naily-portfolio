@@ -33,11 +33,11 @@ const WORDS = ['SOFTWARE', 'ENGINEER'];
 const CHARACTERS = '.:+*#KEXSIO';
 
 // Kexsio-style presence-based scattering.
-const PUSH_RADIUS = 12;
-const PUSH_FORCE = 46;
-const TURBULENCE = 6.5;
-const SPRING = 0.12;
-const DAMPING = 0.62;
+const PUSH_RADIUS = 10;
+const PUSH_FORCE = 8.5;
+const TURBULENCE = 0.65;
+const SPRING = 0.16;
+const DAMPING = 0.68;
 
 const COLORS = {
   orchid: [59, 41, 35],
@@ -187,23 +187,94 @@ export function ProfessionTypography({
     let width = 0;
     let height = 0;
     let step = 6;
-    let charSize = 7;
     let columns = 0;
     let rows = 0;
 
     let cells: Glyph[] = [];
-let frame = 0;
-let alive = true;
-let inView = false;
+    let frame = 0;
+    let alive = true;
+    let inView = false;
 
-let lastFrame = -Infinity;
-let lastFlicker = 0;
-let lastPhysics = 0;
-let revealStart = performance.now();
+    let lastFrame = -Infinity;
+    let lastPhysics = 0;
+    let revealStart = performance.now();
 
-const IDLE_FRAME_INTERVAL = 1000 / 30;
-const ACTIVE_FRAME_INTERVAL = 1000 / 60;
-const PHYSICS_INTERVAL = 1000 / 60;
+    const FABRICATION_DURATION = 1650;
+
+    let fabricationProgress = smoothProgress.get();
+
+    const clamp01 = (value: number) =>
+      Math.max(0, Math.min(1, value));
+
+    const smoothstep = (value: number) => {
+      const t = clamp01(value);
+      return t * t * (3 - 2 * t);
+    };
+
+/* ==========================================================
+   KINETIC ATELIER — DIRECTED MATERIAL FLOW
+   ========================================================== */
+
+const transitionPhase = (
+  value: number,
+  start: number,
+  end: number,
+) => {
+  return clamp01(
+    (value - start) / (end - start),
+  );
+};
+
+const materialWave = (
+  phase: number,
+  position: number,
+  direction: 1 | -1,
+) => {
+  const orderedPosition =
+    direction === 1
+      ? position
+      : 1 - position;
+
+  const delay = orderedPosition * 0.34;
+
+  const localPhase = clamp01(
+    (phase - delay) / 0.66,
+  );
+
+  const release = smoothstep(
+    localPhase / 0.36,
+  );
+
+  const recovery = 1 - smoothstep(
+    (localPhase - 0.46) / 0.54,
+  );
+
+  const envelope = release * recovery;
+
+  return {
+    phase: localPhase,
+    envelope,
+  };
+};
+
+    function tileSeed(
+      col: number,
+      row: number,
+      salt = 0,
+    ) {
+      const value =
+        Math.sin(
+          col * 127.1 +
+          row * 311.7 +
+          salt * 74.7,
+        ) * 43758.5453;
+
+      return value - Math.floor(value);
+    }
+
+
+    const ACTIVE_FRAME_INTERVAL = 1000 / 60;
+    const PHYSICS_INTERVAL = 1000 / 60;
 
     const pointer = {
       col: -9999,
@@ -235,37 +306,37 @@ const PHYSICS_INTERVAL = 1000 / 60;
       maskCtx.textAlign = 'center';
       maskCtx.textBaseline = 'middle';
 
-// Tall, condensed letterforms for clearer ASCII sampling.
-let fontSize = height * 0.42;
+      // Tall, condensed letterforms for clearer ASCII sampling.
+      let fontSize = height * 0.42;
 
-function setFont() {
-  maskCtx!.font =
-    `900 ${fontSize}px ` +
-    '"Arial Black", "Helvetica Neue", Arial, sans-serif';
-}
+      function setFont() {
+        maskCtx!.font =
+          `900 ${fontSize}px ` +
+          '"Arial Black", "Helvetica Neue", Arial, sans-serif';
+      }
 
-setFont();
+      setFont();
 
-// Keep both words safely inside the drawing area.
-while (
-  maskCtx.measureText(WORDS[0]).width > width * 0.86 &&
-  fontSize > 12
-) {
-  fontSize -= 1;
-  setFont();
-}
+      // Keep both words safely inside the drawing area.
+      while (
+        maskCtx.measureText(WORDS[0]).width > width * 0.86 &&
+        fontSize > 12
+      ) {
+        fontSize -= 1;
+        setFont();
+      }
 
-maskCtx.fillText(
-  WORDS[0],
-  width / 2,
-  height * 0.275
-);
+      maskCtx.fillText(
+        WORDS[0],
+        width / 2,
+        height * 0.275
+      );
 
-maskCtx.fillText(
-  WORDS[1],
-  width / 2,
-  height * 0.735
-);
+      maskCtx.fillText(
+        WORDS[1],
+        width / 2,
+        height * 0.735
+      );
 
       const sample = document.createElement('canvas');
 
@@ -332,71 +403,461 @@ maskCtx.fillText(
 
       if (!width || !height) return;
 
-      const elapsed = time - revealStart;
-      const reveal = isReduced()
+      const reduced = isReduced();
+
+      const elapsed = Math.max(
+        0,
+        time - revealStart,
+      );
+
+      const fabrication = reduced
         ? 1
-        : Math.min(1, elapsed / 1000);
+        : clamp01(
+          elapsed / FABRICATION_DURATION,
+        );
 
-      // Keep the background transparent so the original
-      // Hero's blush/lavender atmosphere remains visible.
-      ctx!.font =
-        `700 ${charSize}px ui-monospace, ` +
-        'SFMono-Regular, Menlo, monospace';
+      /* ========================================================
+         REVERSIBLE SCROLL-DRIVEN RECONSTRUCTION
+         ======================================================== */
 
-      ctx!.textAlign = 'center';
-      ctx!.textBaseline = 'middle';
+/* ==========================================================
+   TWO DISTINCT MATERIAL TRANSFORMATIONS
+   ========================================================== */
+
+const firstPhase = reduced
+  ? 0
+  : transitionPhase(
+      fabricationProgress,
+      0.27,
+      0.37,
+    );
+
+const secondPhase = reduced
+  ? 0
+  : transitionPhase(
+      fabricationProgress,
+      0.78,
+      0.96,
+    );
+
+const firstActive =
+  !reduced &&
+  fabricationProgress > 0.27 &&
+  fabricationProgress < 0.37;
+
+const secondActive =
+  !reduced &&
+  fabricationProgress > 0.78 &&
+  fabricationProgress < 0.96;
+
+      const size = step * 0.82;
+      const half = size / 2;
+
+      ctx!.shadowBlur = 0;
 
       for (const cell of cells) {
-        const homeX = (cell.col + 0.5) * step;
-        const homeY = (cell.row + 0.5) * step;
+        const homeX =
+          (cell.col + 0.5) * step;
 
-        if (homeX / width > reveal) continue;
+        const homeY =
+          (cell.row + 0.5) * step;
+
+        const seedA = tileSeed(
+          cell.col,
+          cell.row,
+          1,
+        );
+
+        const seedB = tileSeed(
+          cell.col,
+          cell.row,
+          2,
+        );
+
+        const seedC = tileSeed(
+          cell.col,
+          cell.row,
+          3,
+        );
+
+        /* ======================================================
+           INDIVIDUAL FABRICATION DELAY
+    
+           A controlled wave travels through the letterforms.
+           ====================================================== */
+
+        const delay =
+          (homeX / width) * 0.28 +
+          seedA * 0.16;
+
+        const localProgress = reduced
+          ? 1
+          : clamp01(
+            (fabrication - delay) /
+            (1 - delay),
+          );
+
+        const assembly =
+          smoothstep(localProgress);
+
+        const unassembled = 1 - assembly;
+
+        const angle =
+          seedB * Math.PI * 2;
+
+        const travel =
+          step * (5 + seedC * 10);
+
+        const assemblyX =
+          Math.cos(angle) *
+          travel *
+          unassembled;
+
+        const assemblyY =
+          Math.sin(angle) *
+          travel *
+          unassembled *
+          0.65;
+
+/* ======================================================
+   KINETIC ATELIER
+   DIRECTIONAL ALLOY RECONSTRUCTION
+
+   Frame 01 -> Frame 02:
+   Material contracts towards its upper-right destination.
+
+   Frame 02 -> Frame 03:
+   Material releases towards the left and reconstructs
+   into the expanded closing wordmark.
+   ====================================================== */
+
+const horizontalPosition =
+  homeX / Math.max(1, width);
+
+const verticalPosition =
+  homeY / Math.max(1, height);
+
+const firstWave = firstActive
+  ? materialWave(
+      firstPhase,
+      horizontalPosition,
+      1,
+    )
+  : { phase: 0, envelope: 0 };
+
+const secondWave = secondActive
+  ? materialWave(
+      secondPhase,
+      horizontalPosition,
+      -1,
+    )
+  : { phase: 0, envelope: 0 };
+
+const reconstruction = Math.max(
+  firstWave.envelope,
+  secondWave.envelope,
+);
+
+/* ======================================================
+   ARCHITECTURAL MATERIAL STREAM
+
+   Each row travels along a slightly different curved
+   trajectory while retaining its original home position.
+   ====================================================== */
+
+const rowBand =
+  Math.floor(verticalPosition * 12);
+
+const bandPhase =
+  rowBand * 0.38;
+
+const firstCurve =
+  Math.sin(
+    firstWave.phase * Math.PI +
+    bandPhase,
+  );
+
+const secondCurve =
+  Math.sin(
+    secondWave.phase * Math.PI +
+    bandPhase,
+  );
+
+/* First transformation:
+   directional contraction and upward flow. */
+
+const firstTravelX =
+  firstWave.envelope *
+  (
+    width * 0.085 *
+    (1 - horizontalPosition) +
+    step * 4 * seedA
+  );
+
+const firstTravelY =
+  firstWave.envelope *
+  (
+    -height * 0.12 *
+    verticalPosition +
+    firstCurve * step * 2.8
+  );
+
+/* Second transformation:
+   leftward release and controlled expansion. */
+
+const secondTravelX =
+  secondWave.envelope *
+  (
+    -width * 0.085 *
+    horizontalPosition -
+    step * 3 * seedB
+  );
+
+const secondTravelY =
+  secondWave.envelope *
+  (
+    (verticalPosition - 0.5) *
+    height * 0.14 +
+    secondCurve * step * 3
+  );
+
+/* Micro-separation between neighbouring tiles. */
+
+const microX =
+  (seedA - 0.5) *
+  step *
+  2.5 *
+  reconstruction;
+
+const microY =
+  (seedC - 0.5) *
+  step *
+  2.5 *
+  reconstruction;
+
+const reconstructionX =
+  firstTravelX +
+  secondTravelX +
+  microX;
+
+const reconstructionY =
+  firstTravelY +
+  secondTravelY +
+  microY;
+
+/* Keep pointer interaction independent of the
+   scroll-driven material transformation. */
+
+const x =
+  homeX +
+  cell.ox * step +
+  assemblyX +
+  reconstructionX;
+
+const y =
+  homeY +
+  cell.oy * step +
+  assemblyY +
+  reconstructionY;
+
+        /* ======================================================
+           MATERIAL RESPONSE
+           ====================================================== */
 
         const displacement = Math.hypot(
           cell.ox,
-          cell.oy
+          cell.oy,
         );
 
-        const [r, g, b] = colorAt(
-          cell.row / Math.max(1, rows),
-          displacement
+        const rowRatio =
+          cell.row / Math.max(1, rows);
+
+        const variation =
+          Math.sin(
+            cell.col * 12.9898 +
+            cell.row * 78.233,
+          ) *
+          0.5 +
+          0.5;
+
+        const distance = Math.hypot(
+          cell.col - pointer.col,
+          cell.row - pointer.row,
         );
 
-        const x = homeX + cell.ox * step;
-        const y = homeY + cell.oy * step;
+        const illumination = pointer.active
+          ? Math.max(
+            0,
+            1 - distance / 22,
+          )
+          : 0;
 
-const alpha = Math.min(
+        const reactive = Math.min(
+          1,
+          displacement / 6,
+        );
+
+        /* A short metallic highlight follows assembly. */
+
+        const fabricationGlint = reduced
+          ? 0
+          : Math.pow(
+            Math.sin(
+              localProgress * Math.PI,
+            ),
+            3,
+          ) * 0.42;
+
+/* ======================================================
+   TRAVELLING MACHINED-METAL HIGHLIGHT
+
+   Illumination follows the material release wave,
+   rather than brightening the entire wordmark.
+   ====================================================== */
+
+const activeWavePhase = firstActive
+  ? firstWave.phase
+  : secondActive
+    ? secondWave.phase
+    : 0;
+
+const travellingHighlight =
+  Math.exp(
+    -Math.pow(
+      (activeWavePhase - 0.36) / 0.15,
+      2,
+    ),
+  ) * reconstruction;
+
+const reflection = Math.min(
   1,
-  0.84 + cell.brightness * 0.16
+  illumination * 0.8 +
+  reactive * 0.35 +
+  fabricationGlint +
+  reconstruction * 0.12 +
+  travellingHighlight * 0.62,
 );
 
-const reactive = Math.min(
-  1,
-  displacement / 4
-);
+        const copper =
+          rowRatio > 0.48 ||
+          variation > 0.78;
 
-// Soft violet bloom behind the ASCII glyph.
-ctx!.shadowColor = `rgba(
-  195, 138, 96, ${0.24 + reactive * 0.40}
-)`;
-ctx!.shadowBlur = 2 + reactive * 7;
+        const [r, g, b] = copper
+          ? [113, 66, 43]
+          : [53, 42, 35];
 
-ctx!.fillStyle =
-  `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        const light =
+          0.78 + variation * 0.32;
 
-ctx!.fillText(cell.char, x, y);
+        const red = Math.min(
+          255,
+          Math.round(
+            r * light +
+            reflection * 100,
+          ),
+        );
 
-// Second pass: crisp foreground.
-// This keeps the text readable instead of blurry.
-ctx!.shadowBlur = 0;
+        const green = Math.min(
+          255,
+          Math.round(
+            g * light +
+            reflection * 82,
+          ),
+        );
 
-ctx!.fillStyle =
-  `rgba(${r}, ${g}, ${b}, 1)`;
+        const blue = Math.min(
+          255,
+          Math.round(
+            b * light +
+            reflection * 60,
+          ),
+        );
 
-ctx!.fillText(cell.char, x, y);
+        /* ======================================================
+           TILE APPEARANCE
+           ====================================================== */
+
+        const visibility = reduced
+          ? 1
+          : smoothstep(
+            localProgress * 3.5,
+          );
+
+        if (visibility <= 0.001) {
+          continue;
+        }
+
+        ctx!.globalAlpha =
+          (0.72 +
+            cell.brightness * 0.28) *
+          visibility;
+
+        // Lower machined edge.
+
+        ctx!.fillStyle =
+          'rgba(34, 24, 19, 0.42)';
+
+        ctx!.fillRect(
+          x - half + 0.35,
+          y - half + 0.7,
+          size,
+          size,
+        );
+
+        // Solid alloy face.
+
+        ctx!.fillStyle =
+          `rgb(${red}, ${green}, ${blue})`;
+
+        ctx!.fillRect(
+          x - half,
+          y - half,
+          size,
+          size,
+        );
+
+        // Upper reflective bevel.
+
+        ctx!.fillStyle = `rgba(
+      250, 229, 198,
+      ${0.34 + reflection * 0.58}
+    )`;
+
+        ctx!.fillRect(
+          x - half,
+          y - half,
+          size,
+          0.65,
+        );
+
+        // Left polished edge.
+
+        ctx!.fillStyle = `rgba(
+      223, 190, 151,
+      ${0.18 + reflection * 0.45}
+    )`;
+
+        ctx!.fillRect(
+          x - half,
+          y - half + 0.65,
+          0.55,
+          size - 0.65,
+        );
+
+        // Lower recessed edge.
+
+        ctx!.fillStyle =
+          'rgba(25, 16, 13, 0.40)';
+
+        ctx!.fillRect(
+          x - half,
+          y + half - 0.65,
+          size,
+          0.65,
+        );
       }
 
-      ctx!.shadowBlur = 0;
+      ctx!.globalAlpha = 1;
     }
 
     function updatePhysics() {
@@ -479,8 +940,7 @@ ctx!.fillText(cell.char, x, y);
 
       // Dense enough to visibly form each letter,
       // without the original full-screen particle count.
-step = width < 640 ? 4 : 5;
-charSize = width < 640 ? 5 : 6;
+      step = width < 640 ? 4 : 5;
 
       columns = Math.max(
         1,
@@ -541,12 +1001,19 @@ charSize = width < 640 ? 5 : 6;
         (height / step);
 
       pointer.active = true;
+      startLoop();
     }
 
     function resetPointer() {
       pointer.col = -9999;
       pointer.row = -9999;
       pointer.active = false;
+    }
+
+    function handlePointerLeave() {
+      resetPointer();
+      paint(performance.now());
+      startLoop();
     }
 
     function resetMotion() {
@@ -600,30 +1067,16 @@ charSize = width < 640 ? 5 : 6;
       if (!canAnimate()) return;
 
       const isRevealing =
-        time - revealStart < 1000;
+        time - revealStart <
+        FABRICATION_DURATION;
 
-      let hasMovingGlyphs = false;
-
-      for (const cell of cells) {
-        if (
+      const hasMovingGlyphs = cells.some(
+        (cell) =>
           cell.ox !== 0 ||
           cell.oy !== 0 ||
           cell.vx !== 0 ||
           cell.vy !== 0
-        ) {
-          hasMovingGlyphs = true;
-          break;
-        }
-      }
-
-      const isInteractive =
-        pointer.active ||
-        hasMovingGlyphs ||
-        isRevealing;
-
-      const frameInterval = isInteractive
-        ? ACTIVE_FRAME_INTERVAL
-        : IDLE_FRAME_INTERVAL;
+      );
 
       if (
         time - lastPhysics >= PHYSICS_INTERVAL - 1
@@ -636,27 +1089,63 @@ charSize = width < 640 ? 5 : 6;
       }
 
       if (
-        time - lastFrame >= frameInterval - 1
+        time - lastFrame >= ACTIVE_FRAME_INTERVAL - 1
       ) {
         lastFrame = time;
-
-        if (time - lastFlicker >= 50) {
-          lastFlicker = time;
-
-          for (const cell of cells) {
-            if (Math.random() < 0.22) {
-              cell.char = randomCharacter();
-            }
-          }
-        }
-
         paint(time);
       }
 
-      if (canAnimate()) {
+      const stillMoving = cells.some(
+        (cell) =>
+          cell.ox !== 0 ||
+          cell.oy !== 0 ||
+          cell.vx !== 0 ||
+          cell.vy !== 0
+      );
+
+      if (
+        canAnimate() &&
+        (
+          isRevealing ||
+          pointer.active ||
+          stillMoving ||
+          lastFrame <
+          revealStart + FABRICATION_DURATION
+        )
+      ) {
         frame = requestAnimationFrame(animate);
       }
     }
+
+    const unsubscribeFabrication =
+      smoothProgress.on(
+        'change',
+        (value) => {
+          const previous =
+            fabricationProgress;
+
+          fabricationProgress = value;
+
+          const affectsFabrication = (
+            position: number,
+          ) =>
+            (
+              position >= 0.27 &&
+              position <= 0.37
+            ) ||
+            (
+              position >= 0.78 &&
+              position <= 0.96
+            );
+
+          if (
+            affectsFabrication(previous) ||
+            affectsFabrication(value)
+          ) {
+            startLoop();
+          }
+        },
+      );
 
     function handleVisibilityChange() {
       if (document.hidden) {
@@ -703,20 +1192,20 @@ charSize = width < 640 ? 5 : 6;
       updatePointer
     );
 
-    root.addEventListener(
-      'pointermove',
-      updatePointer
-    );
+root.addEventListener(
+  'pointermove',
+  updatePointer
+);
 
-    root.addEventListener(
-      'pointerleave',
-      resetPointer
-    );
+root.addEventListener(
+  'pointerleave',
+  handlePointerLeave
+);
 
-    motionQuery.addEventListener(
-      'change',
-      handleMotionChange
-    );
+motionQuery.addEventListener(
+  'change',
+  handleMotionChange
+);
 
     document.addEventListener(
       'visibilitychange',
@@ -730,7 +1219,7 @@ charSize = width < 640 ? 5 : 6;
 
     return () => {
       alive = false;
-
+      unsubscribeFabrication();
       stopLoop();
       resetPointer();
 
@@ -742,27 +1231,31 @@ charSize = width < 640 ? 5 : 6;
         updatePointer
       );
 
-      root.removeEventListener(
-        'pointermove',
-        updatePointer
-      );
+root.removeEventListener(
+  'pointermove',
+  updatePointer
+);
 
-      root.removeEventListener(
-        'pointerleave',
-        resetPointer
-      );
+root.removeEventListener(
+  'pointerleave',
+  handlePointerLeave
+);
 
-      motionQuery.removeEventListener(
-        'change',
-        handleMotionChange
-      );
+motionQuery.removeEventListener(
+  'change',
+  handleMotionChange
+);
 
       document.removeEventListener(
         'visibilitychange',
         handleVisibilityChange
       );
     };
-  }, [visible, reduceMotion]);
+  }, [
+  visible,
+  reduceMotion,
+  smoothProgress,
+]);
 
   return (
     <motion.div

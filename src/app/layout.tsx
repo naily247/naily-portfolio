@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { SiteHeader } from '@/components/layout/site-header';
+import { RouteSiteHeader } from '@/components/layout/RouteSiteHeader';
 
 import { ScrollRestoration } from '@/components/ui/scroll-restoration';
 
@@ -49,7 +49,7 @@ export default function RootLayout({
         <SmoothScrollProvider />
 
         {/* Existing site navigation */}
-        <SiteHeader />
+        <RouteSiteHeader />
 
         {/* Existing portfolio sections */}
         {children}

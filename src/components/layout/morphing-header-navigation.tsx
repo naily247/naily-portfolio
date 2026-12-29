@@ -450,10 +450,51 @@ export function MorphingHeaderNavigation() {
 
     event.preventDefault();
 
-    window.scrollTo({
-      top: 0,
-      behavior: getScrollBehavior(),
-    });
+    const timeline = document.querySelector<HTMLElement>(
+      '[data-physical-header-flight="true"] [data-portfolio-hero]',
+    );
+
+    const prelude = timeline?.previousElementSibling;
+
+    if (prelude instanceof HTMLElement) {
+      const distance = Math.max(
+        0,
+        prelude.offsetHeight -
+          document.documentElement.clientHeight,
+      );
+
+      // Floating pen, before autograph writing.
+      const arrivalProgress = 0.377;
+
+      const top = Math.max(
+        0,
+        Math.floor(
+          prelude.getBoundingClientRect().top +
+          window.scrollY +
+          distance * arrivalProgress,
+        ),
+      );
+
+      const event = new CustomEvent(
+        'portfolio-instant-scroll',
+        {
+          detail: { top },
+          cancelable: true,
+        },
+      );
+
+      if (window.dispatchEvent(event)) {
+        window.scrollTo({
+          top,
+          behavior: 'instant',
+        });
+      }
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: getScrollBehavior(),
+      });
+    }
 
     window.history.replaceState(
       window.history.state,

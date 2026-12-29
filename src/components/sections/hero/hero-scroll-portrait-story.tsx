@@ -1,6 +1,6 @@
 
 'use client';
-
+import './hero-identity-refinement.css';
 import Image from 'next/image';
 
 
@@ -167,9 +167,9 @@ function ScrollGreeting({
     </motion.div>
   );
 }
- // ============================================================
- // FOUR-STATE LEFT-SIDE INTRODUCTION
- // ============================================================
+// ============================================================
+// FOUR-STATE LEFT-SIDE INTRODUCTION
+// ============================================================
 
 /* ============================================================
    AETHER & ALLOY — EDITORIAL SCROLL INVITATION
@@ -181,101 +181,11 @@ function ScrollGreeting({
 
 export function HeroScrollIntroStory({
   progress,
+  showGreeting = true,
 }: {
   progress: MotionValue<number>;
+  showGreeting?: boolean;
 }) {
-  const smoothProgress = progress;
-
-  /* ==========================================================
-     01 — STILL HERE?
-     ========================================================== */
-
-  const titleOpacity = scrollValue(
-    smoothProgress,
-    [0, 0.635, 0.70, 1],
-    [0, 0, 1, 1],
-  );
-
-  const titleY = scrollValue(
-    smoothProgress,
-    [0, 0.635, 0.70, 1],
-    [26, 26, 0, 0],
-  );
-
-  const titleClip = useTransform(
-    smoothProgress,
-    [0, 0.635, 0.71, 1],
-    [
-      'inset(0 100% 0 0)',
-      'inset(0 100% 0 0)',
-      'inset(0 0% 0 0)',
-      'inset(0 0% 0 0)',
-    ],
-  );
-
-  /* ==========================================================
-     02 — SCROLL INVITATION
-     ========================================================== */
-
-  const invitationOpacity = scrollValue(
-    smoothProgress,
-    [0, 0.69, 0.755, 1],
-    [0, 0, 1, 1],
-  );
-
-  const invitationY = scrollValue(
-    smoothProgress,
-    [0, 0.69, 0.755, 1],
-    [22, 22, 0, 0],
-  );
-
-  /* ==========================================================
-     03 — MAIN EDITORIAL STATEMENT
-     ========================================================== */
-
-  const statementOpacity = scrollValue(
-    smoothProgress,
-    [0, 0.735, 0.795, 1],
-    [0, 0, 1, 1],
-  );
-
-  const statementY = scrollValue(
-    smoothProgress,
-    [0, 0.735, 0.795, 1],
-    [25, 25, 0, 0],
-  );
-
-  const statementClip = useTransform(
-    smoothProgress,
-    [0, 0.735, 0.83, 1],
-    [
-      'inset(0 100% 0 0)',
-      'inset(0 100% 0 0)',
-      'inset(0 0% 0 0)',
-      'inset(0 0% 0 0)',
-    ],
-  );
-
-  const emphasisOpacity = scrollValue(
-    smoothProgress,
-    [0, 0.79, 0.855, 1],
-    [0, 0, 1, 1],
-  );
-
-  const emphasisY = scrollValue(
-    smoothProgress,
-    [0, 0.79, 0.855, 1],
-    [14, 14, 0, 0],
-  );
-
-  /* Original accent animation */
-
-  const accentScale = scrollValue(
-    smoothProgress,
-    [0, 0.825, 0.90, 1],
-    [0, 0, 1, 1],
-  );
-
   return (
     <div
       className="
@@ -286,146 +196,21 @@ export function HeroScrollIntroStory({
         min-h-[245px]
         sm:min-h-[265px]
       "
-      aria-label="Scroll-driven introduction"
     >
-      {/* ======================================================
-          FRAME 01 — CHAMPAGNE GREETING
-          ====================================================== */}
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-x-0
-          top-0
-          h-[165px]
-          sm:h-[180px]
-        "
-      >
-        <ScrollGreeting
-          progress={smoothProgress}
-        />
-      </div>
-
-      {/* ======================================================
-          FRAME 03 — ESPRESSO INVITATION
-          ====================================================== */}
-
-      <div
-        className="
-          hero-alloy-invitation
-
-          pointer-events-none
-          absolute
-          inset-x-0
-          top-0
-
-          w-full
-          max-w-[650px]
-
-          lg:-translate-y-[130px]
-        "
-      >
-        {/* Opening question */}
-
-        <motion.div
-          className="relative w-fit"
-          style={{
-            opacity: titleOpacity,
-            y: titleY,
-            clipPath: titleClip,
-          }}
+      {showGreeting && (
+        <div
+          className="
+            pointer-events-none
+            absolute
+            inset-x-0
+            top-0
+            h-[165px]
+            sm:h-[180px]
+          "
         >
-          <h2
-            className="
-              hero-alloy-question
-              hero-alloy-ink
-
-              whitespace-nowrap
-              font-belyga
-              font-normal
-            "
-          >
-            Still here?
-          </h2>
-        </motion.div>
-
-        {/* Original invitation */}
-
-        <motion.div
-          className="mt-5"
-          style={{
-            opacity: invitationOpacity,
-            y: invitationY,
-          }}
-        >
-          <p
-            className="
-              hero-alloy-invitation-copy
-              font-pogonia
-            "
-          >
-            Go on, scroll a little.
-          </p>
-        </motion.div>
-
-        {/* Main statement */}
-
-        <div className="relative mt-3">
-
-          <motion.div
-            style={{
-              opacity: statementOpacity,
-              y: statementY,
-              clipPath: statementClip,
-            }}
-          >
-            <p
-              className="
-                hero-alloy-statement
-                hero-alloy-ink
-                font-belyga
-              "
-            >
-              I didn&apos;t build all this
-            </p>
-          </motion.div>
-
-          <motion.div
-            className="mt-1"
-            style={{
-              opacity: emphasisOpacity,
-              y: emphasisY,
-            }}
-          >
-            <p
-              className="
-                hero-alloy-statement
-                hero-alloy-copper-ink
-
-                font-belyga
-                italic
-              "
-            >
-              for you to stop at hello.
-            </p>
-          </motion.div>
-
-          {/* Retained metallic accent choreography */}
-
-          <motion.div
-            aria-hidden="true"
-            className="
-              hero-alloy-invitation-edge
-              origin-left
-            "
-            style={{
-              scaleX: accentScale,
-            }}
-          />
-
+          <ScrollGreeting progress={progress} />
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -898,20 +683,26 @@ function EditorialTarotCard({
   ] as const;
 
   /* ==========================================================
-     ORIGINAL ENTRY AND EXIT TIMELINE
+     POST-OPTICAL IDENTITY REVELATION
+
+     Begin during the final signature attachment.
+     Preserve a completed composition before departure.
      ========================================================== */
 
   const entryStarts = [
-    0.32,
-    0.365,
-    0.41,
+    0.525,
+    0.545,
+    0.565,
   ] as const;
 
   const exitStarts = [
     0.625,
-    0.60,
-    0.575,
+    0.615,
+    0.605,
   ] as const;
+
+  const entryDuration = 0.025;
+  const exitDuration = 0.055;
 
   const enter = entryStarts[index];
   const exit = exitStarts[index];
@@ -919,11 +710,15 @@ function EditorialTarotCard({
   const range = [
     0,
     enter,
-    enter + 0.055,
+    enter + entryDuration,
     exit,
-    exit + 0.055,
+    exit + exitDuration,
     1,
   ];
+
+  /* ==========================================================
+     PRECISION PLAQUE ASSEMBLY
+     ========================================================== */
 
   const opacity = scrollValue(
     progress,
@@ -950,38 +745,69 @@ function EditorialTarotCard({
   );
 
   /* ==========================================================
-     MATERIAL REFLECTION
+     SYNCHRONIZED MATERIAL REFLECTION
 
-     Reflection travels across the surface during the existing
-     entrance and reverses naturally when scrolling backwards.
+     Reflection timing follows the actual entry
+     and exit duration of each metallic plaque.
      ========================================================== */
 
   const reflectionX = useTransform(
     progress,
     range,
-    ['-140%', '-140%', '130%', '130%', '-140%', '-140%'],
+    [
+      '-140%',
+      '-140%',
+      '130%',
+      '130%',
+      '-140%',
+      '-140%',
+    ],
   );
 
   const reflectionOpacity = scrollValue(
     progress,
     [
       enter,
-      enter + 0.012,
-      enter + 0.04,
-      enter + 0.055,
+      enter + entryDuration * 0.22,
+      enter + entryDuration * 0.73,
+      enter + entryDuration,
       exit,
-      exit + 0.025,
-      exit + 0.055,
+      exit + exitDuration * 0.45,
+      exit + exitDuration,
     ],
-    [0, 0.65, 0.4, 0, 0, 0.35, 0],
+    [
+      0,
+      0.65,
+      0.4,
+      0,
+      0,
+      0.35,
+      0,
+    ],
   );
+
+  /* ==========================================================
+     POINTER INTERACTION ELIGIBILITY
+     ========================================================== */
+
+  const plaqueVisible = useTransform(
+    progress,
+    (value): 'auto' | 'none' =>
+      value >= enter + entryDuration &&
+      value <= exit
+        ? 'auto'
+        : 'none',
+  );
+
+  /* ==========================================================
+     RENDER
+     ========================================================== */
 
   return (
     <motion.div
       className="
         relative
         min-w-0
-
         [transform-style:preserve-3d]
       "
       style={{
@@ -989,23 +815,80 @@ function EditorialTarotCard({
         y,
         scale,
         rotateY,
-
         transformPerspective: 1200,
         transformOrigin: 'center center',
       }}
     >
-      {/* ======================================================
-          OUTER MACHINED METAL BODY
-          ====================================================== */}
-
-      <article
+      <motion.article
         className={`
           hero-metal-tarot
-
           hero-metal-tarot--${material[index]}
+          hero-identity-plaque
         `}
+        style={{
+          pointerEvents: plaqueVisible,
+        }}
+        onPointerMove={(event) => {
+          if (
+            event.pointerType === 'touch' ||
+            window.matchMedia(
+              '(prefers-reduced-motion: reduce)'
+            ).matches
+          ) {
+            return;
+          }
+
+          const element = event.currentTarget;
+          const bounds =
+            element.getBoundingClientRect();
+
+          if (!bounds.width || !bounds.height) {
+            return;
+          }
+
+          const x = Math.max(
+            0,
+            Math.min(
+              100,
+              ((event.clientX - bounds.left) /
+                bounds.width) *
+                100,
+            ),
+          );
+
+          const y = Math.max(
+            0,
+            Math.min(
+              100,
+              ((event.clientY - bounds.top) /
+                bounds.height) *
+                100,
+            ),
+          );
+
+          element.style.setProperty(
+            '--plaque-light-x',
+            `${x}%`,
+          );
+
+          element.style.setProperty(
+            '--plaque-light-y',
+            `${y}%`,
+          );
+
+          element.style.setProperty(
+            '--plaque-light-opacity',
+            '1',
+          );
+        }}
+        onPointerLeave={(event) => {
+          event.currentTarget.style.setProperty(
+            '--plaque-light-opacity',
+            '0',
+          );
+        }}
       >
-        {/* Actual material texture */}
+        {/* Brushed material texture */}
 
         <div
           aria-hidden="true"
@@ -1025,101 +908,187 @@ function EditorialTarotCard({
 
         {/* Precision-cut inner surface */}
 
-        <div className="hero-metal-tarot-content">
+<div className="hero-metal-tarot-content hero-atelier-content">
 
-          {/* Existing content label */}
+  {/* Sculptural emblem chamber */}
 
-          <p
-            className="
-              hero-metal-tarot-eyebrow
-              font-pogonia
-            "
-          >
-            {card.eyebrow}
-          </p>
+  <div
+    aria-hidden="true"
+    className="
+      hero-metal-tarot-emblem
+      hero-identity-emblem
+    "
+  >
+    <span className="hero-identity-emblem-shadow">
+      <Icon weight="fill" size={54} />
+    </span>
 
-          {/* ==================================================
-              ENGRAVED METALLIC EMBLEM
+    <span className="hero-identity-emblem-body">
+      <Icon weight="fill" size={54} />
+    </span>
 
-              No old pink icon.
-              No circular ornamental badge.
-              ================================================== */}
+    <span className="hero-identity-emblem-face">
+      <Icon weight="fill" size={54} />
+    </span>
 
-          <div
-            aria-hidden="true"
-            className="hero-metal-tarot-emblem"
-          >
-            <Icon
-              weight="regular"
-              size={54}
-            />
-          </div>
+    <span className="hero-identity-emblem-detail">
+      <Icon weight="regular" size={54} />
+    </span>
+  </div>
 
-          {/* ==================================================
-              ORIGINAL PROFESSIONAL INFORMATION
-              ================================================== */}
+  {/* Unified editorial information */}
 
-          <div className="hero-metal-tarot-information">
+  <div className="hero-atelier-copy">
 
-            <h3
-              className="
-                hero-metal-tarot-title
-                font-belyga
-              "
-            >
-              {card.title}
-            </h3>
+    <p className="hero-metal-tarot-eyebrow font-pogonia">
+      {card.eyebrow}
+    </p>
 
-            <p
-              className="
-                hero-metal-tarot-description
-                font-pogonia
-              "
-            >
-              {card.description}
-            </p>
+    <h3 className="hero-metal-tarot-title font-belyga">
+      {card.title}
+    </h3>
 
-          </div>
+    <p className="hero-metal-tarot-description font-pogonia">
+      {card.description}
+    </p>
 
-        </div>
-      </article>
+  </div>
+
+  <span
+    aria-hidden="true"
+    className="hero-atelier-endcap"
+  />
+
+</div>
+      </motion.article>
     </motion.div>
   );
 }
+
 export function HeroScrollTarotShowcase({
   progress,
 }: {
   progress: MotionValue<number>;
 }) {
-const smoothProgress = progress;
+  /* ==========================================================
+     SYNCHRONIZED IDENTITY ASSEMBLY
+     ========================================================== */
+
+  const assemblyX = useTransform(
+    progress,
+    [
+      0,
+      0.520,
+      0.550,
+      0.605,
+      0.680,
+      1,
+    ],
+    [
+      32,
+      32,
+      0,
+      0,
+      -24,
+      -24,
+    ],
+  );
+
+  const railOpacity = useTransform(
+    progress,
+    [
+      0,
+      0.525,
+      0.550,
+      0.625,
+      0.680,
+      1,
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+    ],
+  );
+
+  const railScale = useTransform(
+    progress,
+    [
+      0,
+      0.525,
+      0.550,
+      0.570,
+      0.590,
+      0.605,
+      0.650,
+      0.680,
+      1,
+    ],
+    [
+      0,
+      0,
+      0.34,
+      0.67,
+      1,
+      1,
+      0.34,
+      0,
+      0,
+    ],
+  );
 
   return (
-    <div
+    <motion.div
       aria-label="Education, experience and graduation milestones"
       className="
+        hero-atelier-assembly
         pointer-events-none
         absolute
         left-[calc((100vw-100%)/-2+4vw)]
-        top-[55%]
         z-[32]
         hidden
-        w-[min(850px,59vw)]
         lg:block
       "
+      style={{
+        x: assemblyX,
+      }}
     >
-      <div className="grid grid-cols-3 items-center gap-4">
-        <EditorialTarotCard progress={smoothProgress} index={0} />
-        <EditorialTarotCard progress={smoothProgress} index={1} />
-        <EditorialTarotCard progress={smoothProgress} index={2} />
+      <motion.div
+        aria-hidden="true"
+        className="hero-atelier-rail"
+        style={{
+          opacity: railOpacity,
+          scaleY: railScale,
+          transformOrigin: 'top center',
+        }}
+      />
+
+      <div className="hero-atelier-plate-stack">
+        <EditorialTarotCard
+          progress={progress}
+          index={0}
+        />
+
+        <EditorialTarotCard
+          progress={progress}
+          index={1}
+        />
+
+        <EditorialTarotCard
+          progress={progress}
+          index={2}
+        />
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-
- // ============================================================
- // END LEFT-SIDE TAROT SHOWCASE
- // ============================================================
+// ============================================================
+// END LEFT-SIDE TAROT SHOWCASE
+// ============================================================
 
 // ============================================================
 // MAIN SCROLL STORY
@@ -1136,7 +1105,7 @@ export function HeroScrollPortraitStory({
   // It is still driven by the same scroll progress,
   // so scrolling backward reverses the timeline.
 
-const smoothProgress = progress;
+  const smoothProgress = progress;
 
   // ==========================================================
   // PORTRAIT TRANSITION — CLEAN DIRECTIONAL REVEAL
@@ -1244,25 +1213,25 @@ const smoothProgress = progress;
     `;
   };
 
-// Define radialMask BEFORE any transform uses it.
-const radialMask = (
-  completion: number,
-  entering: boolean
-) => {
-  if (completion <= 0) {
-    return entering ? emptyMask : solidMask;
-  }
+  // Define radialMask BEFORE any transform uses it.
+  const radialMask = (
+    completion: number,
+    entering: boolean
+  ) => {
+    if (completion <= 0) {
+      return entering ? emptyMask : solidMask;
+    }
 
-  if (completion >= 1) {
-    return entering ? solidMask : emptyMask;
-  }
+    if (completion >= 1) {
+      return entering ? solidMask : emptyMask;
+    }
 
-  const edge = completion * 112 - 6;
-  const before = clampPercent(edge - 7);
-  const after = clampPercent(edge + 7);
+    const edge = completion * 112 - 6;
+    const before = clampPercent(edge - 7);
+    const after = clampPercent(edge + 7);
 
-  if (entering) {
-    return `
+    if (entering) {
+      return `
       radial-gradient(
         ellipse farthest-corner at 50% 46%,
         black 0%,
@@ -1271,9 +1240,9 @@ const radialMask = (
         transparent 100%
       )
     `;
-  }
+    }
 
-  return `
+    return `
     radial-gradient(
       ellipse farthest-corner at 50% 46%,
       transparent 0%,
@@ -1282,20 +1251,20 @@ const radialMask = (
       black 100%
     )
   `;
-};
+  };
 
-const saluteMask = useTransform(
-  portraitProgress,
-  (value) =>
-    radialMask(
-      phaseProgress(
-        value,
-        firstTransitionStart,
-        firstTransitionEnd
-      ),
-      false
-    )
-);
+  const saluteMask = useTransform(
+    portraitProgress,
+    (value) =>
+      radialMask(
+        phaseProgress(
+          value,
+          firstTransitionStart,
+          firstTransitionEnd
+        ),
+        false
+      )
+  );
 
   const saluteOpacity = useTransform(
     portraitProgress,
@@ -1303,29 +1272,29 @@ const saluteMask = useTransform(
     [1, 1, 1, 0, 0]
   );
 
-const saluteX = useTransform(
-  portraitProgress,
-  [0, 0.275, 0.365, 1],
-  [0, 0, -8, -8]
-);
+  const saluteX = useTransform(
+    portraitProgress,
+    [0, 0.275, 0.365, 1],
+    [0, 0, -8, -8]
+  );
 
-const saluteY = useTransform(
-  portraitProgress,
-  [0, 0.275, 0.365, 1],
-  [0, 0, -8, -8]
-);
+  const saluteY = useTransform(
+    portraitProgress,
+    [0, 0.275, 0.365, 1],
+    [0, 0, -8, -8]
+  );
 
-const saluteScale = useTransform(
-  portraitProgress,
-  [0, 0.275, 0.365, 1],
-  [1, 1, 0.975, 0.975]
-);
+  const saluteScale = useTransform(
+    portraitProgress,
+    [0, 0.275, 0.365, 1],
+    [1, 1, 0.975, 0.975]
+  );
 
-const saluteRotate = useTransform(
-  portraitProgress,
-  [0, 0.275, 0.365, 1],
-  [0, 0, -0.7, -0.7]
-);
+  const saluteRotate = useTransform(
+    portraitProgress,
+    [0, 0.275, 0.365, 1],
+    [0, 0, -0.7, -0.7]
+  );
 
   // ============================================================
   // TRANSITION 02 — WINK TO OPEN PALMS
@@ -1342,30 +1311,30 @@ const saluteRotate = useTransform(
   // This avoids stacking two mask layers with
   // inconsistent browser compositing behavior.
 
-const winkMask = useTransform(
-  portraitProgress,
-  (value) => {
-    if (value <= firstTransitionEnd) {
+  const winkMask = useTransform(
+    portraitProgress,
+    (value) => {
+      if (value <= firstTransitionEnd) {
+        return radialMask(
+          phaseProgress(
+            value,
+            firstTransitionStart,
+            firstTransitionEnd
+          ),
+          true
+        );
+      }
+
       return radialMask(
         phaseProgress(
           value,
-          firstTransitionStart,
-          firstTransitionEnd
+          secondTransitionStart,
+          secondTransitionEnd
         ),
-        true
+        false
       );
     }
-
-    return radialMask(
-      phaseProgress(
-        value,
-        secondTransitionStart,
-        secondTransitionEnd
-      ),
-      false
-    );
-  }
-);
+  );
 
   const winkOpacity = useTransform(
     portraitProgress,
@@ -1408,18 +1377,18 @@ const winkMask = useTransform(
     [14, 14, 0, 0, -12, -12]
   );
 
-const winkScale = useTransform(
-  portraitProgress,
-  [
-    0,
-    0.275,
-    0.365,
-    0.605,
-    0.685,
-    1,
-  ],
-  [0.885, 0.885, 0.925, 0.925, 0.895, 0.895]
-);
+  const winkScale = useTransform(
+    portraitProgress,
+    [
+      0,
+      0.275,
+      0.365,
+      0.605,
+      0.685,
+      1,
+    ],
+    [0.885, 0.885, 0.925, 0.925, 0.895, 0.895]
+  );
 
   const winkRotate = useTransform(
     portraitProgress,
@@ -1577,54 +1546,54 @@ const winkScale = useTransform(
       >
 
 
-{/* ====================================================
+        {/* ====================================================
     PORTRAIT 01 — SALUTE
     Diagonal departure on scroll
     ==================================================== */}
 
-<PortraitLayer
-  src="/images/naily-signature-salute.png"
-  alt="Naily greeting visitors with a two-finger salute"
-  opacity={saluteOpacity}
-  x={saluteX}
-  y={saluteY}
-  scale={saluteScale}
-  rotate={saluteRotate}
-  mask={saluteMask}
-  priority
-/>
+        <PortraitLayer
+          src="/images/naily-signature-salute.png"
+          alt="Naily greeting visitors with a two-finger salute"
+          opacity={saluteOpacity}
+          x={saluteX}
+          y={saluteY}
+          scale={saluteScale}
+          rotate={saluteRotate}
+          mask={saluteMask}
+          priority
+        />
 
-{/* ====================================================
+        {/* ====================================================
     PORTRAIT 02 — WINK
     Diagonal entrance, then radial departure
     ==================================================== */}
 
-<PortraitLayer
-  src="/images/naily-signature-peek.png"
-  alt="Naily winking playfully"
-  opacity={winkOpacity}
-  x={winkX}
-  y={winkY}
-  scale={winkScale}
-  rotate={winkRotate}
-  mask={winkMask}
-/>
+        <PortraitLayer
+          src="/images/naily-signature-peek.png"
+          alt="Naily winking playfully"
+          opacity={winkOpacity}
+          x={winkX}
+          y={winkY}
+          scale={winkScale}
+          rotate={winkRotate}
+          mask={winkMask}
+        />
 
-{/* ====================================================
+        {/* ====================================================
     PORTRAIT 03 — OPEN PALMS
     Expansive center-out reveal
     ==================================================== */}
 
-<PortraitLayer
-  src="/images/naily-signature-scroll.png"
-  alt="Naily smiling mischievously with both palms open"
-  opacity={scrollPoseOpacity}
-  x={scrollPoseX}
-  y={scrollPoseY}
-  scale={scrollPoseScale}
-  rotate={scrollPoseRotate}
-  mask={openPalmsMask}
-/>
+        <PortraitLayer
+          src="/images/naily-signature-scroll.png"
+          alt="Naily smiling mischievously with both palms open"
+          opacity={scrollPoseOpacity}
+          x={scrollPoseX}
+          y={scrollPoseY}
+          scale={scrollPoseScale}
+          rotate={scrollPoseRotate}
+          mask={openPalmsMask}
+        />
       </div>
     </div>
   );

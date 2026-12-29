@@ -8,6 +8,7 @@ import {
 
 import styles from "./work/ProjectAlloy.module.css";
 import { ProjectCompanion } from "./work/ProjectCompanion";
+import { MoreProjects } from "./more-projects";
 
 // ============================================================
 // FEATURED WORK
@@ -49,16 +50,6 @@ export function FeaturedWork({
           sm:pb-16 lg:pb-24
         "
       >
-        <p
-          className="
-            font-pogonia
-            text-[11px] uppercase
-            tracking-[0.15em]
-            text-[#AC6944]
-          "
-        >
-          02 / Selected Work
-        </p>
 
         <div
           className="
@@ -69,30 +60,30 @@ export function FeaturedWork({
             lg:min-h-[280px]
           "
         >
-<h2
-  className="
+          <h2
+            className="
     text-center font-belyga
     text-[clamp(2.6rem,6.1vw,6.5rem)]
     font-normal leading-[1.06]
     tracking-[-0.045em]
   "
->
-  <span className={styles.entranceTitanium}>
-    A few things I&apos;ve
-  </span>
+          >
+            <span className={styles.entranceTitanium}>
+              A few things I&apos;ve
+            </span>
 
-  {" "}
+            {" "}
 
-  <span className={styles.entranceEnding}>
-    <span className={`${styles.entranceCopper} italic`}>
-      engineered
-    </span>
+            <span className={styles.entranceEnding}>
+              <span className={`${styles.entranceCopper} italic`}>
+                engineered
+              </span>
 
-    <ProjectCompanion
-      className={styles.entranceCompanion}
-    />
-  </span>
-</h2>
+              <ProjectCompanion
+                className={styles.entranceCompanion}
+              />
+            </span>
+          </h2>
         </div>
 
       </div>
@@ -111,6 +102,8 @@ export function FeaturedWork({
         className="relative min-w-0"
       >
         <ProjectExhibition />
+
+        <MoreProjects />
       </div>
     </section>
   );

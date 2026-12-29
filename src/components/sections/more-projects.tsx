@@ -1,545 +1,277 @@
+import Image from "next/image";
 
-'use client';
-
-import Link from 'next/link';
-
-import {
-  ArrowUpRight,
-} from 'lucide-react';
+import { additionalProjects } from "@/data/projects";
 
 import {
-  motion,
-  useReducedMotion,
-} from 'motion/react';
-
-
-import { projects } from '@/data/projects';
-
-const EASE = [0.22, 1, 0.36, 1] as const;
+  getProjectPresentation,
+  getProjectAccent,
+} from "./work/project-alloy.data";
 
 export function MoreProjects() {
-  const additionalProjects = projects.slice(3);
-  const reduceMotion = Boolean(useReducedMotion());
-
-  if (additionalProjects.length === 0) {
+  if (!additionalProjects.length) {
     return null;
   }
 
   return (
     <section
       id="more-projects"
+      aria-labelledby="more-projects-heading"
       className="
-        relative
-        -mt-[18vh]
-        overflow-hidden
-        bg-nocturne-ivory
-        pb-24
-        pt-16
-        text-nocturne-midnight
-        sm:pb-32
-        sm:pt-20
+        relative mx-auto
+        w-full max-w-[1650px]
+        px-[8%]
+        pt-10 pb-12
+        sm:pt-16 sm:pb-16
+        font-pogonia
       "
     >
-      {/* ====================================================== */}
-      {/* SOFT NOCTURNE BLOOM ATMOSPHERE                         */}
-      {/* ====================================================== */}
+      {/* Section heading */}
 
       <div
-        aria-hidden="true"
         className="
-          pointer-events-none
-          absolute
-          inset-0
-          overflow-hidden
+          mb-10
+          flex items-end justify-between
+          border-b border-[#d4c4b2]/20
+          pb-6
         "
       >
-        <div
+        <h2
+          id="more-projects-heading"
           className="
-            absolute
-            -left-[12%]
-            top-[8%]
-            h-[30rem]
-            w-[30rem]
-            rounded-full
-            bg-[#CDC1B4]/25
-            blur-[135px]
-          "
-        />
-
-        <div
-          className="
-            absolute
-            -right-[10%]
-            bottom-[4%]
-            h-[25rem]
-            w-[25rem]
-            rounded-full
-            bg-[#9A4D48]/[0.055]
-            blur-[120px]
-          "
-        />
-      </div>
-
-      <div
-  className="
-    relative
-    z-10
-    mx-auto
-    w-[92%]
-    max-w-[1650px]
-    2xl:w-[90%]
-  "
->
-        {/* ==================================================== */}
-        {/* SECTION INTRO                                       */}
-        {/* ==================================================== */}
-
-        <motion.div
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0, y: 30 }
-          }
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
-          viewport={{
-            once: true,
-            amount: 0.2,
-          }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.85,
-            ease: EASE,
-          }}
-          className="
-            grid
-            gap-8
-            border-b
-            border-nocturne-orchid/20
-            pb-10
-            sm:pb-12
-            lg:grid-cols-[1.1fr_0.9fr]
-            lg:items-end
-            lg:gap-16
+            font-belyga
+            alloy-text-champagne
+            text-[clamp(2.4rem,4.5vw,4.7rem)]
+            leading-[1.08]
+            tracking-[-0.035em]
           "
         >
-          {/* LEFT — SECTION IDENTITY */}
+          More projects
+        </h2>
+      </div>
 
-          <div>
-            <div className="flex items-center gap-4">
-              <span
-                className="
-                  font-pogonia
-                  text-[13px]
-                  uppercase
-                  tracking-[0.1em]
-                  text-nocturne-orchid
-                "
-              >
-                03 / More work
-              </span>
+      {/* Additional project collection */}
 
-              <span
+      <div
+        className="
+          grid
+          grid-cols-1
+          gap-5
+          md:grid-cols-2
+          xl:grid-cols-3
+        "
+      >
+        {additionalProjects.map((project) => {
+          const presentation =
+            getProjectPresentation(project);
+
+          const accent =
+            getProjectAccent(project);
+
+          return (
+            <article
+              key={project.slug}
+              className="
+                group relative
+                flex min-w-0 flex-col
+                overflow-hidden
+                rounded-[18px]
+                border border-[#cbbba8]/20
+                bg-[linear-gradient(145deg,#322b27,#201c1b_65%,#191716)]
+                p-6
+                shadow-[0_18px_45px_rgba(0,0,0,0.22)]
+                transition-colors duration-300
+                hover:border-[#cbbba8]/45
+                sm:p-7
+              "
+            >
+              {/* Metallic upper rim */}
+
+              <div
                 aria-hidden="true"
                 className="
+                  pointer-events-none
+                  absolute inset-x-6 top-0
                   h-px
-                  w-14
-                  bg-gradient-to-r
-                  from-[#9A4D48]/75
-                  to-transparent
+                  opacity-60
+                  transition-opacity duration-300
+                  group-hover:opacity-100
                 "
-              />
-            </div>
-
-            <h2
-              className="
-                mt-6
-                font-belyga
-                text-[clamp(3.6rem,5.5vw,6.2rem)]
-                font-normal
-                leading-[1.08]
-                tracking-[-0.045em]
-                text-nocturne-midnight
-              "
-            >
-              And there&apos;s
-              <br />
-
-              <span className="text-nocturne-orchid">
-                more.
-              </span>
-            </h2>
-          </div>
-
-          {/* RIGHT — SMALL EDITORIAL INTRO */}
-
-          <div className="max-w-[440px] lg:justify-self-end">
-            <p
-              className="
-                font-pogonia
-                text-[clamp(16px,1.35vw,19px)]
-                leading-[1.7]
-                text-nocturne-midnight/85
-              "
-            >
-              A few more things I&apos;ve worked on,
-              each with its own story.
-            </p>
-
-            <div className="mt-5 flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="
-                  h-2
-                  w-2
-                  rounded-full
-                  bg-nocturne-rose
-                "
+                style={{
+                  background: `
+                    linear-gradient(
+                      90deg,
+                      transparent,
+                      ${accent},
+                      transparent
+                    )
+                  `,
+                }}
               />
 
-              <span
-                className="
-                  font-pogonia
-                  text-[12px]
-                  uppercase
-                  tracking-[0.09em]
-                  text-nocturne-orchid
-                "
-              >
-                Projects 04 —{' '}
-                {String(
-                  additionalProjects.length + 3,
-                ).padStart(2, '0')}
-              </span>
-            </div>
-          </div>
-        </motion.div>
+              {/* Project identity */}
 
-        {/* ==================================================== */}
-        {/* EDITORIAL PROJECT INDEX                              */}
-        {/* ==================================================== */}
-
-        <div className="relative">
-          {additionalProjects.map((project, index) => {
-            const projectNumber = String(
-              index + 4,
-            ).padStart(2, '0');
-
-            const accentColor =
-              index % 2 === 0
-                ? '#765040'
-                : '#9A4D48';
-
-            return (
-              <motion.div
-                key={project.slug}
-                initial={
-                  reduceMotion
-                    ? false
-                    : {
-                        opacity: 0,
-                        y: 38,
-                      }
-                }
-                whileInView={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                viewport={{
-                  once: true,
-                  amount: 0.18,
-                }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.8,
-                  delay: reduceMotion
-                    ? 0
-                    : Math.min(index * 0.07, 0.21),
-                  ease: EASE,
-                }}
-              >
-                <Link
-                  href={`/projects/${project.slug}`}
-                  aria-label={`Explore ${project.title}`}
+              <div className="flex items-center gap-5">
+                <div
                   className="
-                    group/project
-                    relative
-                    block
+                    flex h-[82px] w-[82px]
+                    shrink-0 items-center
+                    justify-center
                     overflow-hidden
-                    border-b
-                    border-nocturne-orchid/20
-                    py-9
-                    transition-[border-color]
-                    duration-500
-                    hover:border-nocturne-orchid/50
-                    focus-visible:outline-2
-                    focus-visible:outline-offset-4
-                    focus-visible:outline-nocturne-orchid
-                    sm:py-11
-                    lg:py-12
+                    rounded-xl
+                    border
+                    bg-[#e6ded2]
+                    p-1.5
+                    shadow-[0_5px_15px_rgba(0,0,0,0.3)]
                   "
+                  style={{
+                    borderColor: accent,
+                  }}
                 >
-                  {/* ========================================== */}
-                  {/* PALETTE-TINTED HOVER SURFACE               */}
-                  {/* ========================================== */}
-
-                  <span
-                    aria-hidden="true"
+                  <Image
+                    src={presentation.image}
+                    alt=""
+                    width={80}
+                    height={80}
                     className="
-                      pointer-events-none
-                      absolute
-                      inset-0
-                      bg-gradient-to-r
-                      from-[#CDC1B4]/0
-                      via-[#CDC1B4]/0
-                      to-transparent
-                      transition-[background-color,opacity]
-                      duration-500
-                      group-hover/project:from-[#CDC1B4]/25
-                      group-hover/project:via-[#F6F0E7]/30
+                      h-full w-full
+                      object-contain
+                      rounded-lg
                     "
                   />
+                </div>
 
-                  <span
-                    aria-hidden="true"
+                <div className="min-w-0">
+                  <h3
+                    className={`
+                      font-belyga
+                      alloy-text-${presentation.alloy}
+                      text-[clamp(1.7rem,2.1vw,2.5rem)]
+                      leading-[1.1]
+                      tracking-[-0.025em]
+                    `}
+                  >
+                    {project.title}
+                  </h3>
+
+                  <p
                     className="
-                      pointer-events-none
-                      absolute
-                      bottom-[16%]
-                      left-0
-                      top-[16%]
-                      w-[3px]
-                      origin-center
-                      scale-y-0
-                      rounded-full
-                      bg-nocturne-orchid
-                      transition-transform
-                      duration-500
-                      ease-out
-                      group-hover/project:scale-y-100
-                    "
-                  />
-
-                  {/* ========================================== */}
-                  {/* CONTENT GRID                              */}
-                  {/* ========================================== */}
-
-                  <div
-                    className="
-                      relative
-                      z-10
-                      grid
-                      gap-5
-                      sm:grid-cols-[64px_1fr]
-                      sm:gap-x-7
-                      lg:grid-cols-[80px_minmax(0,1.25fr)_minmax(0,0.9fr)_64px]
-                      lg:items-center
-                      lg:gap-x-10
+                      mt-2 text-[11px]
+                      text-[#b8ada1]
                     "
                   >
-                    {/* PROJECT NUMBER */}
+                    {project.year}
+                    {" · "}
+                    {project.status}
+                  </p>
+                </div>
+              </div>
 
-                    <div className="flex items-start">
-                      <span
-                        className="
-                          font-qadone
-                          text-[clamp(1.5rem,2vw,2.2rem)]
-                          leading-none
-                        "
-                        style={{
-                          color: accentColor,
-                        }}
-                      >
-                        {projectNumber}
-                      </span>
-                    </div>
+              {/* Project description */}
 
-                    {/* PROJECT IDENTITY */}
+              <p
+                className="
+                  mt-6
+                  text-[14px]
+                  leading-relaxed
+                  text-[#ded5c9]
+                "
+              >
+                {project.eyebrow}
+              </p>
 
-                    <div className="max-w-[560px]">
-                      <h3
-                        className="
-                          font-qadone
-                          text-[clamp(2rem,3vw,3.2rem)]
-                          font-normal
-                          leading-[1.12]
-                          tracking-[-0.035em]
-                          text-nocturne-midnight
-                          transition-[color,transform]
-                          duration-500
-                          ease-out
-                          group-hover/project:translate-x-1
-                          group-hover/project:text-nocturne-orchid
-                        "
-                      >
-                        {project.title}
-                      </h3>
+              {/* Individual contribution */}
 
-                      <p
-                        className="
-                          mt-3
-                          max-w-[520px]
-                          font-pogonia
-                          text-[clamp(15px,1.18vw,17px)]
-                          leading-[1.6]
-                          text-nocturne-midnight/80
-                        "
-                      >
-                        {project.role}
-                      </p>
-                    </div>
+              <div
+                className="
+                  mt-5
+                  border-t border-[#d4c4b2]/10
+                  pt-4
+                "
+              >
+                <p
+                  className="
+                    text-[10px]
+                    uppercase
+                    tracking-[0.14em]
+                    text-[#b8ada1]
+                  "
+                >
+                  My contribution
+                </p>
 
-                    {/* TECHNOLOGY GROUP */}
+                <p
+                  className="
+                    mt-2 text-[13px]
+                    leading-relaxed
+                    text-[#ede5d9]
+                  "
+                >
+                  {project.role}
+                </p>
+              </div>
 
-                    <div
-                      className="
-                        sm:col-start-2
-                        lg:col-auto
-                      "
-                    >
-                      {project.technologies.length > 0 && (
-                        <>
-                          <p
-                            className="
-                              mb-3
-                              font-pogonia
-                              text-[12px]
-                              uppercase
-                              tracking-[0.09em]
-                              text-nocturne-orchid/85
-                            "
-                          >
-                            Built with
-                          </p>
+              {/* Technology signatures */}
 
-                          <div
-                            className="
-                              flex
-                              flex-wrap
-                              gap-2
-                            "
-                          >
-                            {project.technologies
-                              .slice(0, 4)
-                              .map((technology) => (
-                                <span
-                                  key={technology}
-                                  className="
-                                    inline-flex
-                                    items-center
-                                    gap-2
-                                    rounded-full
-                                    border
-                                    border-nocturne-orchid/25
-                                    bg-white/30
-                                    px-3
-                                    py-2
-                                    font-pogonia
-                                    text-[12px]
-                                    leading-none
-                                    text-nocturne-midnight/85
-                                    transition-[border-color,background-color]
-                                    duration-300
-                                    group-hover/project:border-nocturne-orchid/45
-                                    group-hover/project:bg-white/55
-                                    sm:text-[13px]
-                                  "
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className="
-                                      h-[5px]
-                                      w-[5px]
-                                      shrink-0
-                                      rounded-full
-                                    "
-                                    style={{
-                                      backgroundColor: accentColor,
-                                    }}
-                                  />
-
-                                  {technology}
-                                </span>
-                              ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-
-                    {/* CASE STUDY ARROW */}
-
-                    <div
-                      className="
-                        flex
-                        items-center
-                        sm:col-start-2
-                        lg:col-auto
-                        lg:justify-end
-                      "
-                    >
-                      <span
-                        className="
-                          flex
-                          h-12
-                          w-12
-                          shrink-0
-                          items-center
-                          justify-center
-                          rounded-full
-                          border
-                          border-nocturne-orchid/35
-                          bg-nocturne-orchid/5
-                          text-nocturne-orchid
-                          transition-[background-color,border-color,color,transform,box-shadow]
-                          duration-500
-                          ease-out
-                          group-hover/project:-translate-y-1
-                          group-hover/project:translate-x-1
-                          group-hover/project:border-nocturne-orchid
-                          group-hover/project:bg-nocturne-orchid
-                          group-hover/project:text-nocturne-ivory
-                          group-hover/project:shadow-[0_8px_25px_rgba(118,80,64,0.18)]
-                        "
-                      >
-                        <ArrowUpRight
-                          aria-hidden="true"
-                          size={22}
-                          strokeWidth={1.6}
-                        />
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* ========================================== */}
-                  {/* HOVERING UNDERLINE                         */}
-                  {/* ========================================== */}
-
-                  <span
-                    aria-hidden="true"
+              <ul
+                className="
+                  mt-5 flex flex-wrap
+                  gap-x-3 gap-y-2
+                "
+              >
+                {project.technologies.map((technology) => (
+                  <li
+                    key={technology}
                     className="
-                      pointer-events-none
-                      absolute
-                      bottom-0
-                      left-0
-                      h-[2px]
-                      w-full
-                      origin-left
-                      scale-x-0
-                      bg-gradient-to-r
-                      from-[#765040]
-                      via-[#9A4D48]
-                      to-transparent
-                      transition-transform
-                      duration-700
-                      ease-out
-                      group-hover/project:scale-x-100
+                      flex items-center gap-2
+                      text-[11px]
+                      text-[#c8beb2]
                     "
-                  />
-                </Link>
-              </motion.div>
-            );
-          })}
-        </div>
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="
+                        h-[3px] w-[3px]
+                        rounded-full
+                      "
+                      style={{
+                        backgroundColor: accent,
+                      }}
+                    />
+
+                    {technology}
+                  </li>
+                ))}
+              </ul>
+
+              {/* Repository */}
+
+              {project.repository && (
+                <div className="mt-auto pt-6">
+                  <a
+                    href={project.repository}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="
+                      inline-flex items-center gap-2
+                      text-[12px]
+                      transition-opacity
+                      hover:opacity-70
+                      focus-visible:outline
+                      focus-visible:outline-offset-4
+                    "
+                    style={{
+                      color: accent,
+                    }}
+                    aria-label={`View ${project.title} source code on GitHub`}
+                  >
+                    View source
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
     </section>
   );

@@ -4,7 +4,10 @@ import { useState } from "react";
 
 import Image from "next/image";
 
-import type { Project } from "@/data/projects";
+import {
+  getEngineeringFocus,
+  type Project,
+} from "@/data/projects";
 
 import {
   getProjectPresentation,
@@ -92,23 +95,22 @@ export function ProjectArtwork({
 
 export function ProjectDetails({
   project,
+  interactive = true,
 }: {
   project: Project;
+  interactive?: boolean;
 }) {
   const alloy = getProjectAlloy(project);
+  const engineeringFocus = getEngineeringFocus(project.slug);
 
   return (
     <div
       className={`${styles.details} font-pogonia`}
       data-alloy={alloy}
     >
-      {/* Project classification */}
-
       <p className={styles.eyebrow}>
         {project.eyebrow}
       </p>
-
-      {/* Existing global metallic typography */}
 
       <h3
         className={`
@@ -125,13 +127,9 @@ export function ProjectDetails({
         className={styles.titleRule}
       />
 
-      {/* Overview */}
-
       <p className={styles.summary}>
         {project.summary}
       </p>
-
-      {/* Individual contribution */}
 
       <div className={styles.contribution}>
         <p className={styles.metaLabel}>
@@ -143,7 +141,17 @@ export function ProjectDetails({
         </p>
       </div>
 
-      {/* Technologies */}
+      {engineeringFocus && (
+        <div className={styles.engineeringFocus}>
+          <p className={styles.metaLabel}>
+            Engineering focus
+          </p>
+
+          <p className={styles.focusText}>
+            {engineeringFocus}
+          </p>
+        </div>
+      )}
 
       <div className={styles.technologies}>
         <p className={styles.metaLabel}>
@@ -161,8 +169,6 @@ export function ProjectDetails({
           ))}
         </ul>
       </div>
-
-      {/* Project metadata */}
 
       <div className={styles.detailsFooter}>
         <span className={styles.status}>
@@ -183,6 +189,20 @@ export function ProjectDetails({
         <span className={styles.year}>
           {project.year}
         </span>
+
+        {project.repository && (
+          <a
+            href={project.repository}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={interactive ? 0 : -1}
+            className={styles.sourceLink}
+            aria-label={`View ${project.title} source code on GitHub`}
+          >
+            View source
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </div>
     </div>
   );

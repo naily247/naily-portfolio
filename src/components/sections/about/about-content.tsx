@@ -9,6 +9,10 @@ import {
 
 import type { MotionValue } from 'motion/react';
 
+import {
+  AboutAlloySculpture,
+} from './AboutAlloySculpture';
+
 type Material = 'champagne' | 'copper' | 'titanium';
 
 type Emblem = 'stack' | 'processor' | 'interface';
@@ -200,7 +204,7 @@ function MetallicEmblem({
       aria-hidden="true"
       viewBox="0 0 128 128"
       fill="none"
-      className="aether-about-emblem"
+      className="block h-full w-full"
     >
       <defs>
         <linearGradient
@@ -362,12 +366,17 @@ function CapabilityItem({
           : undefined
       }
     >
-      <div className="aether-about-emblem-stage">
-        <MetallicEmblem
-          emblem={capability.emblem}
-          material={capability.material}
-        />
-      </div>
+<div className="aether-about-emblem-stage">
+  <AboutAlloySculpture
+    emblem={capability.emblem}
+    fallback={
+      <MetallicEmblem
+        emblem={capability.emblem}
+        material={capability.material}
+      />
+    }
+  />
+</div>
 
       <div>
         <h4 className="aether-about-capability-title font-belyga">
@@ -412,15 +421,13 @@ export function AboutContent({
 
       <div className="aether-about-biography font-pogonia">
         <p>
-          I&apos;m a software engineering undergraduate
-          who enjoys turning ideas into complete,
-          working applications — from the interfaces
-          people interact with to the systems behind them.
+          I&apos;m Naily Ashvitha, a software engineering undergraduate. 
+          I enjoy building applications from the ground up, working on both the interfaces people use and the system behind them. 
+          I like understanding how things work and finding ways to make them work better.
         </p>
 
         <p>
-          I care about how things work, how they feel,
-          and how thoughtfully those two come together.
+          For me, how an application feels to use is just as important as how it functions.
         </p>
       </div>
 

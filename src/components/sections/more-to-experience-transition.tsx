@@ -38,7 +38,7 @@ const experiences = [
     role: 'Software Engineer Intern',
     organisation: 'Source Code Limited',
     description:
-      'Working with real project requirements through implementation, development workflows, collaboration, and iterative software development.',
+      'Contributing to requirements analysis, application design, technical documentation and software development, with a focus on translating business requirements into practical solutions.',
     logo: '/images/experience/source-code-logo.png',
     logoAlt: 'Source Code Limited logo',
     active: true,
@@ -177,6 +177,21 @@ const CREDENTIAL_RANGE = [
   0.705, 0.755, 0.94, 1,
 ] as const;
 
+// Expand only the Credentials arrival and reading interval.
+const EXPERIENCE_TIMELINE_END = 0.77;
+const EXTRA_ARRIVAL = 0.17;
+const EXTRA_HOLD = 0.23;
+const TRACK_FACTOR = 1 + EXTRA_ARRIVAL + EXTRA_HOLD;
+
+const CREDENTIAL_ENTER_AT =
+  (CREDENTIAL_RANGE[0] / EXPERIENCE_TIMELINE_END) /
+  TRACK_FACTOR;
+
+const CREDENTIAL_SETTLED_AT =
+  (CREDENTIAL_RANGE[1] / EXPERIENCE_TIMELINE_END +
+    EXTRA_ARRIVAL) /
+  TRACK_FACTOR;
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 
@@ -194,12 +209,6 @@ function PurpleAtmosphere({
 }: {
   progress: MotionValue<number>;
 }) {
-
-  const numberX = useTransform(
-    progress,
-    [0, 1],
-    [100, -120],
-  );
 
   const roseDrift = useTransform(
     progress,
@@ -369,26 +378,33 @@ function PurpleAtmosphere({
         }}
       />
 
-      {/* BACKGROUND SECTION NUMBER — 03 / EXPERIENCE */}
+{/* ==========================================================
+    ROSE ALLOY — MICROSCOPIC SURFACE GRAIN
 
-      <motion.div
-        style={{ x: numberX }}
-        className="
-    absolute z-[1]
-    right-[-3vw] top-1/2
-    -translate-y-1/2
-    select-none
-    font-qadone
-    text-[clamp(15rem,37vw,38rem)]
-    leading-none
-    tracking-[-0.09em]
-    text-[#F6F0E7]/[0.025]
+    Retains the distinct Experience atmosphere while
+    introducing the shared Aether & Alloy material language.
+    ========================================================== */}
+
+<div
+  aria-hidden="true"
+  className="
+    pointer-events-none
+    absolute
+    inset-0
+    opacity-[0.14]
   "
-      >
-        03
-      </motion.div>
-
-
+  style={{
+    background: `
+      repeating-linear-gradient(
+        105deg,
+        transparent 0px,
+        transparent 3px,
+        rgba(231, 210, 178, 0.065) 4px,
+        transparent 5px
+      )
+    `,
+  }}
+/>
 
       {/* EDGE DEPTH */}
 
@@ -1000,7 +1016,7 @@ function StaticExperience() {
     >
       <div className="mx-auto max-w-[1300px]">
         <p className="font-pogonia text-[13px] uppercase tracking-[0.1em]">
-          03 / Experience
+          Experience
         </p>
 
         <h2 className="mt-6 font-belyga text-[clamp(3.5rem,7vw,7rem)]">
@@ -1098,8 +1114,8 @@ export function MoreToExperienceTransition() {
    */
   const progress = useTransform(
     scrollYProgress,
-    [0, 1],
-    [0, 0.77],
+    [0, CREDENTIAL_ENTER_AT, CREDENTIAL_SETTLED_AT, 1],
+    [0, CREDENTIAL_RANGE[0], CREDENTIAL_RANGE[1], EXPERIENCE_TIMELINE_END],
   );
 
 
@@ -1138,43 +1154,18 @@ export function MoreToExperienceTransition() {
      Scroll-controlled and fully reversible.
      ============================================================ */
 
-  const entranceClip = useTransform(
+  // Preserve the original bloom geometry.
+  const entranceInset = useTransform(
     entryProgress,
     [0, 0.28, 0.58, 0.82, 1],
-    [
-      'inset(44% 45% 44% 45% round 28px)',
-      'inset(36% 35% 36% 35% round 34px)',
-      'inset(22% 18% 22% 18% round 30px)',
-      'inset(7% 5% 7% 5% round 18px)',
-      'inset(0% 0% 0% 0% round 0px)',
-    ],
+    ['44% 45%', '36% 35%', '22% 18%', '7% 5%', '0% 0%'],
   );
 
-  /*
-   * EXPERIENCE ENTRANCE — CLIP OPTIMIZATION
-   *
-   * During the blooming-box entrance, preserve the
-   * original animated clipping.
-   *
-   * Once the box reaches fullscreen, release the
-   * clipping entirely.
-   *
-   * Reverse scrolling restores the original clip.
-   *
-   * No React state updates are required per frame.
-   */
-
-  const activeEntranceClip = useTransform(
+  const entranceRadius = useTransform(
     entryProgress,
-    (value) => {
-      if (value >= 0.999) {
-        return 'none';
-      }
-
-      return entranceClip.get();
-    },
+    [0, 0.28, 0.58, 0.82, 1],
+    [28, 34, 30, 18, 0],
   );
-
 
   const entranceScale = useTransform(
     entryProgress,
@@ -1286,9 +1277,16 @@ export function MoreToExperienceTransition() {
     (value) => value < 0.705 ? 'auto' : 'none',
   );
 
-  const plexusDisplay = useTransform(
+  // Preserve canvas dimensions across the reversible handoff.
+  const plexusVisibility = useTransform(
     progress,
-    (value) => value >= 0.755 ? 'none' : '',
+    (value) => value >= 0.755 ? 'hidden' as const : 'visible' as const,
+  );
+
+  // Reduce drawing work only during the Credentials crossfade.
+  const plexusFrameInterval = useTransform(
+    progress,
+    (value) => value >= 0.755 ? -1 : value >= 0.705 ? 1000 / 30 - 1 : 0,
   );
 
   if (reduceMotion) {
@@ -1302,7 +1300,7 @@ export function MoreToExperienceTransition() {
     <section
       id="experience"
       aria-label="Experience, education and credentials"
-      className="relative text-[#F6F0E7]"
+      className="relative grid grid-cols-1 text-[#F6F0E7] [--experience-travel:366.8dvh] lg:[--experience-travel:334.6dvh]"
     >
 
       <div
@@ -1310,9 +1308,11 @@ export function MoreToExperienceTransition() {
         className="
       portfolio-rose-canvas
       relative
-      h-[362dvh]
-      lg:h-[339dvh]
     "
+        style={{
+          gridArea: '1 / 1',
+          height: 'calc(var(--experience-travel) + 100dvh)',
+        }}
       >
 
         {/* ======================================================
@@ -1332,11 +1332,13 @@ export function MoreToExperienceTransition() {
   className="
     pointer-events-none
     absolute
-    bottom-[100dvh]
     left-0
     h-0
     w-px
   "
+  style={{
+    top: 'calc(var(--experience-travel) * ' + CREDENTIAL_SETTLED_AT + ' + 2px)',
+  }}
 />
 
 
@@ -1353,20 +1355,29 @@ export function MoreToExperienceTransition() {
           w-full
           overflow-hidden
         "
+          style={{ containerType: 'size' }}
         >
 
 
           <motion.div
             style={{
-              clipPath: activeEntranceClip,
+              inset: entranceInset,
+              borderRadius: entranceRadius,
             }}
-            className="
-    absolute
-    inset-0
-    overflow-hidden
-    bg-[#171311]
-  "
+            className="absolute overflow-hidden bg-[#171311]"
           >
+            {/* Keep the full scene dimensions stable during the bloom. */}
+            <div
+              className="absolute overflow-hidden bg-[#171311]"
+              style={{
+                top: '50%',
+                left: '50%',
+                width: '100cqw',
+                height: '100cqh',
+                marginTop: '-50cqh',
+                marginLeft: '-50cqw',
+              }}
+            >
 
 
             <motion.div
@@ -1401,7 +1412,7 @@ export function MoreToExperienceTransition() {
     lg:block
   "
               style={{
-                display: plexusDisplay,
+                visibility: plexusVisibility,
                 opacity: plexusOpacity,
                 pointerEvents: plexusPointerEvents,
                 x: plexusX,
@@ -1418,17 +1429,18 @@ export function MoreToExperienceTransition() {
                   'radial-gradient(ellipse 76% 84% at 50% 50%, black 45%, rgba(0,0,0,0.85) 70%, transparent 100%)',
               }}
             >
-              <PlexusNetworkSpin
-                background="transparent"
-                baseColor="#AC6944"
-                nodeColor="#E7D2B2"
-                speed={44}
-                scale={200}
-                density={1200}
-                linkDistance={22}
-                depth={100}
-                hover={30}
-              />
+<PlexusNetworkSpin
+  frameInterval={plexusFrameInterval}
+  background="transparent"
+  baseColor="#B98765"
+  nodeColor="#E7D2B2"
+  speed={44}
+  scale={200}
+  density={900}
+  linkDistance={22}
+  depth={100}
+  hover={30}
+/>
             </motion.div>
 
             {/* ================================================== */}
@@ -1456,20 +1468,35 @@ export function MoreToExperienceTransition() {
 
 
 
-              <div className="flex items-center justify-end">
-                <span
-                  className="
-      font-pogonia
-      text-[12px]
-      uppercase
-      tracking-[0.14em]
-      text-[#F6F0E7]/75
-      sm:text-[14px]
+<div className="w-full">
+  <div className="flex items-center justify-between">
+    <span
+      className="
+        font-pogonia
+        text-[11px]
+        font-medium
+        uppercase
+        tracking-[0.17em]
+        text-[#E7D2B2]
+      "
+    >
+      Experience
+    </span>
+  </div>
+
+  <div
+    aria-hidden="true"
+    className="
+      mt-4
+      h-px
+      w-full
+      bg-gradient-to-r
+      from-[#E7D2B2]/45
+      via-[#E7D2B2]/20
+      to-transparent
     "
-                >
-                  03 / Experience
-                </span>
-              </div>
+  />
+</div>
 
 
               <div className="relative flex-1 content-center">
@@ -1603,49 +1630,8 @@ export function MoreToExperienceTransition() {
               />
             ))}
 
-            {/* ================================================== */}
-            {/* BOTTOM CHAPTER COUNTER                              */}
-            {/* ================================================== */}
 
-            <motion.div
-              style={{
-                opacity: interfaceOpacity,
-              }}
-              aria-hidden="true"
-              className="
-              pointer-events-none
-              absolute
-              bottom-[5vh]
-              left-[6%]
-              right-[6%]
-              z-30
-              flex
-              items-center
-              justify-between
-            "
-            >
-              <span
-                className="
-                font-pogonia
-                text-[12px]
-                uppercase
-                tracking-[0.1em]
-                text-[#F6F0E7]/65
-              "
-              >
-                Work / Education / Learning
-              </span>
-
-              <span
-                className="
-                font-qadone
-                text-[15px]
-                text-[#E7D2B2]
-              "
-              >
-                01 — 04
-              </span>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
 
@@ -1654,7 +1640,6 @@ export function MoreToExperienceTransition() {
       <AnimatedCredentialArchive
         credentials={credentials}
         progress={progress}
-        pinProgress={scrollYProgress}
       />
 
     </section>

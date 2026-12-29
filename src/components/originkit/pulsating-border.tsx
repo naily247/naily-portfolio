@@ -82,6 +82,7 @@ export default function PulsatingBorder({
   });
 
   const [visible, setVisible] = useState(false);
+  const [shaderMounted, setShaderMounted] = useState(false);
 
   // ==========================================================
   // RESPONSIVE FRAME MEASUREMENT
@@ -135,9 +136,42 @@ export default function PulsatingBorder({
 
     if (!host) return;
 
+    let near = false;
+    let warm = false;
+    let releaseTimer: number | undefined;
+
+    const cancelRelease = () => {
+      if (releaseTimer !== undefined) {
+        window.clearTimeout(releaseTimer);
+        releaseTimer = undefined;
+      }
+    };
+
+    const scheduleRelease = () => {
+      cancelRelease();
+
+      if (near || warm) return;
+
+      releaseTimer = window.setTimeout(() => {
+        releaseTimer = undefined;
+
+        if (!near && !warm) {
+          setShaderMounted(false);
+        }
+      }, 900);
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setVisible(entry.isIntersecting);
+        near = entry.isIntersecting;
+        setVisible(near);
+
+        if (near) {
+          cancelRelease();
+          setShaderMounted(true);
+        } else if (!warm) {
+          scheduleRelease();
+        }
       },
       {
         rootMargin: "100px",
@@ -145,9 +179,46 @@ export default function PulsatingBorder({
       }
     );
 
-    observer.observe(host);
+    const warmObserver = new IntersectionObserver(
+      ([entry]) => {
+        warm = entry.isIntersecting;
 
-    return () => observer.disconnect();
+        if (warm) {
+          cancelRelease();
+          setShaderMounted(true);
+        } else {
+          scheduleRelease();
+        }
+      },
+      {
+        rootMargin: "360px",
+        threshold: 0,
+      }
+    );
+
+    const onScroll = () => {
+      if (releaseTimer !== undefined) {
+        scheduleRelease();
+      }
+    };
+
+    observer.observe(host);
+    warmObserver.observe(host);
+
+    window.addEventListener(
+      "scroll",
+      onScroll,
+      { passive: true }
+    );
+
+    return () => {
+      observer.disconnect();
+      warmObserver.disconnect();
+
+      window.removeEventListener("scroll", onScroll);
+
+      cancelRelease();
+    };
   }, []);
 
   // ==========================================================
@@ -187,13 +258,16 @@ export default function PulsatingBorder({
         pointerEvents: "none",
         overflow: "visible",
         ...style,
+        visibility: visible ? "visible" : "hidden",
       }}
     >
-      {measured && visible && (
+      {measured && shaderMounted && (
         <PaperPulsingBorder
+          minPixelRatio={0.75}
+          maxPixelCount={1800000}
           colors={colors}
           colorBack={colorBack}
-          speed={speed}
+          speed={visible ? speed : 0}
           roundness={radius / 100}
           thickness={thickness / 100}
           softness={softness / 100}

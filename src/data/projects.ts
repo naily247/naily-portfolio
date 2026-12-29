@@ -21,16 +21,44 @@ export type Project = {
   placeholder?: boolean;
 };
 
+/* ============================================================
+   FEATURED PROJECT SELECTION
+   ============================================================ */
+
+export const featuredProjectSlugs = [
+  'eventure',
+  'half-light',
+  'health-platform',
+  'library-hub',
+] as const;
+
+/* ============================================================
+   PROJECT DATA
+   ============================================================ */
+
 export const projects: Project[] = [
+
+  /* ==========================================================
+     EVENTURE
+     ========================================================== */
+
   {
     slug: 'eventure',
+
     title: 'Eventure',
-    eyebrow: 'Featured full-stack platform',
+
+    eyebrow: 'Event planning and vendor coordination platform',
+
     summary:
-      'An event planning and vendor coordination platform designed around real workflows for customers, vendors, and administrators.',
+      'A full-stack platform designed to bring event planning, vendor coordination, quotations, bookings, and administrative operations into one connected system.',
+
     status: 'In development',
+
     year: '2026',
-    role: 'Product design, architecture, backend, frontend',
+
+    role:
+      'Product design, software architecture, and full-stack development',
+
     technologies: [
       'React',
       'TypeScript',
@@ -39,53 +67,91 @@ export const projects: Project[] = [
       'PostgreSQL',
       'Prisma',
     ],
+
     highlights: [
-      'Role-based customer, vendor, and admin workflows',
-      'Quotation, booking, payment, complaint, and planning modules',
-      'Production-minded validation, permissions, and edge-case handling',
+      'Structured customer, vendor, and administrator workflows around distinct roles',
+      'Designed connected quotation, booking, payment, complaint, and planning modules',
+      'Defined business rules, access permissions, validation requirements, and exception handling',
     ],
+
     problem:
-      'Event planning often becomes fragmented across messages, spreadsheets, and disconnected tools. Eventure brings those workflows into one structured product.',
+      'Event planning involves multiple participants, decisions, and transactions that can become difficult to coordinate across disconnected tools and communication channels.',
+
     approach:
-      'The platform is being built module by module with explicit domain rules, strong validation, role-aware APIs, and a polished workspace-oriented frontend.',
+      'I am developing Eventure around clearly defined business domains, separating responsibilities by role and organising related workflows into maintainable modules. The architecture accounts for validation, permissions, and business rules as the system develops.',
+
     outcome:
-      'Eventure demonstrates the process of turning a broad product scope into a structured, maintainable full-stack system.',
-    repository: 'https://github.com/naily247/event-planning-platform',
+      'The project is an ongoing effort to translate a complex product requirement into a structured full-stack application with coordinated workflows.',
+
+    repository:
+      'https://github.com/naily247/event-planning-platform',
   },
+
+  /* ==========================================================
+     EATME
+     ========================================================== */
 
   {
     slug: 'eatme',
+
     title: 'EatMe',
-    eyebrow: 'Community food-sharing mobile application',
+
+    eyebrow: 'Food donation and distribution mobile application',
+
     summary:
-      'A mobile platform designed around food donation, recipient coordination, delivery, and administration workflows.',
-    status: 'In development',
+      'A collaborative mobile application connecting food donation, recipient coordination, delivery, and platform administration through role-based workflows.',
+
+    status: 'Completed',
+
     year: '2026',
+
     role: 'Admin module development',
-    technologies: ['React Native', 'TypeScript', 'Node.js'],
-    highlights: [
-      'Administrative user-management and recipient-approval workflows',
-      'Coordinator and driver account-management functionality',
-      'Administrative reporting and platform-management workflows',
+
+    technologies: [
+      'React Native',
+      'TypeScript',
+      'Node.js',
     ],
+
+    highlights: [
+      'Developed administrative user-management and recipient-approval workflows',
+      'Implemented coordinator and driver account-management functionality',
+      'Contributed administrative reporting and platform-management features',
+    ],
+
     problem:
-      'Food-sharing workflows involve several different actors and require clear coordination between donations, recipients, delivery, and administration.',
+      'Food donation and distribution involve several participants with different responsibilities, requiring clear coordination between donors, recipients, delivery personnel, and administrators.',
+
     approach:
-      'The application separates responsibilities by role and provides focused workflows for each participant. My responsibility is the Admin module, covering administrative user and platform-management functionality.',
+      'The team separated application functionality according to participant responsibilities. My contribution focused on the Admin module, including user management, recipient approvals, coordinator and driver accounts, and administrative operations.',
+
     outcome:
-      'The project demonstrates mobile application development and individual module ownership within a larger multi-role collaborative system.',
-    repository: 'https://github.com/ViduraMC/EatMe',
+      'The completed Admin module provides administrative workflows within the wider collaborative food-sharing application.',
+
+    repository:
+      'https://github.com/ViduraMC/EatMe',
   },
+
+  /* ==========================================================
+     LIBRARY HUB
+     ========================================================== */
 
   {
     slug: 'library-hub',
+
     title: 'Library Hub',
-    eyebrow: 'Full-stack school library management system',
+
+    eyebrow: 'School library management and reporting system',
+
     summary:
-      'A full-stack school library platform for managing books, borrowing, reservations, fines, e-books, user access, and administrative reporting.',
+      'A full-stack library management platform supporting book management, borrowing, reservations, fines, e-books, user access, and administrative reporting.',
+
     status: 'Completed',
+
     year: '2026',
-    role: 'Report Management module development',
+
+    role: 'Full-stack Report Management module development',
+
     technologies: [
       'React',
       'Vite',
@@ -95,80 +161,99 @@ export const projects: Project[] = [
       'MongoDB',
       'Mongoose',
     ],
+
     highlights: [
-      'Built report generation and management workflows for administrators',
-      'Implemented report updates, finalization, and CSV export',
-      'Supported archive, restore, and permanent deletion workflows',
+      'Implemented report generation, viewing, updating, and finalisation across the full stack',
+      'Developed CSV export for administrative reporting',
+      'Implemented report archiving, restoration, and permanent deletion workflows',
     ],
+
     problem:
-      'LibraryHub brings core school-library operations into one system, including books, transactions, reservations, fines, e-books, user access, and administrative reporting.',
+      'Library administrators need to generate, organise, maintain, and export reports covering different aspects of library operations.',
+
     approach:
-      'My responsibility was the Report Management module. I implemented the report lifecycle across the full stack, including generation, viewing, updating, finalization, CSV export, archiving, restoration, and permanent deletion.',
+      'I implemented the Report Management module around a report lifecycle. Alongside creation and editing, the module distinguishes finalisation, archiving, restoration, and permanent deletion as separate operations.',
+
     outcome:
-      'The completed module gave administrators a structured way to generate, manage, export, and maintain library reports within the wider LibraryHub platform.',
-    repository: 'https://github.com/ViduraMC/LibraryHub',
+      'Administrators can generate, manage, finalise, export, archive, and restore reports within the completed library management system.',
+
+    repository:
+      'https://github.com/ViduraMC/LibraryHub',
   },
 
-/* ============================================================
-   04 — HALF LIGHT
-   HOSPITALITY WEBSITE
-   ============================================================ */
+  /* ==========================================================
+     HALF LIGHT
+     ========================================================== */
 
-{
-  slug: 'half-light',
-  title: 'Half Light',
+  {
+    slug: 'half-light',
 
-  eyebrow: 'Hospitality website & frontend experience',
+    title: 'Half Light',
 
-  summary:
-    'A luxury-inspired hospitality website designed to help guests explore accommodation, dining, facilities, and event spaces through an elegant, responsive digital experience.',
+    eyebrow: 'Hospitality and guest services platform',
 
-  status: 'In development',
+    summary:
+      'A full-stack hospitality platform designed to bring accommodation discovery, dining, facilities, event inquiries, and guest services into a cohesive digital experience.',
 
-  year: '2026',
+    status: 'In development',
 
-  role:
-    'Frontend development, UI/UX design, and website architecture',
+    year: '2026',
 
-  technologies: [
-    'React',
-    'Vite',
-    'JavaScript',
-    'HTML',
-    'CSS',
-  ],
+    role:
+      'UI/UX design, frontend development, and backend development',
 
-  highlights: [
-    'Designed an editorial hospitality interface with a distinctive midnight, peach-stone, and pearl visual identity',
-    'Structured guest journeys for accommodation discovery, dining exploration, and event inquiries',
-    'Developed responsive frontend sections with an emphasis on visual storytelling, navigation, and user experience',
-  ],
+    technologies: [
+      'React',
+      'Vite',
+      'JavaScript',
+      'Node.js',
+      'Express',
+      'MongoDB',
+      'Mongoose',
+    ],
 
-  problem:
-    'Hotel visitors need a clear and welcoming digital experience to explore accommodation, dining, leisure facilities, and event offerings without navigating disconnected information.',
+    highlights: [
+      'Designed responsive guest-facing interfaces with a distinctive hospitality identity',
+      'Structured accommodation, dining, facilities, and event discovery workflows',
+      'Developing backend services for bookings, reservations, authentication, and guest inquiries',
+    ],
 
-  approach:
-    'Half Light focuses on a visually cohesive frontend experience, combining luxury-inspired design with clear information architecture, responsive layouts, and intuitive reservation and inquiry interfaces.',
+    problem:
+      'Hotel guests need a connected digital experience to explore accommodation, dining, facilities, and events without navigating fragmented information and services.',
 
-  outcome:
-    'The project demonstrates hospitality-focused interface design, frontend architecture, and the translation of a detailed software requirements specification into a structured website experience.',
+    approach:
+      'I organised the application around guest journeys, giving each hospitality service a dedicated interface while maintaining consistent navigation and visual design. Backend development extends these experiences into connected application workflows.',
 
-  repository:
-    'https://github.com/naily247/half-light-hotel',
+    outcome:
+      'The project currently combines an established guest-facing frontend with ongoing backend development for hospitality services.',
 
-  image:
-    '/images/projects/half-light/half-light-showcase.png',
-},
+    repository:
+      'https://github.com/naily247/half-light-hotel',
+
+    image:
+      '/images/projects/half-light/half-light-showcase.png',
+  },
+
+  /* ==========================================================
+     HEALTH PLATFORM
+     ========================================================== */
 
   {
     slug: 'health-platform',
+
     title: 'Health Platform',
-    eyebrow: 'AI-enabled healthcare microservices platform',
+
+    eyebrow: 'Healthcare and telemedicine microservices platform',
+
     summary:
-      'An AI-enabled healthcare and telemedicine platform built around independent services for patient care, appointments, consultations, payments, notifications, and supporting healthcare workflows.',
+      'A collaborative healthcare platform organised into independent services for appointments, consultations, payments, notifications, patient management, and related healthcare workflows.',
+
     status: 'Completed',
+
     year: '2026',
-    role: 'Payment & Notification Services',
+
+    role: 'Payment and Notification service development',
+
     technologies: [
       'NestJS',
       'TypeScript',
@@ -178,29 +263,46 @@ export const projects: Project[] = [
       'Docker',
       'Kubernetes',
     ],
+
     highlights: [
-      'Contributed the Payment Service within a microservices architecture',
-      'Contributed the Notification Service for platform communications',
-      'Worked within an asynchronous service architecture using RabbitMQ',
+      'Contributed to the development of the Payment Service within a microservices architecture',
+      'Contributed to the Notification Service for platform communications',
+      'Worked with asynchronous communication using RabbitMQ within the distributed system',
     ],
+
     problem:
-      'Healthcare platforms combine several independent workflows, including appointments, consultations, payments, notifications, and patient and doctor management, while requiring those capabilities to operate as one connected system.',
+      'Healthcare applications involve several independent workflows that must operate together while maintaining clear responsibilities between different services.',
+
     approach:
-      'The platform uses a microservices architecture with an API gateway and independently structured services. My assigned responsibility covers the Payment and Notification services, while the AI Symptom Checker is a shared team responsibility.',
+      'The collaborative platform uses independently structured microservices and an API gateway. My assigned responsibilities covered the Payment and Notification services, while the AI Symptom Checker was a shared team responsibility.',
+
     outcome:
-      'The project provided experience working within a larger service-oriented architecture and contributing focused backend services to a collaborative healthcare platform.',
-    repository: 'https://github.com/HarithaCabraal/HealthPlatform',
+      'The completed project provided practical experience in developing backend services within a collaborative, service-oriented application and working with asynchronous communication.',
+
+    repository:
+      'https://github.com/HarithaCabraal/HealthPlatform',
   },
+
+  /* ==========================================================
+     TRENDIFY
+     ========================================================== */
 
   {
     slug: 'trendify',
+
     title: 'Trendify',
-    eyebrow: 'Android clothing-store application',
+
+    eyebrow: 'Native Android shopping application',
+
     summary:
-      'A Kotlin-based Android clothing-store application covering the shopping journey from onboarding and product discovery to favorites, cart management, payment, and profile features.',
+      'A Kotlin-based clothing-store application covering product discovery, favourites, cart management, checkout, and profile interactions.',
+
     status: 'Completed',
+
     year: '2025',
-    role: 'Android application development',
+
+    role: 'Native Android application development',
+
     technologies: [
       'Kotlin',
       'Android SDK',
@@ -208,30 +310,46 @@ export const projects: Project[] = [
       'Material Design',
       'Gradle',
     ],
+
     highlights: [
-      'Built a connected multi-screen shopping flow using Android Activities and intent-based navigation',
-      'Implemented favorites, cart quantity handling, subtotal calculations, and product search',
-      'Implemented payment validation, profile and settings flows, and secure logout navigation behavior',
+      'Implemented multi-screen navigation using Android Activities and intents',
+      'Developed favourites, product search, cart quantity handling, and subtotal calculations',
+      'Implemented checkout validation, profile settings, and logout navigation',
     ],
+
     problem:
-      'The project required a complete mobile shopping experience with consistent product information, predictable navigation, form validation, and connected account and shopping workflows.',
+      'A mobile shopping application requires connected navigation, consistent product information, reliable cart behaviour, and clear user interactions.',
+
     approach:
-      'I developed the application in Kotlin using XML layouts and the Android View system, connecting the required screens through intent-based navigation and implementing the interaction logic for shopping, payment, profile, and settings flows.',
+      'I developed the application using Kotlin and XML layouts within the Android View system. The screens were connected through intent-based navigation, with dedicated interaction logic for shopping, checkout, and account workflows.',
+
     outcome:
-      'The completed application demonstrates native Android development across a substantial multi-screen interface and was successfully built, run, and manually tested on an Android emulator.',
+      'The completed application supports a connected mobile shopping flow and was built, run, and manually tested using an Android emulator.',
+
     repository:
       'https://github.com/naily247/Trendify-Android-Clothing-Store',
   },
 
+  /* ==========================================================
+     CARECONNECT
+     ========================================================== */
+
   {
     slug: 'careconnect',
+
     title: 'CareConnect',
-    eyebrow: 'Customer care management system',
+
+    eyebrow: 'Customer support and administration system',
+
     summary:
-      'A web-based customer care management system for handling customer accounts, support tickets, responses, feedback, and administrative operations.',
+      'A web-based customer care system supporting customer accounts, support tickets, responses, feedback, and administrative operations.',
+
     status: 'Completed',
+
     year: '2025',
-    role: 'Admin Management CRUD',
+
+    role: 'Admin and Agent account management development',
+
     technologies: [
       'Java',
       'Java Servlets',
@@ -242,22 +360,68 @@ export const projects: Project[] = [
       'CSS',
       'JavaScript',
     ],
+
     highlights: [
-      'Created Admin and Agent account-management workflows',
-      'Implemented viewing, searching, updating, and deleting administrator records',
-      'Added role selection, form validation, password validation, and delete confirmation',
+      'Implemented administrator and agent account-management workflows',
+      'Developed record creation, viewing, searching, updating, and deletion functionality',
+      'Added role selection, form validation, password validation, and deletion confirmation',
     ],
+
     problem:
-      'CareConnect was developed as a university group project to provide structured customer-care workflows for users and support staff.',
+      'Customer support systems require structured account management and defined administrative responsibilities for the people managing support operations.',
+
     approach:
-      'My assigned responsibility was the Admin Management CRUD module. I implemented administrator and agent account management using the project’s Model → Service → Servlet → JSP structure, with JDBC and MySQL for persistence.',
+      'My responsibility within this university group project was the Admin Management module. I followed the existing Model, Service, Servlet, and JSP structure, using JDBC and MySQL for data persistence.',
+
     outcome:
-      'The completed module provided the required CRUD operations for administrator and agent account management within the wider CareConnect system.',
+      'The completed module supports administrator and agent account management within the wider customer care system.',
+
     repository:
       'https://github.com/naily247/CareConnect-Online-Customer-Care-System',
   },
 ];
 
+/* ============================================================
+   PROJECT HELPERS
+   ============================================================ */
+
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);
+}
+
+export function isFeaturedProject(slug: string) {
+  return featuredProjectSlugs.some(
+    (featuredSlug) => featuredSlug === slug,
+  );
+}
+
+export const featuredProjects: Project[] =
+  featuredProjectSlugs
+    .map(getProject)
+    .filter(
+      (project): project is Project =>
+        project !== undefined
+    );
+
+export const additionalProjects: Project[] =
+  projects.filter(
+    (project) => !isFeaturedProject(project.slug)
+  );
+
+const engineeringFocus: Partial<Record<string, string>> = {
+  eventure:
+    'I am separating customer, vendor and administrative workflows so each role has clearly defined permissions and business rules.',
+
+  'half-light':
+    'Each guest service has its own interface, with shared navigation and styling. Booking and reservation services are in development.',
+
+  'health-platform':
+    'My contribution focused on Payment and Notification services within a distributed architecture using RabbitMQ for asynchronous communication.',
+
+  'library-hub':
+    'I separated report archiving and restoration from permanent deletion, allowing archived records to be recovered.',
+};
+
+export function getEngineeringFocus(slug: string) {
+  return engineeringFocus[slug];
 }
